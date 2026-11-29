@@ -1,0 +1,29 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "command": "prompt",
+  "created": "2026-11-25T05:25:10.735Z",
+  "name": "orangutan",
+  "class": "hero",
+  "finish": "hibit",
+  "facing": "right",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "f598db0a1c836f349881dc98f1f9d0d5867624e86372a6afdef97838e2de4683",
+    "bytes": 2023
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "71e1bd771c8cd47d534e9d3af5d05cdaafbe2eab10c4b2555fcfea597cae779d",
+    "bytes": 1041
+  },
+  "references": [],
+  "media": null,
+  "takes": [],
+  "status": "ok",
+  "warnings": []
+}

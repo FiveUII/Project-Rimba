@@ -1,0 +1,22 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "orangutan",
+  "subject": "a rugged Borneo orangutan hero, full body",
+  "identity": "muscular hunched Borneo orangutan with shaggy burnt-amber and rust-orange fur (#E0782B base, #B84E1E mid-shadow, #7A2E16 deep cool-leaning shadow, #F5AC56 warm highlight), subtle cheek pads, pale warm peach-tan face and hands (#ECC196), fierce determined dark eyes, long powerful arms reaching down toward his knuckles, short sturdy legs, slightly weathered jungle warrior silhouette fitting a dark mossy atmospheric platformer",
+  "pose": "agile crouched ready stance on solid ground, weight forward, ready to leap or swing",
+  "recap": "rugged Borneo orangutan hero, full body (muscular hunched Borneo orangutan with shaggy burnt-amber and rust-orange fur (#E0782B base, #B84E1E mid-shadow, #7A2E16 deep cool-leaning shadow, #F5AC56 warm highlight), subtle cheek pads, pale warm peach-tan face and hands (#ECC196), fierce determined dark eyes, long powerful arms reaching down toward his knuckles, short sturdy legs, slightly weathered jungle warrior silhouette fitting a dark mossy atmospheric platformer)",
+  "facing": "right",
+  "facing_parts": null,
+  "view": null,
+  "class": "hero",
+  "finish": "hibit",
+  "key": "#FF00FF",
+  "genre": "a moody atmospheric 2D action-platformer inspired by Rusted Moss",
+  "pronoun": "they",
+  "identity_ref": null,
+  "style_ref": null,
+  "allowed_text": null,
+  "extra_bans": [],
+  "opaque_parts": null,
+  "extra": null
+}

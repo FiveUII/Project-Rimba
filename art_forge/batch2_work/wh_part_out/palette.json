@@ -1,0 +1,54 @@
+{
+  "schema": "generate2dsprite.palette.v1",
+  "colors": [
+    {
+      "hex": "#2e1519"
+    },
+    {
+      "hex": "#2d1d18"
+    },
+    {
+      "hex": "#451f28"
+    },
+    {
+      "hex": "#3e251c"
+    },
+    {
+      "hex": "#4e2f29"
+    },
+    {
+      "hex": "#5a3e30"
+    },
+    {
+      "hex": "#6d383e"
+    },
+    {
+      "hex": "#66402f"
+    },
+    {
+      "hex": "#65422e"
+    },
+    {
+      "hex": "#723f4d"
+    },
+    {
+      "hex": "#8a4c51"
+    },
+    {
+      "hex": "#80563c"
+    },
+    {
+      "hex": "#6c5f4c"
+    },
+    {
+      "hex": "#707667"
+    },
+    {
+      "hex": "#28150b",
+      "name": "outline"
+    }
+  ],
+  "transparent_index": 255,
+  "locked": false,
+  "source": "finish_frames hibit: 14 body colour(s) (k-means++ on luminance-weighted RGB of 142181 opaque source pixel(s), seed 0); outline auto #28150b"
+}

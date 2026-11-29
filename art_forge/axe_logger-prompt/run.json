@@ -1,0 +1,29 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "command": "prompt",
+  "created": "2026-11-26T06:27:24.848Z",
+  "name": "axe_logger",
+  "class": "mob",
+  "finish": "hibit",
+  "facing": "left",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "5d178e1767608be47c4d6e61a895fe905a81db2bf44c222421544e27ef38ef8c",
+    "bytes": 2076
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "15e78685a2ab5d29a3ad2a1935f697122e8c31eb90db627e74179c7d86d6dd1a",
+    "bytes": 1017
+  },
+  "references": [],
+  "media": null,
+  "takes": [],
+  "status": "ok",
+  "warnings": []
+}

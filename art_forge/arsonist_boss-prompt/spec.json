@@ -1,0 +1,22 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "arsonist_boss",
+  "subject": "an imposing Indonesian arsonist foreman boss, full body",
+  "identity": "burly intimidating Indonesian arsonist foreman with dark cloth mask covering his nose and mouth, dark rugged headscarf cap, dark charcoal utility vest with a diagonal chest and waist bandolier belt stuffed with silver-and-red aerosol spray cans, dark cargo trousers, heavy black rubber boots, holding a small brass lighter with a bright crisp yellow flame tip (#FFD875) in his front hand and aiming a silver-and-red aerosol spray can forward in his other hand, no sci-fi armor, no bright orange shirt",
+  "pose": "commanding boss combat stance on solid ground, aiming the lighter and aerosol spray can toward the left",
+  "recap": null,
+  "facing": "left",
+  "facing_parts": null,
+  "view": null,
+  "class": "boss",
+  "finish": "hibit",
+  "key": "#FF00FF",
+  "genre": "a moody atmospheric 2D action-platformer inspired by Rusted Moss",
+  "pronoun": "they",
+  "identity_ref": null,
+  "style_ref": null,
+  "allowed_text": null,
+  "extra_bans": [],
+  "opaque_parts": null,
+  "extra": null
+}

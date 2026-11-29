@@ -1,0 +1,29 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "command": "prompt",
+  "created": "2026-11-26T06:46:45.558Z",
+  "name": "python_cage",
+  "class": "prop",
+  "finish": "hibit",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "b299aca074a7d5c4bf784e64be8bf26a75d80071e5a792e25439a13c05fc4b27",
+    "bytes": 1737
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "621163615a1b7345fd3a5e310cf4924e22b651818dc46fc1193a07bd896a9382",
+    "bytes": 821
+  },
+  "references": [],
+  "media": null,
+  "takes": [],
+  "status": "ok",
+  "warnings": []
+}

@@ -29,14 +29,17 @@
 ## 3. Blueprint Level Latar 1
 
 ### A. Stage 1-1: *Kanopi Terkoyak* (`~6–8 menit`, lebar `~160` tile / `~5.3` layar)
-* **Struktur:** *Linear bercabang ringan* (jalur tanah bawah vs jalur kanopi atas) + **1 *short backtrack*** untuk membebaskan **Ular Piton**.
+* **Struktur:** *Linear bercabang ringan* (jalur tanah menanjak/menurun `26.5°` & `45°` vs jalur kanopi atas) + **1 *short backtrack*** untuk membebaskan **Ular Piton**.
+* **Progresi Gerak Realistis (Tree Climb + Grapple):**
+  * **Sebelum Piton:** Orangutan memanjat batang `BorneoTree` (`W`/`S`, tanpa stamina), **Lompat dari Pohon / Tree Leap** (`Space` + arah `A`/`D`), serta hanya bisa mencengkeram dahan terdekat sebatas jangkauan lengan (`1.85` unit, tanpa garis melar).
+  * **Sesudah Bebasin Piton:** Terbuka **Python Whip Grapple (`7.2` unit)** memakai tubuh Ular Piton bersisik untuk melesat melintasi jurang lebar.
 * **Zona A — Tepi Hutan Hangus (Tile `0–45`, Tutorial Organik):**
-  * Gerak, lompat variabel, *pogo* melewati cluster duri sawit pertama, dan pertarungan dengan `2` `AxeLogger` di depan gubuk awal.
+  * Gerak menanjak/menurun lereng bukit `26.5°`–`45°`, lompat variabel, *pogo* melewati cluster duri sawit pertama, dan pertarungan dengan `2` `AxeLogger` di depan gubuk awal.
 * **Zona B — Kanopi Ganda & *Short Backtrack* Piton (Tile `45–115`):**
   * Dari jalur bawah pemain melihat **Kandang Ular Piton** berada di ceruk kanopi atas-belakang yang terhalang dinding tinggi dari sisi bawah.
-  * Pemain memilih melewati camp gubuk bawah (`AxeLogger` + `1` `TorchLogger`) atau ayunan dahan pendek atas (`grappleRange = 3.8`), mencapai menara platform di ujung Zona B, lalu **naik ke kanopi & berbalik ke kiri (`~25` tile)** untuk menghancurkan **Kandang Ular Piton** → memicu pop-up **Skill Ikatan Piton** (*jankauan Grapple `2x` lipat menjadi `7.6` unit*).
+  * Pemain memilih melewati camp gubuk bawah (`AxeLogger` + `1` `TorchLogger`) atau memanjat `BorneoTree` + *Tree Leap* & cengkeram dahan pendek atas (`1.85` unit), mencapai menara pohon di ujung Zona B, lalu **berbalik ke kiri (`~25` tile)** melewati platform kanopi untuk menghancurkan **Kandang Ular Piton** → memicu pop-up **Skill Ikatan Piton** (*Python Whip Grapple `7.2` unit*).
 * **Zona C — Jurang Tebangan (Tile `115–160`, Ujian Skill Piton):**
-  * Jurang lebar berturut-turut dengan dahan kanopi jauh yang **hanya bisa dicapai memakai Grapple `7.6` unit**, diselingi `1` pos jaga gubuk → *Checkpoint* & transisi menuju **Stage 1-2**.
+  * Jurang lebar berturut-turut dengan dahan kanopi jauh yang **hanya bisa dicapai memakai Python Grapple (`7.2` unit)**, diselingi `1` pos jaga & *Tree Climb/Leap* → *Checkpoint* & transisi menuju **Stage 1-2**.
 
 ### B. Stage 1-2: *Kamp Pembalakan & Gambut Membara* (`~7–8 menit`, lebar `~180` tile / `~6` layar)
 * **Struktur:** *Linear bercabang ringan*, nuansa atmosfer bergeser ke langit/asap gambut oranye hangat.
@@ -63,10 +66,10 @@
 
 ## 4. Urutan Eksekusi Produksi (< 1 Bulan)
 1. **Aset Seragam (`agent-sprite-forge` `hibit`):**
-   * Animasi **Orangutan** (`48 px`: Idle, Run, Jump, Swing, Attack 3 arah, Hurt, Heal).
-   * `3` **Musuh Indonesia** (`50–54 px`: `AxeLogger`, `TorchLogger`, `ChainsawLogger` + `3` *palette swap* baju) & **Boss Pembakar Hutan** (`64–76 px`).
-   * **Tilemap Rimba** (`16x16` Rule Tile), Pohon+Dahan Grapple, `BurningBranch`, Gubuk Panggung, Kandang+Piton, `3` Layer Parallax, & `6` Panel Cutscene (`hibit_plate`).
+   * **Orangutan** (`36 px` locked: Idle, Run, Jump, Climb/Tree Leap, Swing, Attack 3 arah, Hurt, Heal).
+   * `3` **Musuh Indonesia** (`52–54 px`: `AxeLogger`, `TorchLogger`, `ChainsawLogger` + `3` *palette swap* baju) & **Boss Pembakar Hutan** (`68 px`).
+   * **Tilemap Rimba** (`16x16` lengkap + slopes `45°` & `26.5°` + tebing + one-way branch), `BorneoTree` panjat+grapple, `BurningBranch`, Gubuk Panggung, Kandang+Piton, & Plate `480x270`.
 2. **Sistem Inti Unity:**
-   * `PixelPerfectCamera` (`480x270`, `16` PPU), `SafeGroundTracker`, status **`Burn`** (+ padam lewat `Heal`), `ObjectPool` proyektil, AI `ChainsawLogger` & `TorchLogger`, dan state machine `ArsonistBoss`.
+   * `PixelPerfectCamera` (`480x270`, `16` PPU), `ClimbableTree` + Tree Leap, Slope movement, `PitfallZone`, status **`Burn`** (+ padam lewat `Heal`), `ObjectPool` proyektil, AI `ChainsawLogger` & `TorchLogger`, dan state machine `ArsonistBoss`.
 3. **Integrasi Level, UI & Audio:**
    * Greybox → dekorasi `Stage_1_1`, `Stage_1_2`, `Boss_1`, `OpeningCutscene`, `MainMenu` / Pause / Victory, plus `AudioManager` (*SFX telegraph* & BGM hutan/boss) lalu *playtest* & *build*.

@@ -1,0 +1,22 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "axe_logger",
+  "subject": "an Indonesian illegal logger mob, full body",
+  "identity": "lean rugged Indonesian forestry worker with warm tan sawo-matang skin (#A86B4A), short dark black hair under a dark weathered baseball cap (#242B30), faded muted olive-khaki short-sleeve t-shirt (#5A6346), dark slate cargo trousers (#2B3238), black rubber work boots, holding a weathered steel-and-wood woodcutter axe gripped diagonally in ready combat stance, no bright orange clothes, no Western plaid flannel",
+  "pose": "firm ready patrol stance on solid ground, gripping his axe toward the left",
+  "recap": "Indonesian illegal logger mob, full body (lean rugged Indonesian forestry worker with warm tan sawo-matang skin (#A86B4A), short dark black hair under a dark weathered baseball cap (#242B30), faded muted olive-khaki short-sleeve t-shirt (#5A6346), dark slate cargo trousers (#2B3238), black rubber work boots, holding a weathered steel-and-wood woodcutter axe gripped diagonally in ready combat stance, no bright orange clothes, no Western plaid flannel)",
+  "facing": "left",
+  "facing_parts": null,
+  "view": null,
+  "class": "mob",
+  "finish": "hibit",
+  "key": "#FF00FF",
+  "genre": "a moody atmospheric 2D action-platformer inspired by Rusted Moss",
+  "pronoun": "they",
+  "identity_ref": null,
+  "style_ref": null,
+  "allowed_text": null,
+  "extra_bans": [],
+  "opaque_parts": null,
+  "extra": null
+}

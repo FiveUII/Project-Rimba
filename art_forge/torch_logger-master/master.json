@@ -1,0 +1,163 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-11-26T06:32:29.453Z",
+  "name": "torch_logger",
+  "subject": "an Indonesian forest arsonist mob with torch, full body",
+  "identity_recap": "Indonesian forest arsonist mob with torch, full body (wiry Indonesian forestry worker with warm tan sawo-matang skin (#A86B4A), messy short black hair, faded dark charcoal-grey short-sleeve t-shirt (#343A40), brown utility waist bag strapped across his hips, dark work pants, black rubber boots, raising a burning wooden fire torch with a crisp flat amber-yellow flame (#FFD875, #E0782B) held forward, no bright orange clothes)",
+  "facing": "left",
+  "view": "side view (profile to three-quarter)",
+  "finish": "hibit",
+  "class": "mob",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 471,
+    "top_margin_px": 406,
+    "lead_px": 100,
+    "preset": "mob",
+    "subject_bbox": [
+      424,
+      406,
+      800,
+      877
+    ],
+    "anchor": [
+      685.0,
+      877.0
+    ],
+    "opaque_area_px": 58036,
+    "width_limited": false
+  },
+  "key": "#FF00FF",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "b89ba4bd735219cef6a596ef014986b9397eb8cfcd3136c909170766ed26ee44",
+      "bytes": 115396,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "bdfe5fc09ae9352c3153b1c6d60e467daf2762e006ba4bf30b03210c4a5eb261",
+      "bytes": 136284,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.png",
+      "sha256": "5137ce129e12fdd6f79df20124edbd4aec2ae2d3fbc30afeddb50574ec310921",
+      "bytes": 745921,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "ba5d5be70f0603db1bcdfc4749abc765013fe6ed9d261620a1c686b3c836b74c",
+      "bytes": 1427
+    },
+    "prompt": {
+      "path": "prompt.txt",
+      "sha256": "4c780b91dedb4b7fa10e9f468ba904750308534491bbf73bb3e94ad177e42a6d",
+      "bytes": 2059
+    }
+  },
+  "references": [],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      275,
+      294,
+      752,
+      892
+    ],
+    "crop_box": [
+      269,
+      288,
+      758,
+      898
+    ],
+    "crop_margin_px": 6,
+    "scale": 0.7876254180602007,
+    "offset": [
+      207.55434782608694,
+      174.43812709030098
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 2324,
+    "subject_parts": 2,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      255,
+      0,
+      255
+    ]
+  },
+  "route": "host-image_gen",
+  "provenance": {
+    "command": "prompt",
+    "run": "../torch_logger-prompt",
+    "take": null,
+    "source_name": "torch_logger_raw.png",
+    "source_sha256": "5137ce129e12fdd6f79df20124edbd4aec2ae2d3fbc30afeddb50574ec310921",
+    "media": null,
+    "media_cli_source": null,
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        253.0,
+        5.0,
+        251.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.9069461822509766,
+      "distance_from_declared": 6.71
+    },
+    "quality": "soft",
+    "interior_despill": false,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.10518150791188334,
+      "semitransparent_fraction": 0.11150403705326407,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 7,
+      "visible_px": 95862
+    },
+    "key_choice": {
+      "status": "conflict",
+      "overlap_share": 0.012916,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": [
+    "1.3% of the subject's colours lean to the key #FF00FF (more than 0.5%): check that those parts survive keying; for purple or pink designs use --key green or blue"
+  ]
+}

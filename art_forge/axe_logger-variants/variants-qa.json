@@ -1,0 +1,102 @@
+{
+  "status": "pass",
+  "method": "each pixel's palette index (forge_palette.nearest_index) is looked up in the variant's LUT row (forge_palette.luts); alpha is copied unchanged and re-read from the written PNGs",
+  "notProven": [
+    "Whether the variant reads well in game (flash timing, frozen tint): look at the frames.",
+    "Without --snap the variant colours may lie off the palette."
+  ],
+  "checks": [
+    {
+      "id": "input_off_palette_px",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "alpha_preserved",
+      "status": "pass",
+      "value": true,
+      "threshold": true
+    },
+    {
+      "id": "output_off_palette_px",
+      "status": "skipped",
+      "value": null,
+      "threshold": 0
+    }
+  ],
+  "inputs": [
+    {
+      "path": "../axe_logger-hibit-52/frames/frame_0001.png",
+      "sha256": "277804d3170c506b0f0848364940db6bd36792d6e7fe8442b9c6506afa47044f",
+      "bytes": 964
+    },
+    {
+      "path": "../axe_logger-hibit-52/palette.json",
+      "sha256": "5fbc60b1af287ccb7de4cb08e7ccdfe536c97e42253cf22d26c29e209b3325ab",
+      "bytes": 902
+    }
+  ],
+  "outputs": [
+    {
+      "path": "skin-skin_charcoal/frame_0001.png",
+      "sha256": "94264b075697c6e0141e7a906305b65ea8e9b2cb642cd5034a43455ffd5c780e",
+      "bytes": 917
+    },
+    {
+      "path": "skin-skin_bluemud/frame_0001.png",
+      "sha256": "b2515b5edac4e4623f49790fee329dd06abe147b4634315c8e38c0d8f5e5fe50",
+      "bytes": 923
+    }
+  ],
+  "tool": {
+    "name": "palette_tool",
+    "version": "0.6.0"
+  },
+  "luts": {
+    "skin-skin_charcoal": {
+      "kind": "skin",
+      "colors": [
+        "#11111b",
+        "#1a1c23",
+        "#471a22",
+        "#282f34",
+        "#31343e",
+        "#6e2c36",
+        "#513530",
+        "#2c2f36",
+        "#783c49",
+        "#2c2f36",
+        "#8f4e48",
+        "#766253",
+        "#aa6145",
+        "#42464d",
+        "#c1754c",
+        "#d4aa89",
+        "#2f1002"
+      ]
+    },
+    "skin-skin_bluemud": {
+      "kind": "skin",
+      "colors": [
+        "#11111b",
+        "#1a1c23",
+        "#363d28",
+        "#282f34",
+        "#31343e",
+        "#525a3c",
+        "#513530",
+        "#364c61",
+        "#783c49",
+        "#364c61",
+        "#8f4e48",
+        "#766253",
+        "#aa6145",
+        "#4f728f",
+        "#c1754c",
+        "#d4aa89",
+        "#2f1002"
+      ]
+    }
+  }
+}

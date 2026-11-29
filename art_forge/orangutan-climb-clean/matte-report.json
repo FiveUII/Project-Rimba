@@ -1,0 +1,197 @@
+{
+  "schema": "video2dsprite.matte_report.v1",
+  "mode": "soft",
+  "key": [
+    255,
+    0,
+    255
+  ],
+  "key_request": "magenta",
+  "key_declared": "magenta",
+  "key_mode": "auto",
+  "despill_mode": "auto",
+  "despill_applied": "edge",
+  "opaque_key_px": 0,
+  "outer_ring_spill_fraction": 0.3132944005496393,
+  "semitransparent_fraction": 0.06799338425388193,
+  "enclosed_key_pockets": 0,
+  "pockets": "remove",
+  "pockets_removed": 0,
+  "key_hued_px": 0,
+  "key_estimate": {
+    "declared": "magenta",
+    "declared_rgb": [
+      255,
+      0,
+      255
+    ],
+    "key": [
+      255.0,
+      0.0,
+      255.0
+    ],
+    "source": "border_median",
+    "valid": true,
+    "ring_share": 1.0,
+    "coverage": 0.78037,
+    "distance_from_declared": 0.0,
+    "spread": 0.0,
+    "frames_estimated": 2,
+    "invalid_frames": []
+  },
+  "local_background": 0,
+  "erode": 0,
+  "unmix": true,
+  "temporal": {
+    "mode": "alpha",
+    "requested": "auto",
+    "band": [
+      0.4,
+      0.6
+    ],
+    "max_step": 0.25,
+    "loop": false,
+    "active": true,
+    "flips_before": 12.0,
+    "flips_after": 11.0
+  },
+  "frames_total": 2,
+  "passthrough_frames": [],
+  "warnings": [
+    "the subject owns key-coloured material, so interior despill stays off; the video soft matte also keys light colours near the key (for example #b43cc8 against magenta): review the frames, pass --protect-color for design colours, or regenerate on the key that key-plan recommends"
+  ],
+  "flips_per_frame_pair": 11.0,
+  "interior_despill": {
+    "rule": "reference still and clip median key-material share <= 0.5%",
+    "clip_sample_frames": [
+      0,
+      1
+    ],
+    "clip_median_share": 0.2123666330617448,
+    "clip_max_share": 0.23742154721037484,
+    "interior_despill": false,
+    "sampled_from": "keyed frames"
+  },
+  "params": {
+    "w_chroma": 0.2,
+    "t_bg": 18.0,
+    "t_fg": 40.0,
+    "keylike": 0.5,
+    "r_a": 3,
+    "r_c": 6,
+    "radius": 4,
+    "tau": 6.0,
+    "kappa": 0.6,
+    "temp": 0.4,
+    "a_lo": 0.04,
+    "a_hi": 0.96,
+    "unmix_from": 0.0,
+    "excess_slack": 3.0,
+    "ref_r": 10,
+    "speck_steps": 3,
+    "monotone": true,
+    "interior_despill": false,
+    "snap": "ramp",
+    "refine": "none",
+    "gf_r": 2,
+    "gf_eps": 0.004
+  },
+  "frames": [
+    {
+      "index": 0,
+      "key": [
+        255,
+        0,
+        255
+      ],
+      "passthrough": false,
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.20389900926813678,
+      "semitransparent_fraction": 0.05717330528413652,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 216762,
+      "pockets_removed": 0,
+      "protected_px": 0
+    },
+    {
+      "index": 1,
+      "key": [
+        255,
+        0,
+        255
+      ],
+      "passthrough": false,
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.3132944005496393,
+      "semitransparent_fraction": 0.06799338425388193,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 186827,
+      "pockets_removed": 0,
+      "protected_px": 0
+    }
+  ],
+  "status": "fail",
+  "method": "forge_matte.matte_qa on every frame against that frame's key: opaque key px (alpha >= 128 within RGB 48 of the key), enclosed key-coloured regions of >= 16 px and key-hued px are counted after the matte, pockets, erosion and hysteresis but before any despill pass (which could hide residue as an opaque grey blob); the outer visible ring's share with key dominance > 20 and the semi-transparent share are measured on the published frame. Flips are pixels whose alpha changes by more than 0.25 while the raw colour changes by at most 20 (forge_matte.flip_count). Counts are sums over frames, fractions the worst frame.",
+  "notProven": [
+    "Matte QA counts key residue only; edge quality, colour fidelity and identity need a visual review over light and dark backgrounds.",
+    "The soft matte and these thresholds were tuned and verified on one clip (report v2 section 7); other keys, outline-free art and codecs are covered by synthetic tests only.",
+    "Light colours within the video matte's reach of the key (for example #b43cc8 against magenta) are keyed out unless protected; clean residue numbers do not show they were kept.",
+    "Alpha hysteresis lags in-band alpha changes by up to one frame."
+  ],
+  "checks": [
+    {
+      "id": "opaque_key_px",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "enclosed_key_pockets",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "outer_ring_spill_fraction",
+      "status": "fail",
+      "value": 0.313294,
+      "threshold": 0.01
+    },
+    {
+      "id": "flips_per_frame_pair",
+      "status": "warn",
+      "value": 11.0,
+      "threshold": 5.7
+    }
+  ],
+  "inputs": [
+    {
+      "path": "../orangutan-climb-raw/frame_0001.png",
+      "sha256": "ab7b77135d69bd43d4c00df28b5d99166163a4f5160497ce0db57f952b5bea52",
+      "bytes": 374037
+    },
+    {
+      "path": "../orangutan-climb-raw/frame_0002.png",
+      "sha256": "f462c1bf5e5bfde80dab0f3769572aee9edc4e7cead1bd0cb0d85b6f6f2e1e20",
+      "bytes": 335161
+    }
+  ],
+  "outputs": [
+    {
+      "path": "clean_0000.png",
+      "sha256": "afd47f66561581a993d12c6805316980a0c12ca9d3c6e22b1ad123297f6a24ae",
+      "bytes": 345961
+    },
+    {
+      "path": "clean_0001.png",
+      "sha256": "c6fb1d1344b26c3e28b132ea37109abb248776f155e32f8a559ad71e318df83c",
+      "bytes": 310942
+    }
+  ],
+  "tool": {
+    "name": "video2dsprite.py clean",
+    "version": "0.6.0"
+  }
+}

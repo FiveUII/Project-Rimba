@@ -1,0 +1,91 @@
+{
+  "status": "pass",
+  "method": "pixel_qa.py: every input PNG is loaded as 8-bit RGBA and measured with codeart_core.qa_pixels (alpha census, exact palette lookup, 4-neighbour outline gaps and L-corners against codeart_core.QA_PIXEL_GATES); optional codeart_core.detect_grid, an anchor bounds check and forge_core.seam_report on the frame loop; each check is valued at the worst frame",
+  "notProven": [
+    "Readability, silhouette and appeal at game scale; look at the review sheet.",
+    "Motion quality, timing and spacing; the onion row and loop seam only flag symptoms.",
+    "That the frames share a registered root; the anchor is only checked to lie inside each canvas.",
+    "Outline continuity and L-corners: no --outline colour was given."
+  ],
+  "checks": [
+    {
+      "id": "partial_alpha",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "off_palette",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "outline_gaps",
+      "status": "skipped",
+      "value": null,
+      "threshold": 0
+    },
+    {
+      "id": "l_corners",
+      "status": "skipped",
+      "value": null,
+      "threshold": 10
+    },
+    {
+      "id": "same_size",
+      "status": "pass",
+      "value": [
+        [
+          16,
+          48
+        ]
+      ],
+      "threshold": "one canvas size"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "breakable_window.png",
+      "sha256": "6aabb63353b77c72e80aa22f0f86ce07c4557c2b5866f9d6d10de6280ed1ed1e",
+      "bytes": 457
+    },
+    {
+      "path": "../stilt_hut-hibit-64/palette.json",
+      "sha256": "8cf7d7f20cd345fcd298eccb57b1c1ceb6bb53008b5071e62fe23e80d2a3a4f4",
+      "bytes": 903
+    }
+  ],
+  "outputs": [],
+  "tool": {
+    "name": "pixel_qa.py",
+    "version": "0.6.0"
+  },
+  "frames": [
+    {
+      "file": "breakable_window.png",
+      "size": [
+        16,
+        48
+      ],
+      "source_mode": "RGBA",
+      "visible": 576,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 6,
+      "orphans": 32,
+      "l_corners": null,
+      "outline_gaps": null,
+      "bbox": [
+        2,
+        0,
+        14,
+        48
+      ]
+    }
+  ],
+  "palette": {
+    "file": "../stilt_hut-hibit-64/palette.json",
+    "variant": null
+  }
+}

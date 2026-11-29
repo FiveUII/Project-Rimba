@@ -1,0 +1,29 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "command": "prompt",
+  "created": "2026-11-26T06:46:44.862Z",
+  "name": "borneo_tree",
+  "class": "prop",
+  "finish": "hibit",
+  "facing": "none",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "ec3b670c2330b8d8980ccc75fb9e9a7a61290eb60675a1d637bcd9d02748b33c",
+    "bytes": 1801
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "2de61a850bbd724da769d1625bacc74ea7abbdc525c421f0d166632cce9163b0",
+    "bytes": 1020
+  },
+  "references": [],
+  "media": null,
+  "takes": [],
+  "status": "ok",
+  "warnings": []
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "python_cage",
+  "subject": "a locked wooden and bamboo poacher cage trap",
+  "identity": "heavy lashed dark timber and bamboo bars (#6E4434, #945E44, #472E26), rusted iron corner brackets and heavy padlock on the front latch (#353E43, #5A786E), flat sturdy base resting squarely on floor line, dim empty interior visible between bars",
+  "pose": null,
+  "recap": null,
+  "facing": "front",
+  "facing_parts": null,
+  "view": null,
+  "class": "prop",
+  "finish": "hibit",
+  "key": "#FF00FF",
+  "genre": "a side-scrolling 2D metroidvania platformer",
+  "pronoun": "they",
+  "identity_ref": null,
+  "style_ref": null,
+  "allowed_text": null,
+  "extra_bans": [
+    "animal inside, characters, ground tile, drop shadow"
+  ],
+  "opaque_parts": null,
+  "extra": null
+}

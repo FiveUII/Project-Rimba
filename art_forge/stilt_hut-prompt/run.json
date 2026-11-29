@@ -1,0 +1,29 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "command": "prompt",
+  "created": "2026-11-26T06:46:45.185Z",
+  "name": "stilt_hut",
+  "class": "prop",
+  "finish": "hibit",
+  "facing": "front",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "482dfcfba2962a89bfb142d85358608d218e06bc87525636c508af3e0cc1cb97",
+    "bytes": 1796
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "99f44153ba4c47f89884ad757fe2ad6c426b963be6bbdd6d0797698e74dc0ba3",
+    "bytes": 878
+  },
+  "references": [],
+  "media": null,
+  "takes": [],
+  "status": "ok",
+  "warnings": []
+}

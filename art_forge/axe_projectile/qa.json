@@ -1,0 +1,97 @@
+{
+  "status": "pass",
+  "method": "pixel_qa.py: every input PNG is loaded as 8-bit RGBA and measured with codeart_core.qa_pixels (alpha census, exact palette lookup, 4-neighbour outline gaps and L-corners against codeart_core.QA_PIXEL_GATES); optional codeart_core.detect_grid, an anchor bounds check and forge_core.seam_report on the frame loop; each check is valued at the worst frame",
+  "notProven": [
+    "Readability, silhouette and appeal at game scale; look at the review sheet.",
+    "Motion quality, timing and spacing; the onion row and loop seam only flag symptoms.",
+    "That the frames share a registered root; the anchor is only checked to lie inside each canvas.",
+    "Outline continuity and L-corners: no --outline colour was given."
+  ],
+  "checks": [
+    {
+      "id": "partial_alpha",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "off_palette",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "outline_gaps",
+      "status": "skipped",
+      "value": null,
+      "threshold": 0
+    },
+    {
+      "id": "l_corners",
+      "status": "skipped",
+      "value": null,
+      "threshold": 10
+    },
+    {
+      "id": "same_size",
+      "status": "pass",
+      "value": [
+        [
+          20,
+          20
+        ]
+      ],
+      "threshold": "one canvas size"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "axe_projectile.png",
+      "sha256": "d513e645322e95c2e858e27e5c3822a76fde476c9b9ac5f739887fe8a3da2bac",
+      "bytes": 259
+    },
+    {
+      "path": "../axe_logger-hibit-52/palette.json",
+      "sha256": "5fbc60b1af287ccb7de4cb08e7ccdfe536c97e42253cf22d26c29e209b3325ab",
+      "bytes": 902
+    }
+  ],
+  "outputs": [
+    {
+      "path": "review.png",
+      "sha256": "5fe5c2aaf40b3c0402cb942cd63fd7f72a6fabfc45bad80a01903cfb68a01fb7",
+      "bytes": 14133
+    }
+  ],
+  "tool": {
+    "name": "pixel_qa.py",
+    "version": "0.6.0"
+  },
+  "frames": [
+    {
+      "file": "axe_projectile.png",
+      "size": [
+        20,
+        20
+      ],
+      "source_mode": "RGBA",
+      "visible": 90,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 7,
+      "orphans": 35,
+      "l_corners": null,
+      "outline_gaps": null,
+      "bbox": [
+        3,
+        2,
+        16,
+        17
+      ]
+    }
+  ],
+  "palette": {
+    "file": "../axe_logger-hibit-52/palette.json",
+    "variant": null
+  }
+}

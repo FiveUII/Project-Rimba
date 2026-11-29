@@ -1,0 +1,161 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-11-26T06:49:01.193Z",
+  "name": "borneo_tree",
+  "subject": "a towering mossy Borneo rainforest hardwood tree trunk with an overhanging grapple branch extending cleanly to the left",
+  "identity_recap": "towering mossy Borneo rainforest hardwood tree trunk with an overhanging grapple branch extending cleanly to the left (thick weathered dark bark trunk (#472E26, #6E4434), patchy olive-emerald moss along the roots and upper bark (#2D4A38, #466E4B), a sturdy horizontal gnarly branch jutting leftward near the upper third with pale lime-moss wrap (#A2CC72, #D6F29B) marking a grapple point, sparse ragged dark-green foliage clusters at top; clean readable silhouette against flat ground)",
+  "facing": "none",
+  "view": "three-quarter view",
+  "finish": "hibit",
+  "class": "prop",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 614,
+    "top_margin_px": 205,
+    "lead_px": 0,
+    "preset": "prop",
+    "subject_bbox": [
+      249,
+      205,
+      775,
+      819
+    ],
+    "anchor": [
+      442.0,
+      819.0
+    ],
+    "opaque_area_px": 144781,
+    "width_limited": false
+  },
+  "key": "#FF00FF",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "16218d197651b46d3adc1a87a8b6f651267b561731863f9cf89aa3b13e24c7b2",
+      "bytes": 201116,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "0d3c0934e379577afa3a5671706f3019229fda10fa79a08410aea69db4e305ee",
+      "bytes": 236612,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.png",
+      "sha256": "a4fa48ca22744d3de161d1608b60abbfb76c6af17e86e41e76551790a7ce2c2e",
+      "bytes": 466284,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "ee93fa8fddecd7b0a5d04ce2f4b2fffeefa944005df969621d38255a9e29dca8",
+      "bytes": 1503
+    },
+    "prompt": {
+      "path": "prompt.txt",
+      "sha256": "ec3b670c2330b8d8980ccc75fb9e9a7a61290eb60675a1d637bcd9d02748b33c",
+      "bytes": 1801
+    }
+  },
+  "references": [],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      218,
+      154,
+      806,
+      842
+    ],
+    "crop_box": [
+      212,
+      148,
+      812,
+      848
+    ],
+    "crop_margin_px": 6,
+    "scale": 0.8924418604651163,
+    "offset": [
+      55.06976744186045,
+      67.56395348837208
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 2792,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      255,
+      0,
+      255
+    ]
+  },
+  "route": "host-image_gen",
+  "provenance": {
+    "command": "prompt",
+    "run": "../borneo_tree-prompt",
+    "take": null,
+    "source_name": "borneo_tree_raw.png",
+    "source_sha256": "a4fa48ca22744d3de161d1608b60abbfb76c6af17e86e41e76551790a7ce2c2e",
+    "media": null,
+    "media_cli_source": null,
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        255.0,
+        0.0,
+        255.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.8231592178344727,
+      "distance_from_declared": 0.0
+    },
+    "quality": "soft",
+    "interior_despill": false,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.018145161290322582,
+      "semitransparent_fraction": 0.053052226933873396,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 2,
+      "visible_px": 184177
+    },
+    "key_choice": {
+      "status": "ok",
+      "overlap_share": 4.4e-05,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": []
+}

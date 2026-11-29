@@ -1,0 +1,111 @@
+{
+  "art_source": "code",
+  "portrait_source": "art_forge/orangutan-hibit-36/frames/frame_0001.png",
+  "assets": {
+    "ui_portrait_frame.png": {
+      "width": 28,
+      "height": 28,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "ui_portrait_orangutan.png": {
+      "width": 22,
+      "height": 22,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "ui_leaf_full.png": {
+      "width": 12,
+      "height": 12,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "ui_leaf_empty.png": {
+      "width": 12,
+      "height": 12,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "ui_bar_frame.png": {
+      "width": 32,
+      "height": 10,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "ui_bar_fill_adrenaline.png": {
+      "width": 16,
+      "height": 4,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "ui_bar_fill_heal.png": {
+      "width": 16,
+      "height": 4,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "ui_bar_fill_trail.png": {
+      "width": 8,
+      "height": 4,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "ui_crest_frame.png": {
+      "width": 18,
+      "height": 18,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "ui_icon_python.png": {
+      "width": 12,
+      "height": 12,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "ui_panel_plaque.png": {
+      "width": 48,
+      "height": 26,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "ui_panel_modal.png": {
+      "width": 48,
+      "height": 48,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "ui_keycap_pill.png": {
+      "width": 24,
+      "height": 14,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "ui_button_wood.png": {
+      "width": 32,
+      "height": 16,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "ui_reticle.png": {
+      "width": 13,
+      "height": 13,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    }
+  }
+}

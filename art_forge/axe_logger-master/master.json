@@ -1,0 +1,161 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-11-26T06:32:26.438Z",
+  "name": "axe_logger",
+  "subject": "an Indonesian illegal logger mob, full body",
+  "identity_recap": "Indonesian illegal logger mob, full body (lean rugged Indonesian forestry worker with warm tan sawo-matang skin (#A86B4A), short dark black hair under a dark weathered baseball cap (#242B30), faded muted olive-khaki short-sleeve t-shirt (#5A6346), dark slate cargo trousers (#2B3238), black rubber work boots, holding a weathered steel-and-wood woodcutter axe gripped diagonally in ready combat stance, no bright orange clothes, no Western plaid flannel)",
+  "facing": "left",
+  "view": "side view (profile to three-quarter)",
+  "finish": "hibit",
+  "class": "mob",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 471,
+    "top_margin_px": 406,
+    "lead_px": 100,
+    "preset": "mob",
+    "subject_bbox": [
+      453,
+      406,
+      771,
+      877
+    ],
+    "anchor": [
+      666.0,
+      877.0
+    ],
+    "opaque_area_px": 50345,
+    "width_limited": false
+  },
+  "key": "#FF00FF",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "b1ab313c2b5a99e980fe646b8f2cb204acb803d5df113689c41bc97526aabb2c",
+      "bytes": 97131,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "3d73b12890d5750cf3325a2545eef9e7281bdba228d027b539490ab4075fabf4",
+      "bytes": 113742,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.png",
+      "sha256": "fbe92b3bb400429a1ce0595bb9683f645721bf74729b76df189bd4576a2f0e07",
+      "bytes": 780425,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "8b1fae9105b75a80dcc1e5a3e75028d85fbc43f5b2885ca096c599268093a6ab",
+      "bytes": 1469
+    },
+    "prompt": {
+      "path": "prompt.txt",
+      "sha256": "5d178e1767608be47c4d6e61a895fe905a81db2bf44c222421544e27ef38ef8c",
+      "bytes": 2076
+    }
+  },
+  "references": [],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      272,
+      213,
+      760,
+      936
+    ],
+    "crop_box": [
+      266,
+      207,
+      766,
+      942
+    ],
+    "crop_margin_px": 6,
+    "scale": 0.6514522821576764,
+    "offset": [
+      275.850622406639,
+      267.2406639004149
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 1937,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      255,
+      0,
+      255
+    ]
+  },
+  "route": "host-image_gen",
+  "provenance": {
+    "command": "prompt",
+    "run": "../axe_logger-prompt",
+    "take": null,
+    "source_name": "axe_logger_raw.png",
+    "source_sha256": "fbe92b3bb400429a1ce0595bb9683f645721bf74729b76df189bd4576a2f0e07",
+    "media": null,
+    "media_cli_source": null,
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        254.0,
+        38.0,
+        251.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.8837299346923828,
+      "distance_from_declared": 38.22
+    },
+    "quality": "soft",
+    "interior_despill": false,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.06609947643979057,
+      "semitransparent_fraction": 0.07495660407132712,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 120403
+    },
+    "key_choice": {
+      "status": "ok",
+      "overlap_share": 7.6e-05,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": []
+}

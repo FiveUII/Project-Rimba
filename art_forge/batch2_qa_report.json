@@ -1,0 +1,134 @@
+{
+  "axe_logger_ko": [
+    {
+      "size": "64x64",
+      "alphaBinary": true,
+      "opaque_key_px": 0,
+      "offPaletteColors": 0
+    },
+    {
+      "size": "64x64",
+      "alphaBinary": true,
+      "opaque_key_px": 0,
+      "offPaletteColors": 0
+    },
+    {
+      "size": "64x64",
+      "alphaBinary": true,
+      "opaque_key_px": 0,
+      "offPaletteColors": 0
+    },
+    {
+      "size": "64x64",
+      "alphaBinary": true,
+      "opaque_key_px": 0,
+      "offPaletteColors": 0
+    }
+  ],
+  "breakable_door.png": {
+    "size": "28x48",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "Warehouse/roll_log.png": {
+    "size": "32x32",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "Warehouse/log_stack_crane.png": {
+    "size": "48x32",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "Warehouse/buzzsaw_blade.png": {
+    "size": "28x28",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "Warehouse/saw_rail.png": {
+    "size": "32x12",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "Warehouse/rafter_grapple_beam.png": {
+    "size": "32x32",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "Warehouse/sawmill_lamp.png": {
+    "size": "16x32",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "Warehouse/crane_pulley_knot.png": {
+    "size": "16x16",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "Warehouse/warehouse_lumber_rack.png": {
+    "size": "64x48",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "Warehouse/warehouse_corrugated_truss.png": {
+    "size": "64x32",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "Warehouse/breakable_partition.png": {
+    "size": "28x48",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "stilt_hut_v2.png": {
+    "size": "112x96",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "borneo_tree_v2.png": {
+    "size": "144x224",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "borneo_tree_v2_branch_offset": [
+    -2.681,
+    7.336
+  ],
+  "Props/prop_stump.png": {
+    "size": "32x20",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "Props/prop_fallen_log.png": {
+    "size": "48x20",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "Props/prop_timber_pile.png": {
+    "size": "48x26",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  },
+  "Props/prop_logger_crate.png": {
+    "size": "26x26",
+    "alphaBinary": true,
+    "opaque_key_px": 0,
+    "offPaletteColors": 0
+  }
+}

@@ -5,7 +5,7 @@ using ProjectRimba.Systems;
 namespace ProjectRimba.Enemy
 {
     [RequireComponent(typeof(Collider2D))]
-    public class AxeProjectile : MonoBehaviour
+    public class AxeProjectile : MonoBehaviour, IDamageable
     {
         [SerializeField] private float speed = 8.5f;
         [SerializeField] private float spinSpeed = 720f;
@@ -15,10 +15,21 @@ namespace ProjectRimba.Enemy
         private Vector2 _dir = Vector2.left;
         private float _timer;
         private int _groundLayer;
+        private ContactFilter2D _groundFilter;
+        private readonly RaycastHit2D[] _hits = new RaycastHit2D[4];
+        private bool _parried;
+        private SpriteRenderer _sr;
 
         private void Awake()
         {
+            _sr = GetComponent<SpriteRenderer>();
             _groundLayer = LayerMask.NameToLayer("Ground");
+            _groundFilter = new ContactFilter2D
+            {
+                useLayerMask = _groundLayer >= 0,
+                layerMask = _groundLayer >= 0 ? (1 << _groundLayer) : 0,
+                useTriggers = false
+            };
         }
 
         public void Initialize(Vector2 direction)
@@ -29,7 +40,21 @@ namespace ProjectRimba.Enemy
 
         private void Update()
         {
-            transform.Translate(_dir * (speed * Time.deltaTime), Space.World);
+            float step = speed * Time.deltaTime;
+            if (_groundLayer >= 0)
+            {
+                int hitCount = Physics2D.Raycast(transform.position, _dir, _groundFilter, _hits, step + 0.28f);
+                for (int i = 0; i < hitCount; i++)
+                {
+                    if (IsSolidGround(_hits[i].collider))
+                    {
+                        Destroy(gameObject);
+                        return;
+                    }
+                }
+            }
+
+            transform.Translate(_dir * step, Space.World);
             transform.Rotate(0f, 0f, spinSpeed * Time.deltaTime);
 
             _timer -= Time.deltaTime;
@@ -39,8 +64,57 @@ namespace ProjectRimba.Enemy
             }
         }
 
+        public void TakeDamage(float amount, Vector2 hitNormal)
+        {
+            if (_parried) return;
+            _parried = true;
+            speed *= 1.95f;
+            _timer = 2.5f;
+
+            Vector2 bestDir = -_dir;
+            float bestDist = 16f;
+            foreach (var logger in Object.FindObjectsByType<AxeLumberjack>())
+            {
+                if (logger == null || logger.IsDefeated) continue;
+                Vector2 toEnemy = (Vector2)logger.transform.position + Vector2.up * 1.3f - (Vector2)transform.position;
+                float d = toEnemy.magnitude;
+                if (d < bestDist && d > 0.1f)
+                {
+                    bestDist = d;
+                    bestDir = toEnemy / d;
+                }
+            }
+            _dir = bestDir.normalized;
+
+            if (_sr != null) _sr.color = new Color(1f, 0.92f, 0.4f, 1f);
+
+            var adr = Object.FindAnyObjectByType<PlayerAdrenaline>();
+            if (adr != null) adr.AddAdrenaline(30f);
+
+            if (Camera.main != null && Camera.main.TryGetComponent(out CameraFollow2D camFollow))
+            {
+                camFollow.Shake(0.22f, 0.12f);
+            }
+            GameJuice.Play(SfxId.Pogo, 0.85f, 0.03f);
+            GameJuice.Burst(transform.position, new Color(1f, 0.9f, 0.35f, 1f), 14, 6.5f, 0.16f);
+            StyleTracker.RecordStyle("AXE PARRY!", 250, "parry");
+        }
+
         private void OnTriggerEnter2D(Collider2D other)
         {
+            if (_parried)
+            {
+                if (other.TryGetComponent(out AxeLumberjack logger) && !logger.IsDefeated)
+                {
+                    logger.TakeDamage(100f, _dir);
+                    GameJuice.Burst(transform.position, new Color(1f, 0.85f, 0.3f, 1f), 14, 6.5f, 0.17f);
+                    Destroy(gameObject);
+                    return;
+                }
+                if (IsSolidGround(other)) Destroy(gameObject);
+                return;
+            }
+
             if (other.TryGetComponent<OrangutanController>(out _) && other.TryGetComponent(out IDamageable target))
             {
                 target.TakeDamage(damage, _dir);
@@ -48,10 +122,18 @@ namespace ProjectRimba.Enemy
                 return;
             }
 
-            if (other.gameObject.layer == _groundLayer)
+            if (IsSolidGround(other))
             {
                 Destroy(gameObject);
             }
+        }
+
+        private bool IsSolidGround(Collider2D col)
+        {
+            return col != null
+                && col.gameObject.layer == _groundLayer
+                && !col.usedByEffector
+                && col.GetComponent<PlatformEffector2D>() == null;
         }
     }
 }

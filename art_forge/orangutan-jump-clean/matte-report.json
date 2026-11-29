@@ -1,0 +1,160 @@
+{
+  "schema": "video2dsprite.matte_report.v1",
+  "mode": "soft",
+  "key": [
+    255,
+    0,
+    255
+  ],
+  "key_request": "magenta",
+  "key_declared": "magenta",
+  "key_mode": "auto",
+  "despill_mode": "auto",
+  "despill_applied": "edge",
+  "opaque_key_px": 0,
+  "outer_ring_spill_fraction": 0.38184791496320525,
+  "semitransparent_fraction": 0.06291888759645332,
+  "enclosed_key_pockets": 0,
+  "pockets": "remove",
+  "pockets_removed": 0,
+  "key_hued_px": 0,
+  "key_estimate": {
+    "declared": "magenta",
+    "declared_rgb": [
+      255,
+      0,
+      255
+    ],
+    "key": [
+      255.0,
+      0.0,
+      255.0
+    ],
+    "source": "border_median",
+    "valid": true,
+    "ring_share": 1.0,
+    "coverage": 0.761329,
+    "distance_from_declared": 0.0,
+    "spread": 0.0,
+    "frames_estimated": 1,
+    "invalid_frames": []
+  },
+  "local_background": 0,
+  "erode": 0,
+  "unmix": true,
+  "temporal": {
+    "mode": "alpha",
+    "requested": "auto",
+    "band": [
+      0.4,
+      0.6
+    ],
+    "max_step": 0.25,
+    "loop": false,
+    "active": false,
+    "skipped": "a single frame has no neighbours"
+  },
+  "frames_total": 1,
+  "passthrough_frames": [],
+  "warnings": [
+    "the subject owns key-coloured material, so interior despill stays off; the video soft matte also keys light colours near the key (for example #b43cc8 against magenta): review the frames, pass --protect-color for design colours, or regenerate on the key that key-plan recommends"
+  ],
+  "interior_despill": {
+    "rule": "reference still and clip median key-material share <= 0.5%",
+    "clip_sample_frames": [
+      0
+    ],
+    "clip_median_share": 0.26021905947492613,
+    "clip_max_share": 0.26021905947492613,
+    "interior_despill": false,
+    "sampled_from": "keyed frames"
+  },
+  "params": {
+    "w_chroma": 0.2,
+    "t_bg": 18.0,
+    "t_fg": 40.0,
+    "keylike": 0.5,
+    "r_a": 3,
+    "r_c": 6,
+    "radius": 4,
+    "tau": 6.0,
+    "kappa": 0.6,
+    "temp": 0.4,
+    "a_lo": 0.04,
+    "a_hi": 0.96,
+    "unmix_from": 0.0,
+    "excess_slack": 3.0,
+    "ref_r": 10,
+    "speck_steps": 3,
+    "monotone": true,
+    "interior_despill": false,
+    "snap": "ramp",
+    "refine": "none",
+    "gf_r": 2,
+    "gf_eps": 0.004
+  },
+  "frames": [
+    {
+      "index": 0,
+      "key": [
+        255,
+        0,
+        255
+      ],
+      "passthrough": false,
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.38184791496320525,
+      "semitransparent_fraction": 0.06291888759645332,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 234699,
+      "pockets_removed": 0,
+      "protected_px": 0
+    }
+  ],
+  "status": "fail",
+  "method": "forge_matte.matte_qa on every frame against that frame's key: opaque key px (alpha >= 128 within RGB 48 of the key), enclosed key-coloured regions of >= 16 px and key-hued px are counted after the matte, pockets, erosion and hysteresis but before any despill pass (which could hide residue as an opaque grey blob); the outer visible ring's share with key dominance > 20 and the semi-transparent share are measured on the published frame. Flips are pixels whose alpha changes by more than 0.25 while the raw colour changes by at most 20 (forge_matte.flip_count). Counts are sums over frames, fractions the worst frame.",
+  "notProven": [
+    "Matte QA counts key residue only; edge quality, colour fidelity and identity need a visual review over light and dark backgrounds.",
+    "The soft matte and these thresholds were tuned and verified on one clip (report v2 section 7); other keys, outline-free art and codecs are covered by synthetic tests only.",
+    "Light colours within the video matte's reach of the key (for example #b43cc8 against magenta) are keyed out unless protected; clean residue numbers do not show they were kept."
+  ],
+  "checks": [
+    {
+      "id": "opaque_key_px",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "enclosed_key_pockets",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "outer_ring_spill_fraction",
+      "status": "fail",
+      "value": 0.381848,
+      "threshold": 0.01
+    }
+  ],
+  "inputs": [
+    {
+      "path": "../orangutan-jump-raw/frame_0001.png",
+      "sha256": "d21e4a4f3f1db14c81aa3dc8dc990e5fa2434f8bf98efbc494fc6ea0c7602e46",
+      "bytes": 468847
+    }
+  ],
+  "outputs": [
+    {
+      "path": "clean_0000.png",
+      "sha256": "20601d692905ae16f4962178872c41d21f16c1b73daa2ddfb7acb1b343efdf00",
+      "bytes": 370244
+    }
+  ],
+  "tool": {
+    "name": "video2dsprite.py clean",
+    "version": "0.6.0"
+  }
+}

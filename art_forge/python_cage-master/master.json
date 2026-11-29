@@ -1,0 +1,164 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-11-26T06:49:02.808Z",
+  "name": "python_cage",
+  "subject": "a locked wooden and bamboo poacher cage trap",
+  "identity_recap": "locked wooden and bamboo poacher cage trap (heavy lashed dark timber and bamboo bars (#6E4434, #945E44, #472E26), rusted iron corner brackets and heavy padlock on the front latch (#353E43, #5A786E), flat sturdy base resting squarely on floor line, dim empty interior visible between bars)",
+  "facing": "front",
+  "view": "three-quarter view",
+  "finish": "hibit",
+  "class": "prop",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 614,
+    "top_margin_px": 205,
+    "lead_px": 0,
+    "preset": "prop",
+    "subject_bbox": [
+      115,
+      205,
+      909,
+      819
+    ],
+    "anchor": [
+      512.0,
+      819.0
+    ],
+    "opaque_area_px": 403559,
+    "width_limited": false
+  },
+  "key": "#FF00FF",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "9d252e6f569f59e3e5e28203416773443fa58c128e90af6f9c4fc7e92cc3663c",
+      "bytes": 401726,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "0b57f2a83c8c411f537e2781c0a7639b2074dcf4bc3c364ba8b2fd2845d0a1b2",
+      "bytes": 472300,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.png",
+      "sha256": "8d2d26ed10f6dd3802ca8de92a38ee13fbe95d9ad24506dfa91b03ee5f541dc8",
+      "bytes": 489549,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "c0f4869d679e889e94d3d6da0af34d61fcfdeebe51f634ea0f58a5091daf496e",
+      "bytes": 1107
+    },
+    "prompt": {
+      "path": "prompt.txt",
+      "sha256": "b299aca074a7d5c4bf784e64be8bf26a75d80071e5a792e25439a13c05fc4b27",
+      "bytes": 1737
+    }
+  },
+  "references": [],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      180,
+      275,
+      829,
+      777
+    ],
+    "crop_box": [
+      174,
+      269,
+      835,
+      783
+    ],
+    "crop_margin_px": 6,
+    "scale": 1.2231075697211156,
+    "offset": [
+      -105.05776892430276,
+      -131.35458167330677
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 5406,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      255,
+      0,
+      255
+    ]
+  },
+  "route": "host-image_gen",
+  "provenance": {
+    "command": "prompt",
+    "run": "../python_cage-prompt",
+    "take": null,
+    "source_name": "python_cage_raw.png",
+    "source_sha256": "8d2d26ed10f6dd3802ca8de92a38ee13fbe95d9ad24506dfa91b03ee5f541dc8",
+    "media": null,
+    "media_cli_source": null,
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        255.0,
+        0.0,
+        255.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.7378368377685547,
+      "distance_from_declared": 0.0
+    },
+    "quality": "soft",
+    "interior_despill": false,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.2172139110161259,
+      "semitransparent_fraction": 0.050325692899271635,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 1877,
+      "visible_px": 272803
+    },
+    "key_choice": {
+      "status": "conflict",
+      "overlap_share": 0.019239,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": [
+    "the subject is upscaled x1.22 (502 px source height): detail will be soft; ask the route for a larger figure",
+    "1.9% of the subject's colours lean to the key #FF00FF (more than 0.5%): check that those parts survive keying; for purple or pink designs use --key green or blue"
+  ]
+}

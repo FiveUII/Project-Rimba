@@ -1,0 +1,97 @@
+{
+  "status": "pass",
+  "method": "pixel_qa.py: every input PNG is loaded as 8-bit RGBA and measured with codeart_core.qa_pixels (alpha census, exact palette lookup, 4-neighbour outline gaps and L-corners against codeart_core.QA_PIXEL_GATES); optional codeart_core.detect_grid, an anchor bounds check and forge_core.seam_report on the frame loop; each check is valued at the worst frame",
+  "notProven": [
+    "Readability, silhouette and appeal at game scale; look at the review sheet.",
+    "Motion quality, timing and spacing; the onion row and loop seam only flag symptoms.",
+    "That the frames share a registered root; the anchor is only checked to lie inside each canvas.",
+    "Outline continuity and L-corners: no --outline colour was given."
+  ],
+  "checks": [
+    {
+      "id": "partial_alpha",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "off_palette",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "outline_gaps",
+      "status": "skipped",
+      "value": null,
+      "threshold": 0
+    },
+    {
+      "id": "l_corners",
+      "status": "skipped",
+      "value": null,
+      "threshold": 10
+    },
+    {
+      "id": "same_size",
+      "status": "pass",
+      "value": [
+        [
+          80,
+          16
+        ]
+      ],
+      "threshold": "one canvas size"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "borneo_python_grapple.png",
+      "sha256": "f6b160e16f1eed67ae725181beae546dafa88555a0328c0abcf8236bc74e90ea",
+      "bytes": 787
+    },
+    {
+      "path": "../borneo_python-hibit-28/palette.json",
+      "sha256": "8cfd6a5671391c2763d7c8769c9bc074efd5b5e50f2a0077f50fe79bfc177e51",
+      "bytes": 903
+    }
+  ],
+  "outputs": [
+    {
+      "path": "review.png",
+      "sha256": "c46c883578fb43a12483f98f7ec94fe0823872b3d22ba2879cda246934640a7c",
+      "bytes": 20541
+    }
+  ],
+  "tool": {
+    "name": "pixel_qa.py",
+    "version": "0.6.0"
+  },
+  "frames": [
+    {
+      "file": "borneo_python_grapple.png",
+      "size": [
+        80,
+        16
+      ],
+      "source_mode": "RGBA",
+      "visible": 682,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 12,
+      "orphans": 66,
+      "l_corners": null,
+      "outline_gaps": null,
+      "bbox": [
+        0,
+        1,
+        80,
+        14
+      ]
+    }
+  ],
+  "palette": {
+    "file": "../borneo_python-hibit-28/palette.json",
+    "variant": null
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "status": "pass",
+  "method": "pixel_qa.py: every input PNG is loaded as 8-bit RGBA and measured with codeart_core.qa_pixels (alpha census, exact palette lookup, 4-neighbour outline gaps and L-corners against codeart_core.QA_PIXEL_GATES); optional codeart_core.detect_grid, an anchor bounds check and forge_core.seam_report on the frame loop; each check is valued at the worst frame",
+  "notProven": [
+    "Readability, silhouette and appeal at game scale; look at the review sheet.",
+    "Motion quality, timing and spacing; the onion row and loop seam only flag symptoms.",
+    "That the frames share a registered root; the anchor is only checked to lie inside each canvas.",
+    "Outline continuity and L-corners: no --outline colour was given."
+  ],
+  "checks": [
+    {
+      "id": "partial_alpha",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "off_palette",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "outline_gaps",
+      "status": "skipped",
+      "value": null,
+      "threshold": 0
+    },
+    {
+      "id": "l_corners",
+      "status": "skipped",
+      "value": null,
+      "threshold": 10
+    },
+    {
+      "id": "same_size",
+      "status": "pass",
+      "value": [
+        [
+          116,
+          224
+        ]
+      ],
+      "threshold": "one canvas size"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "borneo_tree_canopy.png",
+      "sha256": "32a09e4e52c0aea584650fb853dc366ac4a2f6dbdbe4e444f0b7c5eb65856706",
+      "bytes": 4767
+    },
+    {
+      "path": "../borneo_tree-hibit-112/palette.json",
+      "sha256": "48b02212eb2540f59f41408e0180cc8350112813100c8fd47bc564db64cab293",
+      "bytes": 903
+    }
+  ],
+  "outputs": [],
+  "tool": {
+    "name": "pixel_qa.py",
+    "version": "0.6.0"
+  },
+  "frames": [
+    {
+      "file": "borneo_tree_canopy.png",
+      "size": [
+        116,
+        224
+      ],
+      "source_mode": "RGBA",
+      "visible": 9884,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 15,
+      "orphans": 289,
+      "l_corners": null,
+      "outline_gaps": null,
+      "bbox": [
+        7,
+        1,
+        110,
+        223
+      ]
+    }
+  ],
+  "palette": {
+    "file": "../borneo_tree-hibit-112/palette.json",
+    "variant": null
+  }
+}

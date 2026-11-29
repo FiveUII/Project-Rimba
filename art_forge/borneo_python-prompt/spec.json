@@ -1,0 +1,24 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "borneo_python",
+  "subject": "a coiled Borneo blood python (ular sanca Kalimantan) resting alertly",
+  "identity": "stout muscular coiled serpent body in muted olive-brown and dark umber blotched camo patterns (#472E26, #6E4434, #2D4A38, #91866A), cream-olive belly edge (#A2CC72), flat triangular head resting atop coils facing left with small amber eye",
+  "pose": null,
+  "recap": null,
+  "facing": "left",
+  "facing_parts": null,
+  "view": null,
+  "class": "prop",
+  "finish": "hibit",
+  "key": "#FF00FF",
+  "genre": "a side-scrolling 2D metroidvania platformer",
+  "pronoun": "they",
+  "identity_ref": null,
+  "style_ref": null,
+  "allowed_text": null,
+  "extra_bans": [
+    "cage, grass, ground tile, drop shadow"
+  ],
+  "opaque_parts": null,
+  "extra": null
+}

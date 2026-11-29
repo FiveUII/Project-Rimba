@@ -1,0 +1,163 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-11-26T06:49:04.287Z",
+  "name": "borneo_python",
+  "subject": "a coiled Borneo blood python (ular sanca Kalimantan) resting alertly",
+  "identity_recap": "coiled Borneo blood python (ular sanca Kalimantan) resting alertly (stout muscular coiled serpent body in muted olive-brown and dark umber blotched camo patterns (#472E26, #6E4434, #2D4A38, #91866A), cream-olive belly edge (#A2CC72), flat triangular head resting atop coils facing left with small amber eye)",
+  "facing": "left",
+  "view": "three-quarter view",
+  "finish": "hibit",
+  "class": "prop",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 614,
+    "top_margin_px": 205,
+    "lead_px": 0,
+    "preset": "prop",
+    "subject_bbox": [
+      61,
+      205,
+      963,
+      819
+    ],
+    "anchor": [
+      565.5,
+      819.0
+    ],
+    "opaque_area_px": 414097,
+    "width_limited": false
+  },
+  "key": "#FF00FF",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "e0ec6338dca6e2352c7ae90f571cad62dd54e841a7ef3cec32672b0560857398",
+      "bytes": 465263,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "fa9524bb23d8a81dbc6155bc789a66b7710fb4f19a4f1e051fc5ceb06d9a8004",
+      "bytes": 541077,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.png",
+      "sha256": "65e6233203bf59ac2b2bf243b8b9423031d105c9d0b5f01ee06d7cb0b5587122",
+      "bytes": 566610,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "feaaacd2d6dbd0dc92c4e322fac53790b447a17e6f0fab2a30b822c10660dbc5",
+      "bytes": 1132
+    },
+    "prompt": {
+      "path": "prompt.txt",
+      "sha256": "1a93ab5994ef786a48bd3e66a61a4809209ce48cc37db06376f51dfd5f3f7b31",
+      "bytes": 1737
+    }
+  },
+  "references": [],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      176,
+      273,
+      848,
+      731
+    ],
+    "crop_box": [
+      170,
+      267,
+      854,
+      737
+    ],
+    "crop_margin_px": 6,
+    "scale": 1.3406113537117903,
+    "offset": [
+      -174.39301310043663,
+      -160.98689956331873
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 3102,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      255,
+      0,
+      255
+    ]
+  },
+  "route": "host-image_gen",
+  "provenance": {
+    "command": "prompt",
+    "run": "../borneo_python-prompt",
+    "take": null,
+    "source_name": "borneo_python_raw.png",
+    "source_sha256": "65e6233203bf59ac2b2bf243b8b9423031d105c9d0b5f01ee06d7cb0b5587122",
+    "media": null,
+    "media_cli_source": null,
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        255.0,
+        0.0,
+        255.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.7781915664672852,
+      "distance_from_declared": 0.0
+    },
+    "quality": "soft",
+    "interior_despill": false,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.025013373828711452,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 1,
+      "visible_px": 231796
+    },
+    "key_choice": {
+      "status": "ok",
+      "overlap_share": 5.6e-05,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": [
+    "the subject is upscaled x1.34 (458 px source height): detail will be soft; ask the route for a larger figure"
+  ]
+}

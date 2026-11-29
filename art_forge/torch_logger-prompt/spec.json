@@ -1,0 +1,22 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "torch_logger",
+  "subject": "an Indonesian forest arsonist mob with torch, full body",
+  "identity": "wiry Indonesian forestry worker with warm tan sawo-matang skin (#A86B4A), messy short black hair, faded dark charcoal-grey short-sleeve t-shirt (#343A40), brown utility waist bag strapped across his hips, dark work pants, black rubber boots, raising a burning wooden fire torch with a crisp flat amber-yellow flame (#FFD875, #E0782B) held forward, no bright orange clothes",
+  "pose": "alert throwing stance on solid ground, holding the lit torch forward toward the left",
+  "recap": null,
+  "facing": "left",
+  "facing_parts": null,
+  "view": null,
+  "class": "mob",
+  "finish": "hibit",
+  "key": "#FF00FF",
+  "genre": "a moody atmospheric 2D action-platformer inspired by Rusted Moss",
+  "pronoun": "they",
+  "identity_ref": null,
+  "style_ref": null,
+  "allowed_text": null,
+  "extra_bans": [],
+  "opaque_parts": null,
+  "extra": null
+}

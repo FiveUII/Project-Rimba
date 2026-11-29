@@ -1,0 +1,22 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "chainsaw_logger",
+  "subject": "a tough Indonesian elite chainsaw logger, full body",
+  "identity": "rugged Indonesian illegal logger elite with warm tan sawo-matang skin (#A86B4A), dark cloth headscarf and hood wrapped around his head and neck, faded khaki-olive long-sleeve work shirt (#6E6B4C), dark maroon-burgundy work pants (#5E232B), tall muddy black rubber boots, gripping a heavy weathered red-and-steel chainsaw with both hands at hip level aimed left, no Western flannel",
+  "pose": "heavy aggressive braced stance on solid ground, bracing the chainsaw forward toward the left",
+  "recap": null,
+  "facing": "left",
+  "facing_parts": null,
+  "view": null,
+  "class": "mob",
+  "finish": "hibit",
+  "key": "#FF00FF",
+  "genre": "a moody atmospheric 2D action-platformer inspired by Rusted Moss",
+  "pronoun": "they",
+  "identity_ref": null,
+  "style_ref": null,
+  "allowed_text": null,
+  "extra_bans": [],
+  "opaque_parts": null,
+  "extra": null
+}

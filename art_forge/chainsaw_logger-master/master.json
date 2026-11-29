@@ -1,0 +1,161 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-11-26T06:32:32.743Z",
+  "name": "chainsaw_logger",
+  "subject": "a tough Indonesian elite chainsaw logger, full body",
+  "identity_recap": "tough Indonesian elite chainsaw logger, full body (rugged Indonesian illegal logger elite with warm tan sawo-matang skin (#A86B4A), dark cloth headscarf and hood wrapped around his head and neck, faded khaki-olive long-sleeve work shirt (#6E6B4C), dark maroon-burgundy work pants (#5E232B), tall muddy black rubber boots, gripping a heavy weathered red-and-steel chainsaw with both hands at hip level aimed left, no Western flannel)",
+  "facing": "left",
+  "view": "side view (profile to three-quarter)",
+  "finish": "hibit",
+  "class": "mob",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 471,
+    "top_margin_px": 406,
+    "lead_px": 100,
+    "preset": "mob",
+    "subject_bbox": [
+      406,
+      406,
+      818,
+      877
+    ],
+    "anchor": [
+      683.5,
+      877.0
+    ],
+    "opaque_area_px": 61578,
+    "width_limited": false
+  },
+  "key": "#FF00FF",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "d18ef92fc1fb6552b678455168045286231f29b329f22bfa1cf35536355899c1",
+      "bytes": 115100,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "84df7e1a7b3dd6914fece01c2f54f317712f216b9569bde16b2bc9a351b27b82",
+      "bytes": 135247,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.png",
+      "sha256": "3aed5ed77715eee8bdccd30e63b54ff4795a7bd49f67a61d034168acff1e1133",
+      "bytes": 781835,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "afae0b7e4088a7ccb5e2433a7eb2539028386fa5d968358b3ffc3db9f72df8cc",
+      "bytes": 1447
+    },
+    "prompt": {
+      "path": "prompt.txt",
+      "sha256": "14d9f25df56a2148ea4143defab17ec2343d252f1dcc4c4b4c6184d0f78c137a",
+      "bytes": 2071
+    }
+  },
+  "references": [],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      203,
+      236,
+      820,
+      943
+    ],
+    "crop_box": [
+      197,
+      230,
+      826,
+      949
+    ],
+    "crop_margin_px": 6,
+    "scale": 0.6661951909476662,
+    "offset": [
+      271.2411598302687,
+      248.77793493635076
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 2239,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      255,
+      0,
+      255
+    ]
+  },
+  "route": "host-image_gen",
+  "provenance": {
+    "command": "prompt",
+    "run": "../chainsaw_logger-prompt",
+    "take": null,
+    "source_name": "chainsaw_logger_raw.png",
+    "source_sha256": "3aed5ed77715eee8bdccd30e63b54ff4795a7bd49f67a61d034168acff1e1133",
+    "media": null,
+    "media_cli_source": null,
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        253.0,
+        10.0,
+        251.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.8635854721069336,
+      "distance_from_declared": 10.95
+    },
+    "quality": "soft",
+    "interior_despill": false,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.11304347826086956,
+      "semitransparent_fraction": 0.08406944867499239,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 141169
+    },
+    "key_choice": {
+      "status": "ok",
+      "overlap_share": 0.000194,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": []
+}

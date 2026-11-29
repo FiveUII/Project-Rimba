@@ -1,0 +1,102 @@
+{
+  "borneo_tall_tree.png": {
+    "qa": {
+      "size": "144x288",
+      "unityUnits": "9.00x18.00",
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "lime_wraps": [
+      {
+        "px": 125,
+        "cx_px": 29.6,
+        "cy_px": 107.12,
+        "dx_units": -2.65,
+        "dy_units": 11.305
+      }
+    ]
+  },
+  "borneo_tall_tree_abyss.png": {
+    "qa": {
+      "size": "144x448",
+      "unityUnits": "9.00x28.00",
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "lime_wraps": [
+      {
+        "px": 125,
+        "cx_px": 29.6,
+        "cy_px": 107.12,
+        "dx_units": -2.65,
+        "dy_units": 21.305
+      }
+    ]
+  },
+  "borneo_giant_canopy_tree.png": {
+    "qa": {
+      "size": "320x288",
+      "unityUnits": "20.00x18.00",
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "lime_wraps": [
+      {
+        "px": 227,
+        "cx_px": 90.05,
+        "cy_px": 125.07,
+        "dx_units": -4.372,
+        "dy_units": 10.183
+      },
+      {
+        "px": 125,
+        "cx_px": 180.4,
+        "cy_px": 106.12,
+        "dx_units": 1.275,
+        "dy_units": 11.367
+      },
+      {
+        "px": 227,
+        "cx_px": 230.95,
+        "cy_px": 123.07,
+        "dx_units": 4.434,
+        "dy_units": 10.308
+      }
+    ]
+  },
+  "borneo_giant_canopy_tree_abyss.png": {
+    "qa": {
+      "size": "320x448",
+      "unityUnits": "20.00x28.00",
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "lime_wraps": [
+      {
+        "px": 227,
+        "cx_px": 90.05,
+        "cy_px": 125.07,
+        "dx_units": -4.372,
+        "dy_units": 20.183
+      },
+      {
+        "px": 125,
+        "cx_px": 180.4,
+        "cy_px": 106.12,
+        "dx_units": 1.275,
+        "dy_units": 21.367
+      },
+      {
+        "px": 227,
+        "cx_px": 230.95,
+        "cy_px": 123.07,
+        "dx_units": 4.434,
+        "dy_units": 20.308
+      }
+    ]
+  }
+}

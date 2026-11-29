@@ -34,7 +34,7 @@ namespace ProjectRimba.Player
                          || (Mouse.current != null && Mouse.current.middleButton.isPressed);
 
             bool canHeal = healHeld
-                        && (playerController == null || playerController.IsGrounded || playerController.IsGrappling)
+                        && (playerController == null || playerController.IsGrounded || playerController.IsGrappling || playerController.IsClimbing)
                         && CurrentAdrenaline >= healCost
                         && _health.CurrentSegments < _health.MaxSegments;
 

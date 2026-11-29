@@ -1,0 +1,29 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "command": "prompt",
+  "created": "2026-11-26T06:27:25.179Z",
+  "name": "torch_logger",
+  "class": "mob",
+  "finish": "hibit",
+  "facing": "left",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "4c780b91dedb4b7fa10e9f468ba904750308534491bbf73bb3e94ad177e42a6d",
+    "bytes": 2059
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "5c68b6b1da3ba020a6c914a476ce92af950389f88679aa7fd37fa675d14a75b9",
+    "bytes": 1002
+  },
+  "references": [],
+  "media": null,
+  "takes": [],
+  "status": "ok",
+  "warnings": []
+}

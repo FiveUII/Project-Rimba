@@ -1,0 +1,163 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-11-25T05:26:53.094Z",
+  "name": "orangutan",
+  "subject": "a rugged Borneo orangutan hero, full body",
+  "identity_recap": "rugged Borneo orangutan hero, full body (muscular hunched Borneo orangutan with shaggy burnt-amber and rust-orange fur (#E0782B base, #B84E1E mid-shadow, #7A2E16 deep cool-leaning shadow, #F5AC56 warm highlight), subtle cheek pads, pale warm peach-tan face and hands (#ECC196), fierce determined dark eyes, long powerful arms reaching down toward his knuckles, short sturdy legs, slightly weathered jungle warrior silhouette fitting a dark mossy atmospheric platformer)",
+  "facing": "right",
+  "view": "side view (profile to three-quarter)",
+  "finish": "hibit",
+  "class": "hero",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 788,
+    "top_margin_px": 138,
+    "lead_px": 0,
+    "preset": "hero",
+    "subject_bbox": [
+      93,
+      138,
+      931,
+      926
+    ],
+    "anchor": [
+      427.5,
+      926.0
+    ],
+    "opaque_area_px": 380493,
+    "width_limited": false
+  },
+  "key": "#FF00FF",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "0c3dda79d2da5a7dde7551d475962356902660f7e9a828d44613b9f2a5462dce",
+      "bytes": 522514,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "9e9ec0a3abcd8c673f132e0691f2c0f071cec47bfcc9c776541612a09250a7da",
+      "bytes": 614641,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.png",
+      "sha256": "1252784701b9da8aa097ef83bd81ca7bf7d07106a533f3737445a8ebd67ecba3",
+      "bytes": 871022,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "de95d0c41543528401c94486849c5ae5bbce188e86193602bff8601620868412",
+      "bytes": 1508
+    },
+    "prompt": {
+      "path": "prompt.txt",
+      "sha256": "f598db0a1c836f349881dc98f1f9d0d5867624e86372a6afdef97838e2de4683",
+      "bytes": 2023
+    }
+  },
+  "references": [],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      141,
+      163,
+      883,
+      861
+    ],
+    "crop_box": [
+      135,
+      157,
+      889,
+      867
+    ],
+    "crop_margin_px": 6,
+    "scale": 1.1289398280802292,
+    "offset": [
+      -66.01719197707735,
+      -46.017191977077346
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 3844,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      255,
+      0,
+      255
+    ]
+  },
+  "route": "host-image_gen",
+  "provenance": {
+    "command": "prompt",
+    "run": "../orangutan-prompt",
+    "take": null,
+    "source_name": "orangutan_raw.png",
+    "source_sha256": "1252784701b9da8aa097ef83bd81ca7bf7d07106a533f3737445a8ebd67ecba3",
+    "media": null,
+    "media_cli_source": null,
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        254.0,
+        31.0,
+        251.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.7109460830688477,
+      "distance_from_declared": 31.27
+    },
+    "quality": "soft",
+    "interior_despill": false,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.23903400689995072,
+      "semitransparent_fraction": 0.04183844455674655,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 300776
+    },
+    "key_choice": {
+      "status": "ok",
+      "overlap_share": 0.000171,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": [
+    "the subject is upscaled x1.13 (698 px source height): detail will be soft; ask the route for a larger figure"
+  ]
+}

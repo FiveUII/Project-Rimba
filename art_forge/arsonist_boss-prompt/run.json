@@ -1,0 +1,29 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "command": "prompt",
+  "created": "2026-11-26T06:27:25.838Z",
+  "name": "arsonist_boss",
+  "class": "boss",
+  "finish": "hibit",
+  "facing": "left",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "6ca6f1192b89fa731508ac36a4f1be3384b2c8b8d5346e381efa36fa842d7fb7",
+    "bytes": 2127
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "ea6cf71d07768d1b87c94839f85260bb8bc98e8004f5f9ab48c6ec4aad15d756",
+    "bytes": 1151
+  },
+  "references": [],
+  "media": null,
+  "takes": [],
+  "status": "ok",
+  "warnings": []
+}

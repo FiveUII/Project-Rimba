@@ -1,0 +1,29 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "command": "prompt",
+  "created": "2026-11-26T06:27:25.509Z",
+  "name": "chainsaw_logger",
+  "class": "mob",
+  "finish": "hibit",
+  "facing": "left",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "14d9f25df56a2148ea4143defab17ec2343d252f1dcc4c4b4c6184d0f78c137a",
+    "bytes": 2071
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "7241a1d0a50c5c49afea58e55bf70c20818027b58ccdfbf8826cc7d94989a3d2",
+    "bytes": 1017
+  },
+  "references": [],
+  "media": null,
+  "takes": [],
+  "status": "ok",
+  "warnings": []
+}

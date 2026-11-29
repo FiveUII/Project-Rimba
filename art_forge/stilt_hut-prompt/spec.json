@@ -1,0 +1,24 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "stilt_hut",
+  "subject": "a weathered Indonesian wooden stilt logger hut (pondok kayu) raised on timber pilings",
+  "identity": "dark weathered teak planks (#472E26, #6E4434, #291C1A), pitched corrugated zinc and palm-thatch roof streaked with moss and soot (#3B5452, #2D4A38), four wooden stilt legs beneath a raised floor deck, small dark open doorway, hanging kerosene lantern off the eave",
+  "pose": null,
+  "recap": null,
+  "facing": "front",
+  "facing_parts": null,
+  "view": null,
+  "class": "prop",
+  "finish": "hibit",
+  "key": "#FF00FF",
+  "genre": "a side-scrolling 2D metroidvania platformer",
+  "pronoun": "they",
+  "identity_ref": null,
+  "style_ref": null,
+  "allowed_text": null,
+  "extra_bans": [
+    "characters, ground tile, grass floor, drop shadow"
+  ],
+  "opaque_parts": null,
+  "extra": null
+}

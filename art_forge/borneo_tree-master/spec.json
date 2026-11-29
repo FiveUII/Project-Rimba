@@ -1,0 +1,24 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "borneo_tree",
+  "subject": "a towering mossy Borneo rainforest hardwood tree trunk with an overhanging grapple branch extending cleanly to the left",
+  "identity": "thick weathered dark bark trunk (#472E26, #6E4434), patchy olive-emerald moss along the roots and upper bark (#2D4A38, #466E4B), a sturdy horizontal gnarly branch jutting leftward near the upper third with pale lime-moss wrap (#A2CC72, #D6F29B) marking a grapple point, sparse ragged dark-green foliage clusters at top; clean readable silhouette against flat ground",
+  "pose": null,
+  "recap": "towering mossy Borneo rainforest hardwood tree trunk with an overhanging grapple branch extending cleanly to the left (thick weathered dark bark trunk (#472E26, #6E4434), patchy olive-emerald moss along the roots and upper bark (#2D4A38, #466E4B), a sturdy horizontal gnarly branch jutting leftward near the upper third with pale lime-moss wrap (#A2CC72, #D6F29B) marking a grapple point, sparse ragged dark-green foliage clusters at top; clean readable silhouette against flat ground)",
+  "facing": "none",
+  "facing_parts": null,
+  "view": null,
+  "class": "prop",
+  "finish": "hibit",
+  "key": "#FF00FF",
+  "genre": "a side-scrolling 2D metroidvania platformer",
+  "pronoun": "they",
+  "identity_ref": null,
+  "style_ref": null,
+  "allowed_text": null,
+  "extra_bans": [
+    "ground tile, grass patch, floating leaves, drop shadow"
+  ],
+  "opaque_parts": null,
+  "extra": null
+}

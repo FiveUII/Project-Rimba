@@ -1,0 +1,261 @@
+{
+  "schema": "video2dsprite.finish.v1",
+  "tool": {
+    "name": "finish_frames",
+    "version": "0.6.0"
+  },
+  "mode": "hibit",
+  "clip": "jump",
+  "character": "orangutan",
+  "role": "hero",
+  "source": {
+    "frames": "../orangutan-jump-clean",
+    "count": 1,
+    "size": [
+      1024,
+      1024
+    ],
+    "pattern": "*.png",
+    "registration": null
+  },
+  "rest": {
+    "frame": 0,
+    "topPx": 36,
+    "feetPx": 940,
+    "heightPx": 904,
+    "areaPx": 233972,
+    "stanceX": 688.0,
+    "centroid": [
+      455.66396833809176,
+      433.6831202024174
+    ],
+    "minRun": 6
+  },
+  "anchorMode": "feet",
+  "anchorSource": [
+    688.0,
+    940.0
+  ],
+  "scale": 0.04342273307790549,
+  "scaleSource": "scale-ref",
+  "targetHeight": 41.254150702426564,
+  "scaleRef": {
+    "path": "../orangutan-hibit-36/finish.json",
+    "sha256": "1df48b64f775c83fb5553f3a139b17bcb1cae214d860037bea3af72e4a80b2f7",
+    "bytes": 6944,
+    "clip": "orangutan-hibit-36",
+    "character": null,
+    "scale": 0.04342273307790549,
+    "restAreaPx": 380493.0,
+    "areaRatio": 0.614918,
+    "correction": 1.275238,
+    "applied": 1.0,
+    "clamped": false,
+    "areaNorm": false
+  },
+  "size": [
+    37,
+    43
+  ],
+  "anchor": [
+    26,
+    42
+  ],
+  "canvas": null,
+  "engine": {
+    "sourceSize": [
+      37,
+      43
+    ],
+    "sourceAnchor": [
+      26,
+      42
+    ],
+    "sampling": "nearest",
+    "pixelArt": true,
+    "note": "engine_export.py package --clean-dir <out>/frames --source-size W,H --source-anchor X,Y (no --registration; add --pixel-art --sampling nearest for pixel and hibit)"
+  },
+  "resampler": "box",
+  "restOutput": {
+    "heightPx": 41.2542,
+    "areaPx": 441.162,
+    "bodyHeightPx": 39.2542,
+    "outlinePx": 1,
+    "measuredHeightPx": 38,
+    "measuredAreaPx": 574
+  },
+  "displaySizes": [
+    {
+      "label": "1x",
+      "dir": "frames",
+      "scale": 0.04342273307790549,
+      "size": [
+        37,
+        43
+      ],
+      "anchor": [
+        26,
+        42
+      ],
+      "targetHeight": 41.254150702426564,
+      "flicker": null,
+      "alphaBinary": true
+    }
+  ],
+  "palette": {
+    "path": "../orangutan-hibit-48/palette.json",
+    "sha256": "b6cc54d58c59439e82b65ffae5aef6b655ce94e6e0832a54802971c2fb3dc947",
+    "bytes": 903,
+    "colors": 17,
+    "built": false,
+    "reserved": 0,
+    "transparentIndex": 255,
+    "outlineIndex": 16,
+    "outlineColor": "#360800",
+    "derivedFrom": null
+  },
+  "pixel": null,
+  "hibit": {
+    "schema": "forge.hibit.v1",
+    "alphaThreshold": 0.5,
+    "dither": false,
+    "loopPolicy": "oneshot",
+    "margin": 0.0004,
+    "supersample": 8,
+    "coverage": 0.45,
+    "holdShare": 0.8,
+    "coverageHold": 0.12,
+    "keepContrast": 90.0,
+    "rgbWeights": [
+      0.547723,
+      0.768115,
+      0.331662
+    ],
+    "despeckle": true,
+    "outline": "auto",
+    "outlineColor": "#360800",
+    "outlinePx": 131,
+    "bodyColors": 16,
+    "coloursPerFrameMax": 14,
+    "noiseFlipReduction": null,
+    "plainMajority": null,
+    "heldIndexPx": 0,
+    "lonePixelsFixed": 24
+  },
+  "colourLock": null,
+  "indexedSheet": null,
+  "loopPolicy": "oneshot",
+  "frames": [
+    {
+      "file": "frames/clean_0000.png",
+      "sha256": "2217f68ba5374246b48890f8e52760a91b0a0d8bccb2e0f1e9e3f9abf3158bfe",
+      "sourceFile": "clean_0000.png",
+      "sourceSha256": "20601d692905ae16f4962178872c41d21f16c1b73daa2ddfb7acb1b343efdf00",
+      "opaquePx": 574
+    }
+  ],
+  "flicker": null,
+  "specksRemoved": 6,
+  "alphaBinary": true,
+  "review": {
+    "path": "review-contact.png",
+    "frames": [
+      0
+    ]
+  },
+  "qa": {
+    "status": "warn",
+    "method": "finish_frames hibit v1 (the hi-bit studio recipe, forge_hibit): the hd registration; one palette per character (given, or k-means++ on luminance-weighted RGB of up to 200000 opaque source pixels, 16 colours by default); every sub-pixel of an 8x8 supersampled box downscale takes its nearest palette colour and every output pixel the colour covering most of its cell (a majority vote, never a blend; under 45% coverage transparent; the previous frame's colour kept while it holds 80% of the winner, an opaque cell kept down to 33%); forge_palette.quantize_sequence and cleanup_alpha; forge_hibit.clean_isolated (a lone pixel takes its 4-neighbours' majority unless 90 apart in luminance-weighted RGB, so eyes and glints stay; 1 px islands dropped), 2 passes; a 1 px outline outside the 4-connected silhouette in a colour taken from the image (auto: the dominant saturated hue, OKLab L 0.22), a given #RRGGBB, the palette's dark shade (selective) or its darkest colour (dark); the target height includes the outline; no lift, no dither, binary alpha; flicker counted against the smooth box frames, held vs the same majority without hysteresis",
+    "notProven": [
+      "identity, pose and readability at the finished size (look at review-contact.png and the frames)",
+      "that the target height suits the game camera and the rest of the cast (run lineup)",
+      "loop seams and timing (gait_loop, retime); finished frames keep the source names",
+      "hysteresis follows file order: the seam pair of a loop window chosen later is not held",
+      "the palette's fit to the character's other clips (finish them with --palette and this clip's palette.json)",
+      "that the outline colour reads against the game's backgrounds (auto takes it from the sprite)"
+    ],
+    "checks": [
+      {
+        "id": "no-upscale",
+        "status": "pass",
+        "value": 0.043423,
+        "threshold": 1.0
+      },
+      {
+        "id": "rest-height",
+        "status": "warn",
+        "value": 3.254,
+        "threshold": 1.5,
+        "note": "|measured - nominal| rest-pose body height at 1x (outline included), output px"
+      },
+      {
+        "id": "empty-frames",
+        "status": "pass",
+        "value": [],
+        "threshold": 0
+      },
+      {
+        "id": "flicker",
+        "status": "skipped",
+        "value": null,
+        "threshold": null
+      },
+      {
+        "id": "pixel-reduction",
+        "status": "pass",
+        "value": 23.029,
+        "threshold": 4.0,
+        "note": "source px per output px; pixel art comes from about 8-12x"
+      },
+      {
+        "id": "alpha-binary",
+        "status": "pass",
+        "value": true,
+        "threshold": true
+      },
+      {
+        "id": "palette-fit",
+        "status": "pass",
+        "value": {
+          "colorsUsed": 14,
+          "paletteColors": 17,
+          "offPaletteColors": 0,
+          "coloursPerFrameMax": 14
+        },
+        "threshold": 0
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../orangutan-jump-clean/clean_0000.png",
+        "sha256": "20601d692905ae16f4962178872c41d21f16c1b73daa2ddfb7acb1b343efdf00"
+      },
+      {
+        "path": "../orangutan-hibit-36/finish.json",
+        "sha256": "1df48b64f775c83fb5553f3a139b17bcb1cae214d860037bea3af72e4a80b2f7",
+        "bytes": 6944
+      },
+      {
+        "path": "../orangutan-hibit-48/palette.json",
+        "sha256": "b6cc54d58c59439e82b65ffae5aef6b655ce94e6e0832a54802971c2fb3dc947",
+        "bytes": 903
+      }
+    ],
+    "outputs": [
+      {
+        "path": "frames/clean_0000.png",
+        "sha256": "2217f68ba5374246b48890f8e52760a91b0a0d8bccb2e0f1e9e3f9abf3158bfe",
+        "bytes": 890
+      },
+      {
+        "path": "review-contact.png",
+        "sha256": "7dc31015426c46a8cbe1e69f5155441bbac359bf7e8d545914d264a27f5c5fc3",
+        "bytes": 2139
+      }
+    ],
+    "tool": {
+      "name": "finish_frames",
+      "version": "0.6.0"
+    }
+  }
+}

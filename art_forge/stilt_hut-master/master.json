@@ -1,0 +1,161 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-11-26T13:41:00.946Z",
+  "name": "stilt_hut",
+  "subject": "a weathered Indonesian wooden stilt logger hut (pondok kayu) raised on timber pilings",
+  "identity_recap": "weathered Indonesian wooden stilt logger hut (pondok kayu) raised on timber pilings (dark weathered teak planks (#472E26, #6E4434, #291C1A), pitched corrugated zinc and palm-thatch roof streaked with moss and soot (#3B5452, #2D4A38), four wooden stilt legs beneath a raised floor deck, small dark open doorway, hanging kerosene lantern off the eave)",
+  "facing": "front",
+  "view": "three-quarter view",
+  "finish": "hibit",
+  "class": "prop",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 614,
+    "top_margin_px": 205,
+    "lead_px": 0,
+    "preset": "prop",
+    "subject_bbox": [
+      161,
+      205,
+      863,
+      819
+    ],
+    "anchor": [
+      512.0,
+      819.0
+    ],
+    "opaque_area_px": 266945,
+    "width_limited": false
+  },
+  "key": "#FF00FF",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "3a120f9c365ec018a4fbd5486cf1349f7171b07a6b6b9dfdb317c1683f0266a8",
+      "bytes": 383035,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "45ec8bc648131be7b4597801869d481e408ca95685b61f0ce8ddf621f5fff140",
+      "bytes": 439033,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.png",
+      "sha256": "2fc600c0ad0286a983aa15250d799c78a32a80f634cf6fbe180f1500dfc8b8c2",
+      "bytes": 822423,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "4b839697e6e2528d6d7450079a3e44e1652756d449f07056916d118112252a70",
+      "bytes": 1225
+    },
+    "prompt": {
+      "path": "prompt.txt",
+      "sha256": "482dfcfba2962a89bfb142d85358608d218e06bc87525636c508af3e0cc1cb97",
+      "bytes": 1796
+    }
+  },
+  "references": [],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      107,
+      158,
+      918,
+      867
+    ],
+    "crop_box": [
+      101,
+      152,
+      924,
+      873
+    ],
+    "crop_margin_px": 6,
+    "scale": 0.8660084626234132,
+    "offset": [
+      68.1706629055007,
+      68.1706629055007
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 2696,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      255,
+      0,
+      255
+    ]
+  },
+  "route": "host-image_gen",
+  "provenance": {
+    "command": "prompt",
+    "run": "../stilt_hut-prompt",
+    "take": null,
+    "source_name": "stilt_hut_raw.png",
+    "source_sha256": "2fc600c0ad0286a983aa15250d799c78a32a80f634cf6fbe180f1500dfc8b8c2",
+    "media": null,
+    "media_cli_source": null,
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        251.0,
+        26.0,
+        252.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.6563167572021484,
+      "distance_from_declared": 26.48
+    },
+    "quality": "soft",
+    "interior_despill": false,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.08385891146928288,
+      "semitransparent_fraction": 0.03673976118736748,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 10,
+      "visible_px": 358440
+    },
+    "key_choice": {
+      "status": "ok",
+      "overlap_share": 0.000104,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": []
+}

@@ -1,0 +1,161 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-11-26T06:50:07.273Z",
+  "name": "python_cage",
+  "subject": "a locked wooden and bamboo poacher cage trap",
+  "identity_recap": "locked wooden and bamboo poacher cage trap (heavy lashed dark timber and bamboo bars (#6E4434, #945E44, #472E26), rusted iron corner brackets and heavy padlock on the front latch (#353E43, #5A786E), flat sturdy base resting squarely on floor line, dim empty interior visible between bars)",
+  "facing": "front",
+  "view": "three-quarter view",
+  "finish": "hibit",
+  "class": "prop",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 614,
+    "top_margin_px": 205,
+    "lead_px": 0,
+    "preset": "prop",
+    "subject_bbox": [
+      133,
+      205,
+      892,
+      819
+    ],
+    "anchor": [
+      512.5,
+      819.0
+    ],
+    "opaque_area_px": 410003,
+    "width_limited": false
+  },
+  "key": "#FF00FF",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "c09fa431817fb7575b8802601b3c18bdf4d10e51546aeec8dedb1806250039c1",
+      "bytes": 462689,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "29773a62a34baef02499bd5e440eefbb1f9239609149bad8e89e1c215dc044b2",
+      "bytes": 537859,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.png",
+      "sha256": "8ef10a03a812324db5e55fbfd15c1ad50977c8c1c2dcd96450c8a84681ad0100",
+      "bytes": 754071,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "c0f4869d679e889e94d3d6da0af34d61fcfdeebe51f634ea0f58a5091daf496e",
+      "bytes": 1107
+    },
+    "prompt": {
+      "path": "prompt.txt",
+      "sha256": "b299aca074a7d5c4bf784e64be8bf26a75d80071e5a792e25439a13c05fc4b27",
+      "bytes": 1737
+    }
+  },
+  "references": [],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      86,
+      184,
+      932,
+      869
+    ],
+    "crop_box": [
+      80,
+      178,
+      938,
+      875
+    ],
+    "crop_margin_px": 6,
+    "scale": 0.8963503649635036,
+    "offset": [
+      55.757664233576634,
+      40.07153284671534
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 5228,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      255,
+      0,
+      255
+    ]
+  },
+  "route": "host-image_gen",
+  "provenance": {
+    "command": "prompt",
+    "run": "../python_cage-prompt",
+    "take": null,
+    "source_name": "python_cage_clean.png",
+    "source_sha256": "8ef10a03a812324db5e55fbfd15c1ad50977c8c1c2dcd96450c8a84681ad0100",
+    "media": null,
+    "media_cli_source": null,
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        253.0,
+        1.0,
+        250.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.5063362121582031,
+      "distance_from_declared": 5.48
+    },
+    "quality": "soft",
+    "interior_despill": false,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.08588869960249858,
+      "semitransparent_fraction": 0.036037979727300114,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 514485
+    },
+    "key_choice": {
+      "status": "ok",
+      "overlap_share": 4e-06,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": []
+}

@@ -50,6 +50,9 @@ namespace ProjectRimba.Systems
             {
                 player.UnlockPythonSkill();
             }
+            GameJuice.Play(SfxId.WoodBreak, 0.7f);
+            GameJuice.Play(SfxId.Chime, 0.8f, 0.03f);
+            GameJuice.Burst(transform.position + Vector3.up * 1.2f, new Color(0.35f, 1f, 0.55f, 1f), 16, 6f, 0.18f);
             Debug.Log("[AnimalCage] Ular Piton dibebaskan! Jangkauan Grapple 2x!");
         }
     }

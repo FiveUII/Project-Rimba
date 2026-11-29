@@ -1,0 +1,9 @@
+Create exactly ONE square image (1024x1024).
+
+Style: clean flat cel-shaded 2D game art for a side-scrolling 2D metroidvania platformer, painted for pixel conversion: lineless shapes with NO outline and no line art, every material in at most 3 flat tones (highlight, base, shadow), cool purple-leaning shadows and warm highlights, large crisp angular light and shadow shapes, a bold readable silhouette, no gradients, no airbrush, no texture noise, no dithering, no pixel grid. No text, no letters, no numbers, no logo, no watermark, no signature, no UI, no border, no frame, no grid, no animal inside, characters, ground tile, drop shadow.
+
+Subject: a locked wooden and bamboo poacher cage trap, three-quarter view, clearly FACING THE VIEWER: their front turns straight toward the viewer; forward is out of the picture and their back is never visible. Heavy lashed dark timber and bamboo bars (#6E4434, #945E44, #472E26), rusted iron corner brackets and heavy padlock on the front latch (#353E43, #5A786E), flat sturdy base resting squarely on floor line, dim empty interior visible between bars.
+
+Size and position: one single object, the top of the object (including every attached part) about 20 percent below the top edge of the canvas and its lowest point about 20 percent above the bottom edge (the object about 60 percent of the canvas height), centred horizontally, generous empty magenta margin on every side, nothing touching or crossing the edges. The whole object is drawn with solid, fully opaque pixels: no transparency, no semi-transparent glow, no soft aura, nothing blended with the background.
+
+Background: solid flat pure magenta #FF00FF everywhere outside the object, no shadow, no ground, no glow on the background.

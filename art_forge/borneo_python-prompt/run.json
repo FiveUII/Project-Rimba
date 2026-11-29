@@ -1,0 +1,29 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "command": "prompt",
+  "created": "2026-11-26T06:46:45.928Z",
+  "name": "borneo_python",
+  "class": "prop",
+  "finish": "hibit",
+  "facing": "left",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "1a93ab5994ef786a48bd3e66a61a4809209ce48cc37db06376f51dfd5f3f7b31",
+    "bytes": 1737
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "c31c002fc34db0c58059928978f6dfbe4c6b16b498daa0e93fc25f550bc4fa47",
+    "bytes": 827
+  },
+  "references": [],
+  "media": null,
+  "takes": [],
+  "status": "ok",
+  "warnings": []
+}

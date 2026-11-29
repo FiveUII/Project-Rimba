@@ -1,0 +1,63 @@
+{
+  "schema": "generate2dsprite.palette.v1",
+  "colors": [
+    {
+      "hex": "#481d3a"
+    },
+    {
+      "hex": "#591f28"
+    },
+    {
+      "hex": "#7d3735"
+    },
+    {
+      "hex": "#973617"
+    },
+    {
+      "hex": "#9d3a1a"
+    },
+    {
+      "hex": "#aa481d"
+    },
+    {
+      "hex": "#955158"
+    },
+    {
+      "hex": "#c25d28"
+    },
+    {
+      "hex": "#b06960"
+    },
+    {
+      "hex": "#d56a28"
+    },
+    {
+      "hex": "#d87437"
+    },
+    {
+      "hex": "#d9936b"
+    },
+    {
+      "hex": "#f7a253"
+    },
+    {
+      "hex": "#f4b481"
+    },
+    {
+      "hex": "#f9bc89"
+    },
+    {
+      "hex": "#fde0bf"
+    },
+    {
+      "hex": "#f2d24b"
+    },
+    {
+      "hex": "#360800",
+      "name": "outline"
+    }
+  ],
+  "transparent_index": 255,
+  "locked": false,
+  "source": "orangutan-hibit-48/palette.json + #f2d24b (banana yellow)"
+}
