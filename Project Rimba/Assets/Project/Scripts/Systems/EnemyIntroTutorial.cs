@@ -80,7 +80,7 @@ namespace ProjectRimba.Systems
 
         private void Update()
         {
-            if (IsSlowMoActive || playerTransform == null || _seenIntros.Contains(enemyTypeId)) return;
+            if (IsSlowMoActive || TutorialZone.IsModalOpen || playerTransform == null || _seenIntros.Contains(enemyTypeId)) return;
 
             float dist = Vector2.Distance(transform.position, playerTransform.position);
             if (dist > introTriggerDistance) return;
@@ -94,7 +94,7 @@ namespace ProjectRimba.Systems
         private void HandleWindupStarted(bool isThrow)
         {
             if (_seenCombatSlowMo.Contains(enemyTypeId)) return;
-            if (!isActiveAndEnabled) return;
+            if (!isActiveAndEnabled || TutorialZone.IsModalOpen) return;
 
             _seenCombatSlowMo.Add(enemyTypeId);
             _seenIntros.Add(enemyTypeId);

@@ -28,18 +28,20 @@
 
 ## 3. Blueprint Level Latar 1
 
-### A. Stage 1-1: *Kanopi Terkoyak* (`~6–8 menit`, lebar `~160` tile / `~5.3` layar)
-* **Struktur:** *Linear bercabang ringan* (jalur tanah menanjak/menurun `26.5°` & `45°` vs jalur kanopi atas) + **1 *short backtrack*** untuk membebaskan **Ular Piton**.
-* **Progresi Gerak Realistis (Tree Climb + Grapple):**
-  * **Sebelum Piton:** Orangutan memanjat batang `BorneoTree` (`W`/`S`, tanpa stamina), **Lompat dari Pohon / Tree Leap** (`Space` + arah `A`/`D`), serta hanya bisa mencengkeram dahan terdekat sebatas jangkauan lengan (`1.85` unit, tanpa garis melar).
-  * **Sesudah Bebasin Piton:** Terbuka **Python Whip Grapple (`7.2` unit)** memakai tubuh Ular Piton bersisik untuk melesat melintasi jurang lebar.
-* **Zona A — Tepi Hutan Hangus (Tile `0–45`, Tutorial Organik):**
-  * Gerak menanjak/menurun lereng bukit `26.5°`–`45°`, lompat variabel, *pogo* melewati cluster duri sawit pertama, dan pertarungan dengan `2` `AxeLogger` di depan gubuk awal.
-* **Zona B — Kanopi Ganda & *Short Backtrack* Piton (Tile `45–115`):**
-  * Dari jalur bawah pemain melihat **Kandang Ular Piton** berada di ceruk kanopi atas-belakang yang terhalang dinding tinggi dari sisi bawah.
-  * Pemain memilih melewati camp gubuk bawah (`AxeLogger` + `1` `TorchLogger`) atau memanjat `BorneoTree` + *Tree Leap* & cengkeram dahan pendek atas (`1.85` unit), mencapai menara pohon di ujung Zona B, lalu **berbalik ke kiri (`~25` tile)** melewati platform kanopi untuk menghancurkan **Kandang Ular Piton** → memicu pop-up **Skill Ikatan Piton** (*Python Whip Grapple `7.2` unit*).
-* **Zona C — Jurang Tebangan (Tile `115–160`, Ujian Skill Piton):**
-  * Jurang lebar berturut-turut dengan dahan kanopi jauh yang **hanya bisa dicapai memakai Python Grapple (`7.2` unit)**, diselingi `1` pos jaga & *Tree Climb/Leap* → *Checkpoint* & transisi menuju **Stage 1-2**.
+### A. Stage 1-1: *Kanopi Terkoyak* *(Sudah Terbangun — `x = 0..434` / `434` tile, ~1,5 mnt dev run / ~2,5–3,5 mnt pemain baru)*
+* **Struktur:** 3 zona progresif dengan aksi beruntun (lereng, panjat akar tebing, gudang mekanikal, jurang ganda, jembatan rapuh, dan arena sergapan puncak 2 gelombang) serta musuh khusus **`AxeLogger`** (`60` HP, 3 varian baju acak).
+* **Progresi Gerak (Cliff/Tree Climb + Charge + Grapple):**
+  * **Sebelum Piton:** Panjat batang `BorneoTree` dan akar tebing `CliffRoots` (`W`/`S`, *auto-mantle* di bibir tebing), **Tree Leap** (`Space` + `A`/`D`), **Ground-Only Charge** (`Shift` di tanah: `16.5` speed, *cooldown* `1.0s` untuk menerjang & menggulirkan gelondongan), serta **Grapple jarak dasar (`3.2` unit)**.
+  * **Sesudah Bebasin Piton (di Lantai 2 Gudang):** Terbuka **Python Whip Grapple (`8.32` unit, `2.6x`)** memakai sulur bersisik Piton + bonus **Momentum Strike (`2x` damage = `50`)** saat mengayun cepat (`>= 11.5` speed) dan **Axe Parry** (`Klik Kiri` ke kapak di udara).
+* **Zona A — Tepi Hutan & Kanopi Awal (Tile `0–75`):**
+  * Tutorial organik (`A/D`, `Space`, panjat akar tebing `CliffRoots`, **Pogo** melewati duri sawit, grapple pohon + **Heal `E`**), gubuk panggung kayu + peti atap (`BreakableCrate`), serta *encounter* awal `AxeLogger`.
+* **Zona B — Gudang Penggergajian & Pembebasan Piton (Tile `76–146`):**
+  * Mendobrak pintu & sekat kayu (`BreakableBarrier`), menghindar lewat balok atap (`WarehouseRafterGrapple`), mendorong **Gelondongan Kayu (`PushableLogBarrier`)** memakai `Shift` Charge untuk menghancurkan sekat/musuh, **Pogo di atas Gergaji Rel (`TrackBuzzsaw`)**, menebas simpul **Katrol Kayu (`DropLogCrane`)** untuk menjatuhkan ikatan log ke penebang di bawah, dan menghancurkan **Kandang Ular Piton** di lantai 2 → membuka **Python Whip Grapple (`8.32` unit)**.
+* **Zona C — Jurang Tebangan, Jembatan Rapuh & Sergapan Puncak (Tile `147–434`):**
+  * **C1–C4 (`147–241`):** `Checkpoint_ZonaC`, gubuk panggung, `TallTree`, `GiantCanopyTree` (3 dahan grapple), pos menara pengawas (`PushableLogBarrier` + `TrackBuzzsaw`), dan katrol jembatan.
+  * **Segmen C5 (`242–311`):** `Checkpoint_ZonaC_Mid`, gubuk + peti atap, lalu jembatan kayu rapuh (`CrumblingPlatform`: bergetar `0.70s`, runtuh `2.80s`, lalu respawn), pulau tengah penembak kapak, dan `TallTree`.
+  * **Segmen C6 (`312–390`):** Pos penggergajian 2 tingkat (2 `TrackBuzzsaw`, `PushableLogBarrier` atas, peti stash) → Jurang Raksasa dengan `GiantCanopyTree` + `CrumblingPlatform` → `Checkpoint_Summit_Gate` & peti persiapan puncak.
+  * **Segmen C7 (`391–434`):** Arena **Sergapan Puncak 2 Gelombang (`SummitAmbushArena`)** (gerbang terkunci otomatis, Gelombang 1 & 2 `AxeLogger`, gelondongan dorong, katrol gantung, dahan Momentum Strike) → `Goal_Zone` & layar **Rank / Style Score**.
 
 ### B. Stage 1-2: *Kamp Pembalakan & Gambut Membara* (`~7–8 menit`, lebar `~180` tile / `~6` layar)
 * **Struktur:** *Linear bercabang ringan*, nuansa atmosfer bergeser ke langit/asap gambut oranye hangat.
@@ -65,11 +67,9 @@
 ---
 
 ## 4. Urutan Eksekusi Produksi (< 1 Bulan)
-1. **Aset Seragam (`agent-sprite-forge` `hibit`):**
-   * **Orangutan** (`36 px` locked: Idle, Run, Jump, Climb/Tree Leap, Swing, Attack 3 arah, Hurt, Heal).
-   * `3` **Musuh Indonesia** (`52–54 px`: `AxeLogger`, `TorchLogger`, `ChainsawLogger` + `3` *palette swap* baju) & **Boss Pembakar Hutan** (`68 px`).
-   * **Tilemap Rimba** (`16x16` lengkap + slopes `45°` & `26.5°` + tebing + one-way branch), `BorneoTree` panjat+grapple, `BurningBranch`, Gubuk Panggung, Kandang+Piton, & Plate `480x270`.
-2. **Sistem Inti Unity:**
-   * `PixelPerfectCamera` (`480x270`, `16` PPU), `ClimbableTree` + Tree Leap, Slope movement, `PitfallZone`, status **`Burn`** (+ padam lewat `Heal`), `ObjectPool` proyektil, AI `ChainsawLogger` & `TorchLogger`, dan state machine `ArsonistBoss`.
-3. **Integrasi Level, UI & Audio:**
-   * Greybox → dekorasi `Stage_1_1`, `Stage_1_2`, `Boss_1`, `OpeningCutscene`, `MainMenu` / Pause / Victory, plus `AudioManager` (*SFX telegraph* & BGM hutan/boss) lalu *playtest* & *build*.
+1. **Selesai (`Stage 1-1` & Sistem Inti):**
+   * `OrangutanController` (`480x270`, `16` PPU, `CliffRoots` & `BorneoTree` climb/leap, Ground-Only `Shift` Charge, Grapple `3.2 -> 8.32` unit, `Axe Parry`, `Momentum Strike`), `AxeLogger` (`3` varian), gimmick (`PushableLogBarrier`, `TrackBuzzsaw`, `DropLogCrane`, `CrumblingPlatform`, `BreakableCrate`, `CheckpointTotem`, `SummitAmbushArena`), `StyleTracker`, `GameJuice` (11 SFX prosedural + partikel), Pixel-Art HUD `4x` (`Silkscreen`, 9-slice), dan `Stage_1_1.unity` (`434` tile).
+2. **Berikutnya — `Stage 1-2` (*Kamp Pembalakan & Gambut Membara*):**
+   * Animasi & AI `TorchLogger` + `ChainsawLogger` (`RevUp -> Rush -> Stall`), status **`Burn`** (+ padam lewat `Heal [E]`), `BurningBranch` (`1.5s` maks), `ObjectPool` proyektil, lalu greybox + dekorasi `Stage_1_2.unity`.
+3. **Finalisasi v1 — `Boss Arena`, Menu & Cutscene:**
+   * Animasi & state machine `ArsonistBoss` (*Aerosol Jet*, *Aerosol Bomb* deflectable, *Canopy Sweep*, celah *Ganti Kaleng* `1.8s`), `MainMenu`, `PauseMenu`, `OpeningCutscene` (`6` panel), `Victory`, dan final build.

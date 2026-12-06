@@ -119,6 +119,12 @@ namespace ProjectRimba.Player
 
         private float _moveInput;
         private float _verticalInput;
+        private float _pogoWindowUntil;
+        private bool _pogoConsumedThisSwing;
+
+        private const float PogoWindowDuration = 0.14f;
+        private const float PogoCheckOffsetY = 1.45f;
+        private const float PogoCheckRadius = 1.35f;
         private float _facingDir = 1f;
         private float _defaultGravity;
         private int _coyoteTicks;
@@ -248,6 +254,12 @@ namespace ProjectRimba.Player
             }
 
             if (_isDead || Keyboard.current == null || Mouse.current == null) return;
+            if (Time.timeScale <= 0.001f || TutorialZone.IsModalBlockingInput)
+            {
+                _moveInput = 0f;
+                _verticalInput = 0f;
+                return;
+            }
 
             if (_mainCamera != null)
             {
@@ -327,6 +339,11 @@ namespace ProjectRimba.Player
             _wasGrounded = IsGrounded;
             if (IsGrounded && !IsClimbing) _coyoteTicks = SecondsToTicks(coyoteTime);
             else if (_coyoteTicks > 0) _coyoteTicks--;
+
+            if (!IsGrounded && !_pogoConsumedThisSwing && Time.time <= _pogoWindowUntil)
+            {
+                CheckActivePogoWindow();
+            }
 
             int bufferTicksThisStep = _jumpBufferTicks;
             if (_jumpBufferTicks > 0) _jumpBufferTicks--;
@@ -587,6 +604,84 @@ namespace ProjectRimba.Player
             GameJuice.Burst(_rb.position + groundCheckOffset, new Color(0.75f, 0.58f, 0.35f, 0.9f), 8, 4.5f, 0.14f);
         }
 
+        public bool TryConsumePogoFromHazard(Vector3 hazardPos)
+        {
+            if (IsGrounded || _pogoConsumedThisSwing || Time.time > _pogoWindowUntil) return false;
+            TriggerPogoBounce(hazardPos, triggerFeedback: true);
+            return true;
+        }
+
+        private bool HasPogoTargetBelow()
+        {
+            _attackFilter.layerMask = enemyLayers | pogoableLayers;
+            Vector2 checkOrigin = _rb.position + Vector2.down * PogoCheckOffsetY;
+            int count = Physics2D.OverlapCircle(checkOrigin, PogoCheckRadius, _attackFilter, _hitResults);
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D col = _hitResults[i];
+                if (col == null) continue;
+                int layerBit = 1 << col.gameObject.layer;
+                if (col.TryGetComponent<Hazard>(out _)) return true;
+                if ((enemyLayers.value & layerBit) != 0 && col.TryGetComponent(out IDamageable _))
+                {
+                    if (col.TryGetComponent(out AxeLumberjack logger) && logger.IsDefeated) continue;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private bool HasLivingEnemyInFront(float dirX)
+        {
+            _attackFilter.layerMask = enemyLayers;
+            Vector2 checkOrigin = _rb.position + Vector2.right * (dirX * attackRange);
+            int count = Physics2D.OverlapCircle(checkOrigin, attackRadius, _attackFilter, _hitResults);
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D col = _hitResults[i];
+                if (col == null) continue;
+                if (col.TryGetComponent(out AxeLumberjack logger) && logger.IsDefeated) continue;
+                if (col.TryGetComponent(out IDamageable _)) return true;
+            }
+            return false;
+        }
+
+        private void CheckActivePogoWindow()
+        {
+            Vector2 hitOrigin = _rb.position + Vector2.down * PogoCheckOffsetY;
+            _attackFilter.layerMask = enemyLayers | pogoableLayers;
+            int count = Physics2D.OverlapCircle(hitOrigin, PogoCheckRadius, _attackFilter, _hitResults);
+            bool hitEnemy = false;
+            bool hitLivingLogger = false;
+            bool pogoTriggered = false;
+            bool momentumStrike = IsGrappling || (!IsGrounded && Time.time <= _grappleMomentumUntil);
+            float dmg = momentumStrike ? attackDamage * 2f : attackDamage;
+
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D col = _hitResults[i];
+                if (col == null) continue;
+                int layerBit = 1 << col.gameObject.layer;
+                if ((enemyLayers.value & layerBit) != 0 && col.TryGetComponent(out IDamageable target))
+                {
+                    if (col.TryGetComponent(out AxeLumberjack logger) && !logger.IsDefeated)
+                    {
+                        hitLivingLogger = true;
+                    }
+                    target.TakeDamage(dmg, Vector2.up);
+                    hitEnemy = true;
+                    pogoTriggered = true;
+                }
+                else if (col.TryGetComponent<Hazard>(out _))
+                {
+                    pogoTriggered = true;
+                }
+            }
+
+            if (hitEnemy) ApplyAttackHitFeedback(hitOrigin, hitLivingLogger, momentumStrike);
+            if (pogoTriggered) TriggerPogoBounce(hitOrigin, !hitEnemy);
+        }
+
         private void PerformAttack()
         {
             _nextAttackTime = Time.time + attackCooldown;
@@ -600,6 +695,15 @@ namespace ProjectRimba.Player
             else if (_verticalInput > 0.5f)
             {
                 attackDir = Vector2.up;
+            }
+            else if (!IsGrounded && toMouse.y < -0.35f && toMouse.y < -Mathf.Abs(toMouse.x) * 0.45f)
+            {
+                attackDir = Vector2.down;
+            }
+            else if (!IsGrounded && _rb.linearVelocity.y <= 2.5f && HasPogoTargetBelow()
+                && !HasLivingEnemyInFront(toMouse.x >= 0f ? 1f : -1f))
+            {
+                attackDir = Vector2.down;
             }
             else if (Mathf.Abs(toMouse.y) > Mathf.Abs(toMouse.x))
             {
@@ -615,11 +719,19 @@ namespace ProjectRimba.Player
             OnAttack?.Invoke(attackDir);
             GameJuice.Play(SfxId.Swing, 0.45f);
 
-            Vector2 hitOrigin = _rb.position + attackDir * attackRange;
+            bool isDownPogoSwing = attackDir == Vector2.down && !IsGrounded;
+            if (isDownPogoSwing)
+            {
+                _pogoWindowUntil = Time.time + PogoWindowDuration;
+                _pogoConsumedThisSwing = false;
+            }
+
+            Vector2 hitOrigin = isDownPogoSwing ? _rb.position + Vector2.down * PogoCheckOffsetY : _rb.position + attackDir * attackRange;
+            float hitRadius = isDownPogoSwing ? PogoCheckRadius : attackRadius;
             ShowSlashVisual(hitOrigin, attackDir);
 
             _attackFilter.layerMask = enemyLayers | pogoableLayers;
-            int count = Physics2D.OverlapCircle(hitOrigin, attackRadius, _attackFilter, _hitResults);
+            int count = Physics2D.OverlapCircle(hitOrigin, hitRadius, _attackFilter, _hitResults);
             bool hitEnemy = false;
             bool hitLivingLogger = false;
             bool pogoTriggered = false;
@@ -642,39 +754,43 @@ namespace ProjectRimba.Player
                     hitEnemy = true;
                 }
 
-                if (attackDir == Vector2.down && !IsGrounded && ((enemyLayers.value & layerBit) != 0 || col.TryGetComponent<Hazard>(out _)))
+                if (isDownPogoSwing && ((enemyLayers.value & layerBit) != 0 || col.TryGetComponent<Hazard>(out _)))
                 {
                     pogoTriggered = true;
                 }
             }
 
-            if (hitEnemy)
-            {
-                if (_adrenaline != null) _adrenaline.AddAdrenaline(adrenalinePerHit);
-                if (hitLivingLogger && momentumStrike)
-                {
-                    _grappleMomentumUntil = 0f;
-                    TriggerFeedback(0.28f, 0.16f, 0.075f);
-                    GameJuice.Play(SfxId.KoBoom, 0.7f);
-                    GameJuice.Burst(hitOrigin, new Color(1f, 0.65f, 0.2f, 1f), 16, 7f, 0.18f);
-                    StyleTracker.RecordStyle("MOMENTUM STRIKE!", 200, "momentum");
-                }
-                else
-                {
-                    TriggerFeedback(0.18f, 0.1f, 0.04f);
-                    GameJuice.Play(SfxId.Hit, 0.72f);
-                    GameJuice.Burst(hitOrigin, new Color(1f, 0.85f, 0.35f, 1f), 9, 5.5f, 0.15f);
-                }
-            }
+            if (hitEnemy) ApplyAttackHitFeedback(hitOrigin, hitLivingLogger, momentumStrike);
+            if (pogoTriggered) TriggerPogoBounce(hitOrigin, !hitEnemy);
+        }
 
-            if (pogoTriggered)
+        private void ApplyAttackHitFeedback(Vector2 hitOrigin, bool hitLivingLogger, bool momentumStrike)
+        {
+            if (_adrenaline != null) _adrenaline.AddAdrenaline(adrenalinePerHit);
+            if (hitLivingLogger && momentumStrike)
             {
-                _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, pogoVelocity);
-                _visualSquash = new Vector3(0.80f, 1.26f, 1f);
-                GameJuice.Play(SfxId.Pogo, 0.72f);
-                GameJuice.Burst(hitOrigin, new Color(0.65f, 1f, 0.45f, 1f), 10, 6f, 0.15f);
-                if (!hitEnemy) TriggerFeedback(0.12f, 0.07f, 0.02f);
+                _grappleMomentumUntil = 0f;
+                TriggerFeedback(0.28f, 0.16f, 0.075f);
+                GameJuice.Play(SfxId.KoBoom, 0.7f);
+                GameJuice.Burst(hitOrigin, new Color(1f, 0.65f, 0.2f, 1f), 16, 7f, 0.18f);
+                StyleTracker.RecordStyle("MOMENTUM STRIKE!", 200, "momentum");
             }
+            else
+            {
+                TriggerFeedback(0.18f, 0.1f, 0.04f);
+                GameJuice.Play(SfxId.Hit, 0.72f);
+                GameJuice.Burst(hitOrigin, new Color(1f, 0.85f, 0.35f, 1f), 9, 5.5f, 0.15f);
+            }
+        }
+
+        private void TriggerPogoBounce(Vector3 fxPos, bool triggerFeedback)
+        {
+            _pogoConsumedThisSwing = true;
+            _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, pogoVelocity);
+            _visualSquash = new Vector3(0.80f, 1.26f, 1f);
+            GameJuice.Play(SfxId.Pogo, 0.72f);
+            GameJuice.Burst(fxPos, new Color(0.65f, 1f, 0.45f, 1f), 10, 6f, 0.15f);
+            if (triggerFeedback) TriggerFeedback(0.12f, 0.07f, 0.02f);
         }
 
         private void ShowSlashVisual(Vector2 origin, Vector2 dir)

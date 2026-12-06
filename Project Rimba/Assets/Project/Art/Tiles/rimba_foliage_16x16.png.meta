@@ -160,7 +160,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 33b0498e3fe2e3f41915a3f5308ce367
+      spriteID: 132290c5efebe3140a9e259e023a583a
       internalID: -1919365808
       vertices: []
       indices: 
@@ -186,7 +186,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 8011ef182f64c8b439a73eff91074b92
+      spriteID: c27fc40b0e296554dad910b7024149f3
       internalID: -1490840792
       vertices: []
       indices: 
@@ -212,7 +212,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: c6c85034fe572ee47a7a5b537948e5db
+      spriteID: 7d5868376912ca64cb1e8e8f8eadad95
       internalID: 814170386
       vertices: []
       indices: 
@@ -238,7 +238,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 1edee50b940a77c4b9efb7456ee2a517
+      spriteID: 47e7e84098a8c584cae4eb534ae58f1b
       internalID: 988164405
       vertices: []
       indices: 
@@ -264,7 +264,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 22670547b1df5e24093da4dfcec794c1
+      spriteID: d74c00e2cc5a92d4da979fed3648f5d0
       internalID: 48922412
       vertices: []
       indices: 
@@ -290,7 +290,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 2640c6e9ef298ba4fadc9d49637a091c
+      spriteID: 78a18247c9c74234eb95692346e5a118
       internalID: -706737558
       vertices: []
       indices: 
@@ -316,7 +316,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: f47397d99cd048d4da21437fca21a5e2
+      spriteID: adc286503c300b749b4e79ce26be518a
       internalID: -837113055
       vertices: []
       indices: 
@@ -342,7 +342,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 28688488ccb6ad3429f9bd0ce0d2ee69
+      spriteID: 7989302c46ffc0d45a93f73326ea688a
       internalID: -1760034994
       vertices: []
       indices: 
@@ -368,7 +368,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: b019f8ae6f4affa4e80210f28234746d
+      spriteID: 403b53f44bb9deb4bb6abd29af36f6eb
       internalID: 201238777
       vertices: []
       indices: 
@@ -394,7 +394,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 0bac4c5f6a0468943af36c52733e36bc
+      spriteID: d06ded23dd873b145b120001c23f739b
       internalID: 2085544190
       vertices: []
       indices: 
@@ -420,7 +420,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 1b0bb2c6bbf6f104daa21a45ad140fa9
+      spriteID: 61fc89b3cffbe664aaa571db27b4e273
       internalID: 1178146428
       vertices: []
       indices: 
@@ -446,7 +446,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: e804935562210c9448059b6cd8b55d42
+      spriteID: 6a0466f8e5dc9e443bc95b8cd6eca096
       internalID: -277849951
       vertices: []
       indices: 
@@ -472,7 +472,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 4ffdbbccbfa128b44a640f8a9b1aa9bb
+      spriteID: 8cfff2861c75b924b8c2172b1ef43df2
       internalID: 458419708
       vertices: []
       indices: 
@@ -498,7 +498,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 373ddc9a200c7554793aa7e0cad2230c
+      spriteID: 83569dc462c8bb144af39505d6007642
       internalID: 1803814617
       vertices: []
       indices: 
@@ -524,7 +524,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 3f2c480ec72f48e4991e55038e61c3bf
+      spriteID: 34098bfc01dc064439e0ceae5a2bdfee
       internalID: 659661634
       vertices: []
       indices: 
@@ -550,7 +550,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 0b6e1b739be9a144a8673f2b479ffb91
+      spriteID: 7ee1cb46e4024ae4cb4a4ead15990781
       internalID: -953105903
       vertices: []
       indices: 
@@ -576,7 +576,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 506c6e69874e31146bb6c96c6e2da192
+      spriteID: be538fb7749672647a89dffb32ed0dda
       internalID: -9687859
       vertices: []
       indices: 
@@ -602,7 +602,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 792d014799022f14fb0be04bc38e99d1
+      spriteID: 7f8acc29b4caf344a9b20fd4d7812471
       internalID: -1596803293
       vertices: []
       indices: 
@@ -628,7 +628,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 3799c6ac7a7ceb149a24603ec2264f5b
+      spriteID: 47d5799d017a0a94a9b10f5c46b69981
       internalID: 1494057496
       vertices: []
       indices: 
@@ -654,7 +654,7 @@ TextureImporter:
         - {x: -8, y: 6}
       tessellationDetail: 0
       bones: []
-      spriteID: b8d05e4866cbd8a4296621aa7f6f6ef8
+      spriteID: ceb9c644475333c4490409fa5174482d
       internalID: 222676815
       vertices: []
       indices: 
@@ -680,7 +680,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: edb55acebb165ee4e87109f40eae4db5
+      spriteID: 2737d4b3f88e29340a96a5c5563221f2
       internalID: -812087445
       vertices: []
       indices: 
@@ -706,7 +706,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: b99a963756a882d4c9fffc6c27b504f6
+      spriteID: 36bf7337cabeafd439c50f2b130ac010
       internalID: -2019739140
       vertices: []
       indices: 
@@ -732,7 +732,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 8e081925cdccc044d8a8fea07a41f9a2
+      spriteID: 286f7bbb4f83fbe4abc4f8926d7e7fcc
       internalID: -1395636873
       vertices: []
       indices: 
@@ -758,7 +758,7 @@ TextureImporter:
         - {x: -8, y: 8}
       tessellationDetail: 0
       bones: []
-      spriteID: 7f87fcce29062244caaa313dfbb5ab61
+      spriteID: fd2928aaadbccc44dafe0049d22987a3
       internalID: -1567532118
       vertices: []
       indices: 

@@ -69,6 +69,7 @@ namespace ProjectRimba.Systems
         private void HandlePlayerDied()
         {
             if (_resultShown || _deathSequenceRunning) return;
+            TutorialZone.CloseModalImmediate();
             _deathSequenceRunning = true;
             StartCoroutine(DeathSlowMoRoutine());
         }
@@ -102,6 +103,7 @@ namespace ProjectRimba.Systems
         private void HandleGoalReached()
         {
             if (_resultShown || _deathSequenceRunning) return;
+            TutorialZone.CloseModalImmediate();
             _stageCleared = true;
             GameJuice.Play(SfxId.Chime, 0.85f, 0.02f);
             int curHp = playerHealth != null ? playerHealth.CurrentSegments : 5;

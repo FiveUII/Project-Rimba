@@ -254,7 +254,7 @@ namespace ProjectRimba.Editor
             // --- Jungle Storytelling Floor Props & Breakable Resource Crates ---
             PlaceForestFloorProps(protoSprites);
             PlaceBreakableCrate("Crate_ZonaA_HutRoof", new Vector3(52.5f, 7.70f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 35f, heal: true);
-            PlaceBreakableCrate("Crate_WH_Approach", new Vector3(74.0f, 1.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 30f, heal: false);
+            PlaceBreakableCrate("Crate_WH_Approach", new Vector3(74.0f, 1.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 40f, heal: true);
             PlaceBreakableCrate("Crate_WH_B3_1F_Stash", new Vector3(136.0f, 1.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 50f, heal: true);
             PlaceBreakableCrate("Crate_Outside_Exit", new Vector3(140.5f, 1.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 35f, heal: false);
             PlaceBreakableCrate("Crate_ZonaC_Watchtower", new Vector3(197.0f, 1.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 35f, heal: true);
@@ -263,7 +263,8 @@ namespace ProjectRimba.Editor
             PlaceBreakableCrate("Crate_C6_HighStash", new Vector3(320.0f, 7.82f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
             PlaceBreakableCrate("Crate_PreSummit", new Vector3(387.5f, 4.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 60f, heal: true);
 
-            // --- Checkpoint Totem before Zona C Chasms ---
+            // --- Checkpoint Totems ---
+            PlaceCheckpointTotem("Checkpoint_WH_Entry", new Vector3(72.0f, 1.94f, 0f), protoSprites);
             PlaceCheckpointTotem("Checkpoint_ZonaC", new Vector3(145.5f, 1.94f, 0f), protoSprites);
             PlaceCheckpointTotem("Checkpoint_ZonaC_Mid", new Vector3(245.5f, 4.94f, 0f), protoSprites);
             PlaceCheckpointTotem("Checkpoint_Summit_Gate", new Vector3(384.5f, 4.94f, 0f), protoSprites);
@@ -363,54 +364,68 @@ namespace ProjectRimba.Editor
             goalCol.size = new Vector2(3f, 5f);
             var goalZone = goalGo.AddComponent<GoalZone>();
 
-            var (tutGroup, tutBadge, tutBody) = WireHudAndFlow(heroGo, goalZone);
+            var tutUi = WireHudAndFlow(heroGo, goalZone);
 
-            // --- Stage 1 Tutorial Trigger Prompts & Cinematic Camera Zooms ---
-            PlaceTutorialZone("Tut_01_MoveJump", new Vector2(7f, 3f), new Vector2(10f, 5f),
-                "A / D  •  SPACE", "Bergerak & lompat. Tahan [SPACE] untuk lompat lebih tinggi.",
-                tutGroup, tutBadge, tutBody);
-            PlaceTutorialZone("Tut_02_ClimbCliff", new Vector2(19.5f, 3.5f), new Vector2(6f, 6f),
-                "W / S  •  SPACE", "Dekati akar tebing, tahan [W] untuk memanjat naik otomatis.",
-                tutGroup, tutBadge, tutBody,
-                useFocus: true, focusPoint: new Vector2(22.5f, 4.2f), focusOrtho: 6.5f);
-            PlaceTutorialZone("Tut_03_AttackPogo", new Vector2(41.5f, 3.5f), new Vector2(8f, 6f),
-                "S + KLIK KIRI", "Di udara, tahan [S + Klik Kiri] ke arah duri untuk melenting (Pogo)!",
-                tutGroup, tutBadge, tutBody,
-                useFocus: true, focusPoint: new Vector2(42.5f, 2.0f), focusOrtho: 6.8f);
-            PlaceTutorialZone("Tut_04_GrappleHeal", new Vector2(60.5f, 4.5f), new Vector2(9f, 8f),
-                "TAHAN KLIK KANAN  •  TAHAN E", "Panjat pohon lalu tahan [Klik Kanan] untuk ayun. Tahan [E] untuk Heal.",
-                tutGroup, tutBadge, tutBody,
-                useFocus: true, focusPoint: new Vector2(62.5f, 6.8f), focusOrtho: 7.4f);
-            PlaceTutorialZone("Tut_05_BreakWarehouseDoor", new Vector2(73.5f, 4.5f), new Vector2(6f, 6f),
-                "KLIK KIRI", "Pukul peti kayu untuk Adrenalin & dobrak pintu gudang (2x pukul)!",
-                tutGroup, tutBadge, tutBody,
-                useFocus: true, focusPoint: new Vector2(77.5f, 4.5f), focusOrtho: 6.8f);
-            PlaceTutorialZone("Tut_06_RafterGrapple", new Vector2(86.0f, 4.5f), new Vector2(11f, 6f),
-                "SPACE + KLIK KANAN", "Lompat & tahan [Klik Kanan] ke balok atap untuk menghindar dari atas!",
-                tutGroup, tutBadge, tutBody,
-                useFocus: true, focusPoint: new Vector2(87.5f, 5.8f), focusOrtho: 7.6f);
-            PlaceTutorialZone("Tut_07_DashRollLog", new Vector2(94.5f, 3.5f), new Vector2(5f, 5f),
-                "SHIFT (CHARGE)", "Di lantai, tekan [Shift] untuk seruduk gelondongan menembus sekat!",
-                tutGroup, tutBadge, tutBody,
-                useFocus: true, focusPoint: new Vector2(97.5f, 4.0f), focusOrtho: 6.6f);
-            PlaceTutorialZone("Tut_08_SawPogoCrane", new Vector2(108.0f, 4.5f), new Vector2(12f, 7f),
-                "S + KLIK KIRI  •  KLIK KIRI", "Pogo di atas gergaji, naik tangga, lalu tebas simpul katrol kayu!",
-                tutGroup, tutBadge, tutBody,
-                useFocus: true, focusPoint: new Vector2(110.5f, 5.5f), focusOrtho: 8.2f);
-            PlaceTutorialZone("Tut_09_RescueExitLog", new Vector2(129.0f, 10.2f), new Vector2(14f, 5f),
-                "KLIK KIRI", "Hancurkan sangkar untuk membebaskan Ular Python Borneo!",
-                tutGroup, tutBadge, tutBody,
-                useFocus: true, focusPoint: new Vector2(130.0f, 10.0f), focusOrtho: 6.8f,
-                afterPyBadge: "SHIFT (CHARGE)  •  KLIK KANAN",
-                afterPyMsg: "Seruduk gelondongan keluar gudang, lalu ayun pakai Ular Python di luar!",
-                useAfterPyFocus: true, afterPyFocusPoint: new Vector2(137.5f, 10.5f), afterPyOrtho: 7.8f);
-            PlaceTutorialZone("Tut_10_ZonaCPython", new Vector2(158.0f, 4.5f), new Vector2(7f, 6f),
-                "TAHAN KLIK KANAN + A / D", "Sentuh Totem Checkpoint, lalu ayun jauh melintasi jurang Zona C!",
-                tutGroup, tutBadge, tutBody,
-                useFocus: true, focusPoint: new Vector2(169.0f, 6.0f), focusOrtho: 9.4f);
-            PlaceTutorialZone("Tut_11_CrumblingBridge", new Vector2(260.0f, 6.5f), new Vector2(6f, 6f),
-                "HATI-HATI JEMBATAN RAPUH", "Platform kayu bergetar dan runtuh saat diinjak — terus bergerak dan ayun ke seberang!",
-                tutGroup, tutBadge, tutBody);
+            // --- Stage 1 Tutorial Trigger Prompts (Translucent Card + World Highlight + Upper-Center Reminder) ---
+            Color goldHl = new Color(1f, 0.847f, 0.459f, 1f);
+            Color hazardHl = new Color(1f, 0.42f, 0.35f, 1f);
+            Color mossHl = new Color(0.635f, 0.800f, 0.447f, 1f);
+
+            PlaceTutorialZone("Tut_01_MoveJump", "TUTORIAL - GERAK & LOMPAT", true,
+                new Vector2(7f, 3f), new Vector2(10f, 5f),
+                "A / D  •  SPACE", "Bergerak & lompat. Tahan [SPACE] untuk melompat lebih tinggi!",
+                tutUi);
+            PlaceTutorialZone("Tut_02_ClimbCliff", "TUTORIAL - PANJAT AKAR TEBING", true,
+                new Vector2(19.5f, 3.5f), new Vector2(6f, 6f),
+                "W / S  •  SPACE", "Dekati akar tebing, tahan [W] untuk memanjat naik otomatis!",
+                tutUi, useFocus: true, focusPoint: new Vector2(22.5f, 4.2f), focusOrtho: 6.5f,
+                useHighlight: true, highlightPos: new Vector2(21.5f, 3.0f), highlightSize: new Vector2(2.0f, 4.8f), highlightColor: goldHl);
+            PlaceTutorialZone("Tut_03_AttackPogo", "TUTORIAL - POGO ATTACK", true,
+                new Vector2(41.5f, 3.5f), new Vector2(8f, 6f),
+                "KLIK KIRI (DI UDARA)", "Saat jatuh di atas duri sawit, tekan [Klik Kiri] untuk melenting!",
+                tutUi, useFocus: true, focusPoint: new Vector2(42.5f, 2.0f), focusOrtho: 6.8f,
+                useHighlight: true, highlightPos: new Vector2(43.0f, 0.55f), highlightSize: new Vector2(4.4f, 1.4f), highlightColor: hazardHl);
+            PlaceTutorialZone("Tut_04_GrappleHeal", "TUTORIAL - AYUNAN & HEAL", true,
+                new Vector2(60.5f, 4.5f), new Vector2(9f, 8f),
+                "KLIK KANAN  •  TAHAN E", "Panjat pohon lalu tahan Klik Kanan! Tahan [E] untuk Heal.",
+                tutUi, useFocus: true, focusPoint: new Vector2(62.5f, 6.8f), focusOrtho: 7.4f,
+                useHighlight: true, highlightPos: new Vector2(63.6f, 9.0f), highlightSize: new Vector2(2.6f, 2.4f), highlightColor: mossHl);
+            PlaceTutorialZone("Tut_05_BreakWarehouseDoor", "GUDANG PEMBALAKAN", false,
+                new Vector2(73.5f, 4.5f), new Vector2(6f, 6f),
+                "KLIK KIRI", "Sentuh Totem Checkpoint, pukul peti & dobrak pintu gudang!",
+                tutUi, useFocus: true, focusPoint: new Vector2(77.5f, 4.5f), focusOrtho: 6.8f);
+            PlaceTutorialZone("Tut_06_RafterGrapple", "JALUR ATAP GUDANG", false,
+                new Vector2(86.0f, 4.5f), new Vector2(11f, 6f),
+                "SPACE + KLIK KANAN", "Lompat & tahan [Klik Kanan] ke balok atap untuk menghindar!",
+                tutUi, useFocus: true, focusPoint: new Vector2(87.5f, 5.8f), focusOrtho: 7.6f);
+            PlaceTutorialZone("Tut_07_DashRollLog", "TUTORIAL - SERUDUK KAYU", true,
+                new Vector2(94.5f, 3.5f), new Vector2(5f, 5f),
+                "SHIFT", "Di tanah, tekan [Shift] untuk seruduk gelondongan kayu!",
+                tutUi, useFocus: true, focusPoint: new Vector2(97.5f, 4.0f), focusOrtho: 6.6f,
+                useHighlight: true, highlightPos: new Vector2(96.2f, 3.0f), highlightSize: new Vector2(2.6f, 2.4f), highlightColor: goldHl);
+            PlaceTutorialZone("Tut_08_SawPogoCrane", "TUTORIAL - GERGAJI & KATROL", true,
+                new Vector2(108.0f, 4.5f), new Vector2(12f, 7f),
+                "KLIK KIRI (POGO)  •  TEBAS KATROL", "Klik Kiri saat jatuh di atas gergaji, lalu tebas tali katrol!",
+                tutUi, useFocus: true, focusPoint: new Vector2(110.5f, 5.5f), focusOrtho: 8.2f,
+                useHighlight: true, highlightPos: new Vector2(107.5f, 2.6f), highlightSize: new Vector2(5.4f, 1.6f), highlightColor: hazardHl);
+            PlaceTutorialZone("Tut_09_RescueExitLog", "TUTORIAL - BEBASKAN PITON", true,
+                new Vector2(129.0f, 10.2f), new Vector2(14f, 5f),
+                "KLIK KIRI", "Hancurkan sangkar untuk bebasin Ular Piton Kalimantan!",
+                tutUi, useFocus: true, focusPoint: new Vector2(130.0f, 10.0f), focusOrtho: 6.8f,
+                afterPyBadge: "SHIFT  •  KLIK KANAN",
+                afterPyMsg: "Seruduk kayu keluar gudang, lalu ayun pakai Piton!",
+                useAfterPyFocus: true, afterPyFocusPoint: new Vector2(137.5f, 10.5f), afterPyOrtho: 7.8f,
+                useHighlight: true, highlightPos: new Vector2(128.5f, 10.6f), highlightSize: new Vector2(3.6f, 3.4f), highlightColor: mossHl);
+            PlaceTutorialZone("Tut_10_ZonaCPython", "TUTORIAL - PYTHON WHIP GRAPPLE", true,
+                new Vector2(158.0f, 4.5f), new Vector2(7f, 6f),
+                "KLIK KANAN  •  A / D", "Sentuh Checkpoint, lalu tahan Klik Kanan & A/D untuk ayun jauh!",
+                tutUi, useFocus: true, focusPoint: new Vector2(169.0f, 6.0f), focusOrtho: 9.4f,
+                useHighlight: true, highlightPos: new Vector2(169.0f, 9.2f), highlightSize: new Vector2(2.8f, 2.4f), highlightColor: mossHl);
+            PlaceTutorialZone("Tut_11_CrumblingBridge", "AWAS JEMBATAN RAPUH!", true,
+                new Vector2(260.0f, 6.5f), new Vector2(6f, 6f),
+                "TERUS LARI  •  KLIK KANAN", "Papan kayu bergetar & runtuh saat diinjak — ayun ke seberang!",
+                tutUi,
+                useHighlight: true, highlightPos: new Vector2(266.0f, 4.8f), highlightSize: new Vector2(3.4f, 1.2f), highlightColor: goldHl);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuildSettings(ScenePath);
@@ -424,7 +439,7 @@ namespace ProjectRimba.Editor
             {
                 if ((x >= 14 && x <= 15) || (x >= 41 && x <= 44) || (x >= 168 && x <= 169) || (x >= 190 && x <= 195)) return true; // thorns
                 if ((x >= 49 && x <= 56) || (x >= 148 && x <= 154) || (x >= 249 && x <= 255)) return true; // stilt huts
-                if (x == 7 || x == 8 || x == 67 || x == 68 || x == 74 || x == 140 || x == 141 || x == 177 || x == 178 || x == 198 || x == 199 || x == 245 || x == 246 || (x >= 384 && x <= 388)) return true; // floor props
+                if (x == 7 || x == 8 || x == 67 || x == 68 || (x >= 71 && x <= 74) || x == 140 || x == 141 || x == 177 || x == 178 || x == 198 || x == 199 || x == 245 || x == 246 || (x >= 384 && x <= 388)) return true; // floor props
                 if (x == 21 || x == 38 || x == 47 || x == 229 || x == 241 || x == 311 || x == 368) return true; // climbable cliff roots
                 if (x >= 76 && x <= 146) return true; // warehouse + outside exit zone
                 if (x == 26 || x == 27 || x == 61 || x == 62 || x == 157 || x == 180 || x == 216 || x == 217 || x == 342 || x == 416 || (x >= 427 && x <= 428)) return true; // tree trunks
@@ -846,7 +861,10 @@ namespace ProjectRimba.Editor
                 var box = thorn.AddComponent<BoxCollider2D>();
                 box.offset = new Vector2(0f, -0.10f);
                 box.size = new Vector2(0.85f, 0.65f);
-                thorn.AddComponent<Hazard>();
+                var hz = thorn.AddComponent<Hazard>();
+                var soHz = new SerializedObject(hz);
+                soHz.FindProperty("enableThornGlint").boolValue = true;
+                soHz.ApplyModifiedPropertiesWithoutUndo();
             }
         }
 
@@ -1564,16 +1582,34 @@ namespace ProjectRimba.Editor
             return prefab;
         }
 
-        private static (CanvasGroup bannerGroup, Text badgeText, Text bodyText) WireHudAndFlow(GameObject heroGo, GoalZone goalZone)
+        private readonly struct TutorialUiRefs
+        {
+            public readonly CanvasGroup BannerGroup;
+            public readonly Text BannerBadge;
+            public readonly Text BannerBody;
+            public readonly GameObject ModalRoot;
+            public readonly Text ModalTitle;
+            public readonly Text ModalBody;
+            public readonly Text ModalContinue;
+            public readonly GameObject[] KeyPills;
+            public readonly Text[] KeySeps;
+
+            public TutorialUiRefs(CanvasGroup bg, Text bb, Text body, GameObject mr, Text mt, Text mb, Text mc, GameObject[] pills, Text[] seps)
+            {
+                BannerGroup = bg; BannerBadge = bb; BannerBody = body;
+                ModalRoot = mr; ModalTitle = mt; ModalBody = mb; ModalContinue = mc;
+                KeyPills = pills; KeySeps = seps;
+            }
+        }
+
+        private static TutorialUiRefs WireHudAndFlow(GameObject heroGo, GoalZone goalZone)
         {
             var hudPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Prefabs/UI/HUD_Canvas.prefab");
             GameObject hudGo = null;
             GameObject resultPanel = null;
             Text resultText = null;
             Button retryBtn = null;
-            CanvasGroup tutGroup = null;
-            Text tutBadge = null;
-            Text tutBody = null;
+            TutorialUiRefs tutUi = default;
 
             if (hudPrefab != null)
             {
@@ -1607,7 +1643,7 @@ namespace ProjectRimba.Editor
                     retryBtn = retryTf != null ? retryTf.GetComponent<Button>() : panelTf.GetComponentInChildren<Button>(true);
                 }
 
-                (tutGroup, tutBadge, tutBody) = CreateTutorialBanner(hudGo.transform);
+                tutUi = CreateTutorialUi(hudGo.transform);
             }
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
@@ -1631,22 +1667,86 @@ namespace ProjectRimba.Editor
             if (retryBtn != null) soFlow.FindProperty("retryButton").objectReferenceValue = retryBtn;
             soFlow.ApplyModifiedPropertiesWithoutUndo();
 
-            return (tutGroup, tutBadge, tutBody);
+            return tutUi;
         }
 
-        private static (CanvasGroup group, Text badge, Text body) CreateTutorialBanner(Transform canvasRoot)
+        private static TutorialUiRefs CreateTutorialUi(Transform canvasRoot)
         {
             Font fontBold = LoadPixelFont(ArtRoot + "/UI/Fonts/Silkscreen-Bold.ttf");
             Font fontReg = LoadPixelFont(ArtRoot + "/UI/Fonts/Silkscreen-Regular.ttf");
+            Sprite pillSpr = LoadSprite(ArtRoot + "/UI/ui_keycap_pill.png");
 
+            GameObject BuildKeyPill(string pillName, Transform parent, int fontSize, int padX, int padT, int padB, out Text labelTxt)
+            {
+                var pillGo = new GameObject(pillName);
+                pillGo.transform.SetParent(parent, false);
+                var pillRect = pillGo.AddComponent<RectTransform>();
+                pillRect.anchorMin = new Vector2(0.5f, 0.5f);
+                pillRect.anchorMax = new Vector2(0.5f, 0.5f);
+
+                var pillImg = pillGo.AddComponent<UnityEngine.UI.Image>();
+                pillImg.sprite = pillSpr;
+                pillImg.type = UnityEngine.UI.Image.Type.Sliced;
+                pillImg.color = Color.white;
+                pillImg.raycastTarget = false;
+
+                var hlg = pillGo.AddComponent<HorizontalLayoutGroup>();
+                hlg.padding = new RectOffset(padX, padX, padT, padB);
+                hlg.childAlignment = TextAnchor.MiddleCenter;
+                hlg.childControlWidth = true;
+                hlg.childControlHeight = true;
+                hlg.childForceExpandWidth = false;
+                hlg.childForceExpandHeight = false;
+
+                var csf = pillGo.AddComponent<ContentSizeFitter>();
+                csf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+                var textGo = new GameObject("KeyBadge_Text");
+                textGo.transform.SetParent(pillGo.transform, false);
+                labelTxt = textGo.AddComponent<Text>();
+                labelTxt.font = fontBold;
+                labelTxt.fontSize = fontSize;
+                labelTxt.alignment = TextAnchor.MiddleCenter;
+                labelTxt.color = new Color(1f, 0.847f, 0.459f, 1f); // #FFD875
+                labelTxt.raycastTarget = false;
+                var sh = textGo.AddComponent<Shadow>();
+                sh.effectColor = new Color(0.161f, 0.110f, 0.102f, 0.95f);
+                sh.effectDistance = new Vector2(2f, -2f);
+                return pillGo;
+            }
+
+            Text AddPixelText(string objName, Transform parent, Vector2 pos, Vector2 size, Font font, int fontSize, Color col, float lineSpacing = 1.15f)
+            {
+                var go = new GameObject(objName);
+                go.transform.SetParent(parent, false);
+                var rt = go.AddComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0.5f, 0.5f);
+                rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = pos;
+                rt.sizeDelta = size;
+                var txt = go.AddComponent<Text>();
+                txt.font = font;
+                txt.fontSize = fontSize;
+                txt.lineSpacing = lineSpacing;
+                txt.alignment = TextAnchor.MiddleCenter;
+                txt.color = col;
+                txt.raycastTarget = false;
+                var sh = go.AddComponent<Shadow>();
+                sh.effectColor = new Color(0.102f, 0.149f, 0.169f, 0.95f);
+                sh.effectDistance = new Vector2(2f, -2f);
+                return txt;
+            }
+
+            // 1. Upper-Center Reminder Banner (clear of Top-Left HUD & Top-Right Style Popup)
             var panelGo = new GameObject("TutorialBanner_Panel");
             panelGo.transform.SetParent(canvasRoot, false);
             var rect = panelGo.AddComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.5f, 0f);
-            rect.anchorMax = new Vector2(0.5f, 0f);
-            rect.pivot = new Vector2(0.5f, 0f);
-            rect.anchoredPosition = new Vector2(0f, 32f);
-            rect.sizeDelta = new Vector2(880f, 136f);
+            rect.anchorMin = new Vector2(0.5f, 1f);
+            rect.anchorMax = new Vector2(0.5f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -24f);
+            rect.sizeDelta = new Vector2(800f, 180f);
 
             var bg = panelGo.AddComponent<UnityEngine.UI.Image>();
             bg.sprite = LoadSprite(ArtRoot + "/UI/ui_panel_plaque.png");
@@ -1659,69 +1759,83 @@ namespace ProjectRimba.Editor
             group.blocksRaycasts = false;
             group.interactable = false;
 
-            // Keycap pill uses ContentSizeFitter + HLG safely because TutorialBanner_Panel has NO LayoutGroup
-            var pillGo = new GameObject("KeyBadge_Pill");
-            pillGo.transform.SetParent(panelGo.transform, false);
-            var pillRect = pillGo.AddComponent<RectTransform>();
-            pillRect.anchorMin = new Vector2(0.5f, 0.5f);
-            pillRect.anchorMax = new Vector2(0.5f, 0.5f);
-            pillRect.anchoredPosition = new Vector2(0f, 22f);
+            var pill = BuildKeyPill("KeyBadge_Pill", panelGo.transform, 24, 22, 8, 10, out var badge);
+            pill.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, 38f);
+            var body = AddPixelText("Body_Text", panelGo.transform, new Vector2(0f, -26f), new Vector2(720f, 80f),
+                fontReg, 24, new Color(0.992f, 0.878f, 0.749f, 1f), lineSpacing: 1.2f);
 
-            var pillImg = pillGo.AddComponent<UnityEngine.UI.Image>();
-            pillImg.sprite = LoadSprite(ArtRoot + "/UI/ui_keycap_pill.png");
-            pillImg.type = UnityEngine.UI.Image.Type.Sliced;
-            pillImg.color = Color.white;
-            pillImg.raycastTarget = false;
+            // 2. Translucent Top-Center Tutorial Card (consistent position with upper-center reminder banner)
+            var modalRoot = new GameObject("TutorialModal_Panel");
+            modalRoot.transform.SetParent(canvasRoot, false);
+            var mRootRt = modalRoot.AddComponent<RectTransform>();
+            mRootRt.anchorMin = Vector2.zero;
+            mRootRt.anchorMax = Vector2.one;
+            mRootRt.offsetMin = Vector2.zero;
+            mRootRt.offsetMax = Vector2.zero;
+            var scrim = modalRoot.AddComponent<UnityEngine.UI.Image>();
+            scrim.color = new Color(0.102f, 0.149f, 0.169f, 0.22f);
+            scrim.raycastTarget = true;
 
-            var hlg = pillGo.AddComponent<HorizontalLayoutGroup>();
-            hlg.padding = new RectOffset(20, 20, 8, 10);
-            hlg.childAlignment = TextAnchor.MiddleCenter;
-            hlg.childControlWidth = true;
-            hlg.childControlHeight = true;
-            hlg.childForceExpandWidth = false;
-            hlg.childForceExpandHeight = false;
+            var cardGo = new GameObject("Modal_Card");
+            cardGo.transform.SetParent(modalRoot.transform, false);
+            var cardRt = cardGo.AddComponent<RectTransform>();
+            cardRt.anchorMin = new Vector2(0.5f, 1f);
+            cardRt.anchorMax = new Vector2(0.5f, 1f);
+            cardRt.pivot = new Vector2(0.5f, 1f);
+            cardRt.anchoredPosition = new Vector2(0f, -24f);
+            cardRt.sizeDelta = new Vector2(800f, 256f);
+            var cardImg = cardGo.AddComponent<UnityEngine.UI.Image>();
+            cardImg.sprite = LoadSprite(ArtRoot + "/UI/ui_panel_plaque.png");
+            cardImg.type = UnityEngine.UI.Image.Type.Sliced;
+            cardImg.color = new Color(1f, 1f, 1f, 0.86f);
 
-            var csf = pillGo.AddComponent<ContentSizeFitter>();
-            csf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var modalTitle = AddPixelText("Modal_Title", cardGo.transform, new Vector2(0f, 78f), new Vector2(720f, 34f),
+                fontBold, 24, new Color(0.812f, 0.910f, 0.573f, 1f));
 
-            var badgeGo = new GameObject("KeyBadge_Text");
-            badgeGo.transform.SetParent(pillGo.transform, false);
-            var badge = badgeGo.AddComponent<Text>();
-            badge.font = fontBold;
-            badge.fontSize = 16;
-            badge.alignment = TextAnchor.MiddleCenter;
-            badge.color = new Color(1f, 0.847f, 0.459f, 1f); // #FFD875
-            badge.raycastTarget = false;
-            var badgeShadow = badgeGo.AddComponent<Shadow>();
-            badgeShadow.effectColor = new Color(0.161f, 0.110f, 0.102f, 0.95f); // #291C1A
-            badgeShadow.effectDistance = new Vector2(2f, -2f);
+            var keyRowGo = new GameObject("Modal_KeycapRow");
+            keyRowGo.transform.SetParent(cardGo.transform, false);
+            var keyRowRt = keyRowGo.AddComponent<RectTransform>();
+            keyRowRt.anchorMin = new Vector2(0.5f, 0.5f);
+            keyRowRt.anchorMax = new Vector2(0.5f, 0.5f);
+            keyRowRt.anchoredPosition = new Vector2(0f, 26f);
+            keyRowRt.sizeDelta = new Vector2(720f, 56f);
+            var rowHlg = keyRowGo.AddComponent<HorizontalLayoutGroup>();
+            rowHlg.childAlignment = TextAnchor.MiddleCenter;
+            rowHlg.spacing = 14f;
+            rowHlg.childControlWidth = false;
+            rowHlg.childControlHeight = false;
+            rowHlg.childForceExpandWidth = false;
+            rowHlg.childForceExpandHeight = false;
 
-            var bodyGo = new GameObject("Body_Text");
-            bodyGo.transform.SetParent(panelGo.transform, false);
-            var bodyRect = bodyGo.AddComponent<RectTransform>();
-            bodyRect.anchorMin = new Vector2(0.5f, 0.5f);
-            bodyRect.anchorMax = new Vector2(0.5f, 0.5f);
-            bodyRect.anchoredPosition = new Vector2(0f, -22f);
-            bodyRect.sizeDelta = new Vector2(760f, 44f);
-            var body = bodyGo.AddComponent<Text>();
-            body.font = fontReg;
-            body.fontSize = 16;
-            body.alignment = TextAnchor.MiddleCenter;
-            body.color = new Color(0.992f, 0.878f, 0.749f, 1f); // #FDE0BF
-            body.raycastTarget = false;
-            var bodyShadow = bodyGo.AddComponent<Shadow>();
-            bodyShadow.effectColor = new Color(0.102f, 0.149f, 0.169f, 0.95f); // #1A262B
-            bodyShadow.effectDistance = new Vector2(2f, -2f);
+            var pills = new GameObject[4];
+            var seps = new Text[3];
+            for (int i = 0; i < 4; i++)
+            {
+                pills[i] = BuildKeyPill($"KeyPill_{i}", keyRowGo.transform, 24, 22, 8, 10, out _);
+                if (i < 3)
+                {
+                    seps[i] = AddPixelText($"KeySep_{i}", keyRowGo.transform, Vector2.zero, new Vector2(30f, 44f),
+                        fontBold, 24, new Color(0.812f, 0.910f, 0.573f, 1f));
+                    seps[i].text = "+";
+                }
+            }
 
-            return (group, badge, body);
+            var modalBody = AddPixelText("Modal_Body", cardGo.transform, new Vector2(0f, -36f), new Vector2(720f, 72f),
+                fontReg, 24, new Color(0.992f, 0.878f, 0.749f, 1f), lineSpacing: 1.15f);
+            var modalContinue = AddPixelText("Modal_Continue", cardGo.transform, new Vector2(0f, -86f), new Vector2(720f, 28f),
+                fontBold, 16, new Color(0.635f, 0.800f, 0.447f, 1f));
+            modalContinue.text = "TEKAN [SPACE] / [KLIK] UNTUK LANJUT";
+            modalRoot.SetActive(false);
+
+            return new TutorialUiRefs(group, badge, body, modalRoot, modalTitle, modalBody, modalContinue, pills, seps);
         }
 
-        private static void PlaceTutorialZone(string name, Vector2 center, Vector2 size, string keyBadge, string msg,
-            CanvasGroup group, Text badge, Text body,
+        private static void PlaceTutorialZone(string name, string modalTitle, bool showCenterModal, Vector2 center, Vector2 size,
+            string keyBadge, string msg, TutorialUiRefs ui,
             bool useFocus = false, Vector2 focusPoint = default, float focusOrtho = 6.6f, float focusBlend = 0.45f,
             string afterPyBadge = "", string afterPyMsg = "",
-            bool useAfterPyFocus = false, Vector2 afterPyFocusPoint = default, float afterPyOrtho = 7.3f)
+            bool useAfterPyFocus = false, Vector2 afterPyFocusPoint = default, float afterPyOrtho = 7.3f,
+            bool useHighlight = false, Vector2 highlightPos = default, Vector2 highlightSize = default, Color? highlightColor = null)
         {
             var go = new GameObject(name);
             go.transform.position = new Vector3(center.x, center.y, 0f);
@@ -1731,6 +1845,9 @@ namespace ProjectRimba.Editor
 
             var tz = go.AddComponent<TutorialZone>();
             var so = new SerializedObject(tz);
+            so.FindProperty("tutorialId").stringValue = name;
+            so.FindProperty("modalTitle").stringValue = modalTitle;
+            so.FindProperty("showCenterModal").boolValue = showCenterModal;
             so.FindProperty("keyBadge").stringValue = keyBadge;
             so.FindProperty("messageText").stringValue = msg;
             so.FindProperty("afterPythonKeyBadge").stringValue = afterPyBadge;
@@ -1742,9 +1859,29 @@ namespace ProjectRimba.Editor
             so.FindProperty("useAfterPythonFocus").boolValue = useAfterPyFocus;
             so.FindProperty("afterPythonFocusPoint").vector2Value = afterPyFocusPoint;
             so.FindProperty("afterPythonOrthoSize").floatValue = afterPyOrtho;
-            if (group != null) so.FindProperty("bannerGroup").objectReferenceValue = group;
-            if (badge != null) so.FindProperty("badgeText").objectReferenceValue = badge;
-            if (body != null) so.FindProperty("bodyText").objectReferenceValue = body;
+            so.FindProperty("useTargetHighlight").boolValue = useHighlight;
+            so.FindProperty("highlightWorldPos").vector2Value = highlightPos;
+            so.FindProperty("highlightSize").vector2Value = highlightSize == default ? new Vector2(2.2f, 2.2f) : highlightSize;
+            so.FindProperty("highlightColor").colorValue = highlightColor ?? new Color(1f, 0.847f, 0.459f, 1f);
+            if (ui.BannerGroup != null) so.FindProperty("bannerGroup").objectReferenceValue = ui.BannerGroup;
+            if (ui.BannerBadge != null) so.FindProperty("badgeText").objectReferenceValue = ui.BannerBadge;
+            if (ui.BannerBody != null) so.FindProperty("bodyText").objectReferenceValue = ui.BannerBody;
+            if (ui.ModalRoot != null) so.FindProperty("modalRoot").objectReferenceValue = ui.ModalRoot;
+            if (ui.ModalTitle != null) so.FindProperty("modalTitleText").objectReferenceValue = ui.ModalTitle;
+            if (ui.ModalBody != null) so.FindProperty("modalBodyText").objectReferenceValue = ui.ModalBody;
+            if (ui.ModalContinue != null) so.FindProperty("modalContinueText").objectReferenceValue = ui.ModalContinue;
+            if (ui.KeyPills != null)
+            {
+                var pArr = so.FindProperty("modalKeyPills");
+                pArr.arraySize = ui.KeyPills.Length;
+                for (int i = 0; i < ui.KeyPills.Length; i++) pArr.GetArrayElementAtIndex(i).objectReferenceValue = ui.KeyPills[i];
+            }
+            if (ui.KeySeps != null)
+            {
+                var sArr = so.FindProperty("modalKeySeps");
+                sArr.arraySize = ui.KeySeps.Length;
+                for (int i = 0; i < ui.KeySeps.Length; i++) sArr.GetArrayElementAtIndex(i).objectReferenceValue = ui.KeySeps[i];
+            }
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -2544,6 +2681,7 @@ namespace ProjectRimba.Editor
                 var origMode = canvas.renderMode;
                 var origWorldCam = canvas.worldCamera;
                 float origPlaneDist = canvas.planeDistance;
+                int origSortOrder = canvas.sortingOrder;
                 var tutPanel = canvas.transform.Find("TutorialBanner_Panel");
                 var tutGroup = tutPanel != null ? tutPanel.GetComponent<CanvasGroup>() : null;
                 var badgeTxt = tutPanel != null ? tutPanel.Find("KeyBadge_Pill/KeyBadge_Text")?.GetComponent<Text>() : null;
@@ -2565,6 +2703,7 @@ namespace ProjectRimba.Editor
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = cam;
                 canvas.planeDistance = 5f;
+                canvas.sortingOrder = 500;
                 if (reticleTf != null) reticleTf.anchoredPosition = new Vector2(240f, 60f);
                 if (healReadyTf != null) healReadyTf.gameObject.SetActive(true);
                 if (badgeTxt != null) badgeTxt.text = "TAHAN KLIK KANAN + A / D";
@@ -2576,6 +2715,41 @@ namespace ProjectRimba.Editor
 
                 if (tutGroup != null) tutGroup.alpha = 0f;
                 if (healReadyTf != null) healReadyTf.gameObject.SetActive(false);
+
+                var tutModalTf = canvas.transform.Find("TutorialModal_Panel");
+                if (tutModalTf != null)
+                {
+                    var cardTf = tutModalTf.Find("Modal_Card");
+                    var mTitle = cardTf?.Find("Modal_Title")?.GetComponent<Text>();
+                    var mBody = cardTf?.Find("Modal_Body")?.GetComponent<Text>();
+                    var rowTf = cardTf?.Find("Modal_KeycapRow") as RectTransform;
+                    var pill0 = rowTf?.Find("KeyPill_0")?.gameObject;
+                    var sep0 = rowTf?.Find("KeySep_0")?.GetComponent<Text>();
+                    var pill1 = rowTf?.Find("KeyPill_1")?.gameObject;
+                    var sep1 = rowTf?.Find("KeySep_1")?.GetComponent<Text>();
+                    var pill2 = rowTf?.Find("KeyPill_2")?.gameObject;
+                    var sep2 = rowTf?.Find("KeySep_2")?.GetComponent<Text>();
+                    var pill3 = rowTf?.Find("KeyPill_3")?.gameObject;
+                    if (mTitle != null) mTitle.text = "TUTORIAL - POGO ATTACK";
+                    if (mBody != null) mBody.text = "Saat jatuh di atas duri sawit, tekan [Klik Kiri] untuk melenting!";
+                    if (pill0 != null) { pill0.SetActive(true); pill0.GetComponentInChildren<Text>(true).text = "KLIK KIRI (DI UDARA)"; }
+                    if (sep0 != null) sep0.gameObject.SetActive(false);
+                    if (pill1 != null) pill1.SetActive(false);
+                    if (sep1 != null) sep1.gameObject.SetActive(false);
+                    if (pill2 != null) pill2.SetActive(false);
+                    if (sep2 != null) sep2.gameObject.SetActive(false);
+                    if (pill3 != null) pill3.SetActive(false);
+
+                    TutorialZone.PreviewHighlight(new Vector2(43.0f, 0.55f), new Vector2(4.4f, 1.4f), new Color(1f, 0.42f, 0.35f, 1f));
+                    tutModalTf.gameObject.SetActive(true);
+                    Canvas.ForceUpdateCanvases();
+                    if (pill0 != null) LayoutRebuilder.ForceRebuildLayoutImmediate(pill0.GetComponent<RectTransform>());
+                    if (rowTf != null) LayoutRebuilder.ForceRebuildLayoutImmediate(rowTf);
+                    RenderAt(new Vector3(42.5f, 3.5f, -10f), "unity_stage1_tutorial_modal_preview.png");
+                    tutModalTf.gameObject.SetActive(false);
+                    TutorialZone.ClearPreviewHighlight();
+                }
+
                 if (resultTitle != null) resultTitle.text = "STAGE 1-1 SELESAI!\nRANK A  |  SKOR 2450\nWAKTU 01:30  |  HP 5/5";
                 if (resultTf != null) resultTf.gameObject.SetActive(true);
                 Canvas.ForceUpdateCanvases();
@@ -2591,6 +2765,7 @@ namespace ProjectRimba.Editor
                 canvas.renderMode = origMode;
                 canvas.worldCamera = origWorldCam;
                 canvas.planeDistance = origPlaneDist;
+                canvas.sortingOrder = origSortOrder;
             }
 
             RenderTexture.active = null;

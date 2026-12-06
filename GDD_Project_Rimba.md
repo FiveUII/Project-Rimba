@@ -1,121 +1,111 @@
-# DOKUMEN DESAIN GIM (GDD): PROJECT RIMBA
+# DOKUMEN DESAIN GIM (GDD): JUNGLE REVENGE (*PROJECT RIMBA*)
 
 **Informasi Proyek & Tim Pengembang**
-* **Judul Gim (Working Title):** Project Rimba
-* **Anggota Tim (3 Orang):**
-  1. **[Nama Kamu]** — *Game Designer & Core Gameplay Programmer*
-  2. **[Nama Anggota 2]** — *AI / System Programmer & Level Designer*
-  3. **[Nama Anggota 3]** — *2D Environment/Character Artist & UI/Audio Integrator*
-* **Target Platform:** PC (Windows / macOS) — *Mouse & Keyboard Control*
-* **Game Engine:** Unity 6 (Universal 2D / URP)
+* **Judul Gim:** *Jungle Revenge* (working title: *Project Rimba*)
+* **Kelompok:** Kelompok Bentar, Lagi Dicariin
+  1. **Favian Nazmi** (`24523059`)
+  2. **Fachryza Manggalih Enno Dellavito** (`24523074`)
+  3. **Azzikri Assidqi Samani** (`24523080`)
+  4. **Zatya Nurmalia Septyanda** (`24523180`)
+* **Target Platform:** PC (Windows / macOS) — *Keyboard + Mouse*
+* **Game Engine:** Unity 6 (`6000.6.0f1`, Universal 2D / URP)
 
 ---
 
 ## BAGIAN 1: CONCEPT DOCUMENT (High-Level Vision)
 
 ### 1.1 High Concept Statement
-> *"Project Rimba adalah gim 2D Action-Platformer yang menggabungkan pertarungan presisi dan eksplorasi atmosferik ala **Hollow Knight** dengan mekanik ayunan kanopi (**Grapple Swing / Brachiation**) di tengah krisis perusakan hutan dan tambang Kalimantan."*
+> *"Jungle Revenge adalah gim 2D Action-Platformer / Metroidvania-lite bervisual atmospheric low-res hi-bit pixel art yang menggabungkan pertarungan presisi ala **Hollow Knight**, platforming responsif ala **Celeste**, serta ayunan fisika kanopi ala **Rusted Moss** di tengah krisis perusakan hutan Kalimantan."*
 
 ### 1.2 Deskripsi Singkat (Description)
-Pemain mengendalikan seekor Orang Utan Kalimantan yang harus bertahan hidup dan melawan ekspansi perusak lingkungan—mulai dari pembalakan liar, pembakaran hutan gambut (*karhutla*), hingga kawah tambang batu bara terbuka. Pergerakan dasar menggunakan kontrol *platformer* presisi (`A/D`, lompat, *dash*) yang dipadukan dengan cengkeraman ayunan lengan (`Grapple Swing`) ke dahan/pipa serta serangan melee 4 arah (*termasuk pogo*) menggunakan mouse. Di sepanjang perjalanan, pemain membebaskan satwa endemik Kalimantan untuk membuka *skill* bantuan baru.
+Pemain mengendalikan seekor Orangutan Kalimantan (`36 px` locked) yang harus bertahan hidup dan menghentikan ekspansi pembalakan liar serta pembakaran lahan gambut (*karhutla*). Pemain memadukan gerak presisi (`A`/`D`, *variable jump*, panjat batang pohon & akar tebing), *Ground-Only Charge* (`Shift`) untuk menyeruduk gelondongan kayu, serangan melee 4 arah (*Pogo*, *Axe Parry*, dan *Momentum Strike*), serta ayunan kanopi yang jangkauannya berevolusi setelah membebaskan **Ular Piton**.
 
 ### 1.3 Genre, Spin, & Flavor
 * **Genre:** 2D Action-Platformer / Metroidvania-lite.
-* **Spin (Keunikan Mekanik):** Kombinasi *combat* responsif ala *Hollow Knight* (pukulan 4 arah + *pogo* + *dash reset*) dengan navigasi vertikal berbasis ayunan lengan orang utan (`Grapple Swing`) pada dahan dan struktur tambang.
-* **Flavor (Nuansa & Tema):** Atmosferik, intens, dan sarat pesan ekologis nyata tentang deforestasi serta pertambangan di Kalimantan.
+* **Spin (Keunikan Mekanik):** Integrasi ayunan kanopi berbasis momentum (`3.2` → `8.32` unit pasca-Piton) dengan *Momentum Strike* (`2x` damage saat/sesudah ayunan cepat), *Axe Parry*, serta interaksi lingkungan (*PushableLogBarrier*, *DropLogCrane*, *TrackBuzzsaw* pogo, *CrumblingPlatform*).
+* **Flavor (Nuansa & Tema):** *Atmospheric Low-Res Hi-Bit Pixel Art* (`480x270`, `16` PPU) berpalet rimba berlumut gelap dan bara karhutla dengan pesan ekologis nyata Kalimantan.
 
 ### 1.4 Fitur Utama (Key Features)
-1. **Tight Combat & Canopy Grapple Swing:** Gerak, lompat, *dash*, pukulan 4 arah (*pogo* di atas musuh/duri me-reset *dash*), serta ayunan lengan sebatas jangkauan tangan ke dahan `Grabbable`.
-2. **Endemic Animal Assist Skills:** Bebaskan 4 satwa Kalimantan (Ular Piton, Buaya Muara, Trenggiling, dan Burung Enggang) untuk memperluas kemampuan navigasi dan pertarungan.
-3. **2 Latar Kontras (6 Stage / Scope Terukur):** Perjalanan dari Hutan Hujan Kalimantan yang dibakar habis menuju Kawah Tambang Batu Bara Terbuka.
-4. **Telegraphed Boss Fights:** Pertarungan *miniboss* dan *final boss* yang menuntut ketepatan membaca aba-aba (*telegraph*) dan kelincahan berpindah posisi.
+1. **Tight Combat & Skillful Counters:** Serangan melee 4 arah (`25` damage), **Pogo Bounce** di atas musuh/duri sawit/gergaji rel, **Axe Parry** (memukul balik kapak lemparan di udara), dan **Momentum Strike** (`2x` damage = `50`).
+2. **Brachiation & Cliff Climbing:** Panjat akar tebing (`CliffRoots`) dan batang pohon (`BorneoTree`, `W`/`S` + *Tree Leap*), Ground-Only Charge (`Shift`), serta **Python Whip Grapple (`8.32` unit)** dengan ayunan momentum bebas.
+3. **Interactive Environment & Style Rank:** Gelondongan kayu dorong, katrol log gantung, gergaji rel, jembatan kayu rapuh (`CrumblingPlatform`), `CheckpointTotem`, peti sumber daya (`BreakableCrate`), sergapan 2 gelombang, dan penilaian **Style Score & Rank**.
+4. **Telegraphed Enemies & Boss (Latar 1 v1):** `AxeLogger` (Stage 1-1), `TorchLogger` & `ChainsawLogger` (Stage 1-2), hingga Boss **Si Pembakar Hutan (*Mandor Kaleng Api*)**.
 
 ---
 
 ## BAGIAN 2: GAME DESIGN DOCUMENT (Functional Spec - "WHAT")
 
-### 2.1 Cerita & Narasi (Story)
-Rumah kanopi tempat tinggal sang Orang Utan mulai runtuh ketika kelompok penebang liar dan pembuka lahan sawit merangsek masuk ke hutan dalam. Saat sang Orang Utan berusaha mempertahankan wilayahnya dan membebaskan satwa-satwa lain yang tertangkap, hutan gambut tersebut dibakar habis untuk membuka lahan secara instan. Ketika asap kebakaran tersibak di batas hutan yang hangus, terlihat alasan utama di balik kehancuran tersebut: sebuah operasi tambang batu bara terbuka berskala raksasa yang menggerus perut bumi Kalimantan.
+### 2.1 Cerita & Alur v1
+`Main Menu` → `Opening Cutscene (6 Panel)` → `Stage 1-1: Kanopi Terkoyak` *(selesai dibangun)* → `Stage 1-2: Kamp Pembalakan & Gambut Membara` → `Boss Arena: Si Pembakar Hutan` → `Victory / Teaser Latar 2`.
 
 ### 2.2 Mekanik Permainan (Game Mechanics)
 
 #### A. Skema Kontrol Pergerakan & Pertarungan (Keyboard + Mouse)
 | Input Pemain | Fungsi Pergerakan (Navigasi) | Fungsi Pertarungan (Combat) |
 | :--- | :--- | :--- |
-| **`A` / `D` (atau Panah)** | Jalan & kendali udara presisi; memompa ayunan saat bergelantungan. | Mengatur jarak serang dan menghindari *telegraph* musuh. |
-| **`Space`** | **Variable Jump** (tekan singkat = lompat pendek, tahan = lompat penuh) + *coyote time* & *jump buffer*. | Melompati serangan bawah/proyektil. |
-| **`Left Shift`** | **Dash:** Meluncur cepat ke arah hadap (*cooldown* `0.6` detik; langsung reset saat *Pogo* berhasil). | Menghindar menembus celah serangan bos. |
-| **Klik Kiri (+ Arah Mouse)** | **Pogo Bounce:** Memukul ke bawah di udara pada musuh atau duri memantulkan badan ke atas. | **4-Way Melee Slash:** Pukulan jarak dekat ke arah kursor (atas, bawah, kiri, kanan). |
-| **Tahan Klik Kanan** | **Grapple Swing:** Mengait dahan `Grabbable` terdekat kursor dalam jangkauan lengan (`3.8` unit); lepas untuk meluncur. | Menjaga posisi di atas arena atau mengayun cepat melewati bahaya. |
-| **Tahan `E` / Tengah Mouse** | — | **High-Risk Heal:** Menahan `1.5` detik saat menapak atau bergelantungan untuk memulihkan **1 Segmen HP** (biaya `40` Adrenalin). |
+| **`A` / `D` (atau Panah)** | Jalan di tanah & lereng (`26.5°`/`45°`), kendali udara, dan memompa ayunan grapple. | Mengatur jarak serang & menghindari *telegraph* musuh. |
+| **`W` / `S`** | Menempel & memanjat akar tebing (`CliffRoots`) dan batang pohon (`BorneoTree`) dengan *auto-mantle*. | `S` di udara menentukan arah serangan ke bawah (*Pogo*). |
+| **`Space`** | **Variable Jump** (*coyote time* `0.12s`, *jump buffer* `0.12s`); saat memanjat + `A`/`D` = **Tree Leap**. | Melompati lemparan kapak & serangan bawah. |
+| **`Left Shift`** | **Ground-Only Charge:** Terjang cepat hanya saat menapak di tanah (`16.5` speed, durasi `0.16s`, *cooldown* `1.0s`). | Mendorong/menggelindingkan **Gelondongan Kayu** (`PushableLogBarrier`) menghancurkan sekat & musuh. |
+| **Klik Kiri (+ `W`/`S`/Arah)** | **Pogo Bounce:** Serangan ke bawah di udara pada musuh, duri sawit, atau **gergaji rel (`TrackBuzzsaw`)** memantulkan hero ke atas (`17.5` vel). | **4-Way Melee Slash (`25` dmg):** Mengisi `+20` Adrenalin/hit; memukul kapak = **Axe Parry**; pukul saat/sesudah ayunan cepat = **Momentum Strike (`50` dmg)**. |
+| **Tahan Klik Kanan** | **Grapple Swing:** Mengait dahan `Grabbable`/balok atap (`3.2` unit dasar → **`8.32` unit** setelah Piton bebas); lepas dengan *release boost* (`1.22x`). | Rotasi arena vertikal & memicu **Momentum Strike** (`1.15s` jendela sesudah lepas `>= 11.5` speed). |
+| **Tahan `E` / Tengah Mouse** | — | **High-Risk Heal:** Tahan `1.5` detik (`40` Adrenalin) untuk pulih `+1` Segmen HP dan memadamkan status `Burn`. |
+| **`R` / `Enter` (Layar Hasil)** | — | Memilih **Lanjut Checkpoint** (bila aktif & gugur) atau **Coba Lagi** (`EventSystem` auto-focus). |
 
-#### B. Sistem HP, Hurtbox, & Adrenalin
-* **Hurtbox (Badan Orang Utan):** Jika terkena serangan musuh atau duri (`Hazard`), mengurangi **1 Segmen HP** dan memberikan waktu kebal (*Invincibility Frames*) selama `1.2` detik.
-* **HP Bar Berbasis Segmen:** Pemain memiliki **5 Segmen HP** (5 Ikon Daun Rimba).
-* **Bar Adrenalin (Mirip Sistem *Soul*):**
-  * Memukul musuh dengan serangan melee mengisi **Bar Adrenalin** (`+20` per pukulan, maks `100`).
-  * Menguras `40` Adrenalin untuk memulihkan **1 Segmen HP** lewat *High-Risk Heal*.
+#### B. Sistem HP, Adrenalin, Checkpoint & Style Score
+* **HP Berbasis Segmen:** **5 Segmen Daun Rimba**, *Invincibility Frames* `1.2` detik pasca-hit, vignette bahaya merah berdenyut saat `1` HP, dan *Death Slow-Mo* (`0.18x`) saat `0/5` HP.
+* **Bar Adrenalin (`0–100`):** Terisi `+20` per pukulan melee/pecahkan `BreakableCrate`; `40` Adrenalin dipakai untuk Heal (`E`). Badge `HEAL [E]` berdenyut ketika Adrenalin `>= 50` dan HP belum penuh.
+* **Checkpoint (`CheckpointTotem`):** Tersedia `3` totem di Zona C `Stage 1-1` agar pemain yang gugur bisa bangkit langsung di checkpoint aktif (`ReviveFull`) tanpa mengulang dari awal stage.
+* **Style Score & Rank (`StyleTracker`):** Mencatat **Axe Parry**, **Momentum Strike**, **Environmental Kill** (Gelondongan / Katrol), waktu tempuh, dan sisa HP untuk menentukan **Rank** di layar hasil.
 
 #### C. Sistem Skill Hewan (NPC Assist)
-Dibuka dengan menghancurkan kandang hewan di dalam *stage*:
-1. **Ular Piton (Pasif / Upgrade Grapple):** Memperpanjang jangkauan **Grapple Swing** hingga $2\times$ lipat (`3.8` → `7.6` unit) untuk menggapai dahan jauh.
-2. **Buaya Muara (`S` + Klik Kiri di Udara / Tombol Skill):** **Jaw Crush (Ground Slam)** — menghujam ke bawah untuk menjebol lantai lapuk atau perisai atas bos.
-3. **Trenggiling (`Ctrl` / Tombol Skill):** **Iron Scale Curl** — meringkuk menjadi perisai lapis baja tahan ledakan dinamit dan memantulkan proyektil (menguras Adrenalin).
-4. **Burung Enggang (Otomatis `Space` di Udara):** **Canopy Updraft (Double Jump)** — lompatan kedua berbasis hembusan angin di udara.
+* **Rilis v1:** **Ular Piton Kalimantan (`Borneo_Python`)** — dibebaskan dengan menghancurkan sangkar di Lantai 2 Gudang `Stage 1-1` → memperluas jangkauan grapple **`2.6x`** (`3.2` → **`8.32` unit**) menjadi **Python Whip Grapple**.
+* **Rencana Ekspansi Latar 2 (Tambang Terbuka):** **Buaya Muara** (*Jaw Crush*), **Trenggiling** (*Iron Scale Curl*), dan **Burung Enggang** (*Double Jump*).
 
 ---
 
 ### 2.3 Spesifikasi Level & Musuh (Level Specs)
 
-#### LATAR 1: HUTAN HUJAN KALIMANTAN
-* **Stage 1-1: Kanopi Rimba & Ekspansi Sawit**
-  * *NPC Hewan:* **Ular Piton**.
-  * *Musuh:* **Penebang Kapak** (patroli + *telegraph* kuning sebelum menebas) & **Pelempar Bibit Sawit** (proyektil parabolik berduri).
-* **Stage 1-2: Kamp Pembalakan & Sungai Gelondongan Kayu**
-  * *NPC Hewan:* **Buaya Muara**.
-  * *Miniboss:* **Jagal Gergaji Mesin** — kebal dari depan; pancing menabrak pohon hingga tersangkut `3` detik lalu hantam dengan **Buaya Muara** / *Pogo*.
-* **Stage 1-3: Lahan Gambut Membara**
-  * *Mekanik Lingkungan:* **Dahan Terbakar** (`BurningBranch` — maksimal dicengkeram `1.5` detik sebelum memicu *Grip Break* dan melukai pemain).
-  * *Musuh:* **Anak Buah Tongkat Api**.
-  * *Final Boss Latar 1:* **Si Pembakar Hutan** (*telegraph* korek api → semburan aerosol api).
+#### LATAR 1 (v1): HUTAN HUJAN KALIMANTAN
+* **Stage 1-1: Kanopi Terkoyak *(Sudah Terbangun — `434` tile, `x = 0..434`)***
+  * **Zona A (`0–75`):** Tutorial organik, lereng, akar tebing panjat, duri sawit, gubuk panggung + peti atap, serta `AxeLogger` awal.
+  * **Zona B — Gudang Penggergajian (`76–146`):** Pintu & sekat kayu, balok atap grapple, gelondongan dorong `Shift`, gergaji rel (`TrackBuzzsaw`), katrol log gantung (`DropLogCrane`), dan **Sangkar Ular Piton** (`8.32` unit grapple).
+  * **Zona C — Jurang, Jembatan Rapuh & Sergapan Puncak (`147–434`):** `Checkpoint_ZonaC`, `TallTree`, `GiantCanopyTree` (`3` dahan), **Segmen C5** (`CrumblingPlatform` bergetar `0.70s` lalu runtuh `2.80s`), **Segmen C6** (pos penggergajian 2 tingkat + jurang raksasa), dan **Segmen C7** (**Sergapan Puncak 2 Gelombang** — `SummitAmbushArena` dengan gelondongan & katrol gantung menuju `Goal_Zone`).
+  * **Musuh Stage 1-1:** Khusus **`AxeLogger`** (`60` HP, `3` varian palet baju: `v1`, `charcoal`, `bluemud`; patroli terpagar aman + tebas melee + lempar kapak parriable).
+* **Stage 1-2: Kamp Pembalakan & Gambut Membara *(Roadmap Selanjutnya)***
+  * **Musuh Khusus 1-2:** **`TorchLogger`** (lempar api dari atap gubuk) & **`ChainsawLogger`** (Elite: `RevUp 0.9s` → `Rush 0.9s` → `Stall 1.5s`).
+  * **Bahaya Lingkungan:** **Dahan Terbakar** (`BurningBranch`, maks `1.5s`) dan tanah gambut berapi yang memicu status **`Burn`** (`-1` HP setiap `4.0s` sampai dipadamkan lewat Heal `E`).
+* **Boss Arena: Puncak Kamp *(Roadmap Selanjutnya)***
+  * **Final Boss Latar 1:** **Si Pembakar Hutan / *Mandor Kaleng Api*** (`68 px`, `~650` HP) dengan *Aerosol Jet*, *Aerosol Bomb* (bisa di-*deflect*), *Canopy Sweep*, dan celah *Ganti Kaleng* `1.8s`.
 
-#### LATAR 2: TAMBANG TERBUKA KALIMANTAN
-* **Stage 2-1: Lereng Overburden & Tebing Batu Bara**
-  * *NPC Hewan:* **Trenggiling**.
-  * *Musuh:* **Pekerja Beliung** (helm besi kebal *pogo* biasa, menjatuhkan batu).
-* **Stage 2-2: Sabuk Konveyor & Zona Peledakan**
-  * *NPC Hewan:* **Burung Enggang**.
-  * *Miniboss:* **Mandor Dinamit** (tahan ledakan dengan **Trenggiling**, kejar ke menara dengan **Burung Enggang**).
-* **Stage 2-3: Dasar Kawah Asam & Jantung Tambang**
-  * *Final Boss Latar 2:* **Raksasa Alat Berat (Bucket-Wheel Excavator)** — arena panjatan raksasa yang menggabungkan ke-4 *skill* hewan.
+#### LATAR 2 (Rencana Ekspansi Lanjutan): TAMBANG TERBUKA KALIMANTAN
+* **Stage 2-1 s/d Stage 2-3:** Membebaskan **Trenggiling** & **Burung Enggang**, melawan `Pekerja Beliung`, miniboss `Mandor Dinamit`, dan final boss `Bucket-Wheel Excavator`.
 
 ---
 
 ### 2.4 User Interface (UI), Visual, & Audio
-* **HUD Minimalis (Pojok Kiri Atas):** 5 Ikon Daun HP + Bar Adrenalin + Bar Progress Heal + **Reticle Kursor Dinamis** (Hijau = masuk jangkauan `Grabbable`, Kuning = sedang mengayun).
-* **Audio:** Fokus pada **Audio Telegraph** (klik korek api, deru gergaji, desis sumbu dinamit).
+* **Pixel-Art UI `4x` (`Silkscreen` + `ART_BIBLE` Palette):**
+  * **HUD Cluster (Kiri Atas):** Frame potret kayu berlumut + potret Orangutan (flash merah & *micro-shake* saat terkena hit), `5` Ikon Daun Rimba penuh/kosong dengan animasi pop, Bar Adrenalin bertingkat dengan *damage/drain trail* + badge `HEAL [E]`, Bar Heal (muncul dinamis saat menahan `E`), Medali Skill Piton, dan **Reticle Crosshair piksel** dinamis.
+  * **Tutorial & Feedback:** Plakat kayu 9-slice + `KeyBadge_Pill` otomatis di bawah layar, popup Style Score di kanan atas, serta Modal Hasil (Rank/Skor/Waktu/HP + tombol kayu `Lanjut Checkpoint` / `Coba Lagi`).
+* **Audio & Game Juice (`GameJuice`):** `11` SFX prosedural (*Jump, Land, Charge, Swing, Hit, Pogo, Grapple, WoodBreak, Hurt, Chime, KoBoom*) + pooled particle burst + *hit-stop* & *camera shake*.
 
 ---
 
 ## BAGIAN 3: TECHNICAL SPECIFICATION RINGKAS ("HOW")
 
 1. **Arsitektur Karakter (`OrangutanController`):**
-   * **Torso (`Rigidbody2D`):** `Mass = 5.0`, `Gravity Scale = 3.0`, `Freeze Rotation Z = True`, `Collision Detection = Continuous`.
-   * **Gerak & Lompat:** `linearVelocity` deterministik dengan *coyote time* (`0.12s`), *jump buffer* (`0.12s`), dan *variable jump cut*.
-   * **Grapple Swing (`DistanceJoint2D`):** `maxDistanceOnly = true`, mengunci jarak ke titik dahan dalam radius `grappleRange` (`3.8` unit) + `LineRenderer` sebagai visual lengan.
-   * **Melee & Pogo:** `Physics2D.OverlapCircle` non-alokasi (`ContactFilter2D`) 4 arah; serangan bawah ke `Enemy` atau `Hazard` memicu *pogo bounce* dan me-reset *dash*.
-2. **Pemisahan Layer Physics 2D:**
-   * `PlayerBody`, `Grabbable`, `Ground`, `Enemy`.
+   * **`Rigidbody2D`:** `gravityScale = 4.85f` (`3.0f` saat grapple), `walkSpeed = 9.0f`, `jumpVelocity = 20.0f`, `fallGravityMultiplier = 1.5f`, `maxFallSpeed = 22f`, `dashSpeed = 16.5f` (Ground-Only Charge `0.16s`, cooldown `1.0s`), `pogoVelocity = 17.5f`, `coyoteTime = 0.12s`, `jumpBuffer = 0.12s`.
+   * **Grapple (`DistanceJoint2D` + `LineRenderer`):** `grappleRange = 3.2f`, `pythonGrappleMultiplier = 2.6f` (`8.32f`), `swingPumpForce = 75f`, `maxSwingSpeed = 20f`, `releaseBoost = 1.22f`, `maxReleaseSpeed = 24f`.
+   * **Climb & Slopes:** `climbSpeed = 6.5f`, `treeLeap = (11.5f, 18.0f)`, `maxSlopeAngle = 50f`, anti-mantle stuck guard di bibir tebing.
+2. **Arsitektur Sistem & Level (`Stage1_1Builder` + `ProjectRimba.Systems`):**
+   * Komponen modular: `CrumblingPlatform`, `SummitAmbushArena` (2 gelombang), `PushableLogBarrier`, `DropLogCrane`, `TrackBuzzsaw`, `CheckpointTotem`, `BreakableCrate`, `StyleTracker`, `GameJuice`, `HudController`, dan `StageFlowManager`.
+   * Physics Layer: `PlayerBody`, `Grabbable`, `Ground`, `Enemy`, dan `Default` (Duri Sawit pogoable).
 
 ---
 
-## BAGIAN 4: PEMBAGIAN TUGAS TIM (3 ORANG)
+## BAGIAN 4: PEMBAGIAN TUGAS TIM (KELOMPOK BENTAR, LAGI DICARIIN)
 
-### 👤 Orang 1 (Kamu): Lead Game Designer & Core Gameplay Programmer
-* Finalisasi GDD, *tuning* `OrangutanController`, implementasi 4 *Skill* Hewan, *HUD*, dan *Stage Flow*.
-
-### 👤 Orang 2: AI / System Programmer & Level Designer
-* State Machine musuh & *boss*, objek lingkungan (`BurningBranch`, `Hazard`, pohon tumbang, kandang), dan *greybox* level.
-
-### 👤 Orang 3: 2D Artist, Animator & UI/Audio Integrator
-* *Sprite* & animasi Orang Utan, 4 Hewan NPC, Musuh & Boss, *Tileset/Parallax*, dan SFX *telegraph*.
+* **Favian Nazmi (`24523059`)** — *Lead Game Designer & Core Gameplay / Systems Architecture*
+* **Fachryza Manggalih Enno Dellavito (`24523074`)** — *Gameplay Mechanics, Combat & Enemy AI Integration*
+* **Azzikri Assidqi Samani (`24523080`)** — *Level Design, Environment Gimmicks & Balancing*
+* **Zatya Nurmalia Septyanda (`24523180`)** — *2D Pixel Art, UI/HUD Design, Animation & Audio Polish*

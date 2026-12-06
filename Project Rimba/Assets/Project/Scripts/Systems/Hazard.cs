@@ -1,5 +1,5 @@
 using UnityEngine;
-using ProjectRimba.Systems;
+using ProjectRimba.Player;
 
 namespace ProjectRimba.Systems
 {
@@ -7,6 +7,56 @@ namespace ProjectRimba.Systems
     public class Hazard : MonoBehaviour
     {
         [SerializeField] private float knockbackForce = 10f;
+        [SerializeField] private bool enableThornGlint;
+
+        private static Sprite _sharedGlintSprite;
+        private SpriteRenderer _glintRenderer;
+        private float _glintPhase;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            _sharedGlintSprite = null;
+        }
+
+        private void Start()
+        {
+            if (!enableThornGlint) return;
+
+            if (TryGetComponent(out SpriteRenderer sr))
+            {
+                sr.color = new Color(1f, 0.88f, 0.84f, 1f);
+            }
+
+            EnsureGlintSprite();
+            var glintGo = new GameObject("ThornGlint");
+            glintGo.transform.SetParent(transform, false);
+            glintGo.transform.localPosition = new Vector3(0f, 0.18f, 0f);
+            _glintRenderer = glintGo.AddComponent<SpriteRenderer>();
+            _glintRenderer.sprite = _sharedGlintSprite;
+            _glintRenderer.sortingOrder = 4;
+            _glintRenderer.enabled = false;
+            _glintPhase = transform.position.x * 0.7f;
+        }
+
+        private void Update()
+        {
+            if (!enableThornGlint || _glintRenderer == null) return;
+
+            float cycle = Mathf.Repeat(Time.time + _glintPhase, 2.4f);
+            if (cycle < 0.24f)
+            {
+                float wave = Mathf.Sin((cycle / 0.24f) * Mathf.PI);
+                _glintRenderer.enabled = true;
+                _glintRenderer.color = new Color(1f, 1f, 1f, wave * 0.92f);
+                float scale = Mathf.Lerp(0.65f, 1.05f, wave);
+                _glintRenderer.transform.localScale = new Vector3(scale, scale, 1f);
+            }
+            else if (_glintRenderer.enabled)
+            {
+                _glintRenderer.enabled = false;
+            }
+        }
 
         private void OnCollisionEnter2D(Collision2D collision)
         {
@@ -22,6 +72,10 @@ namespace ProjectRimba.Systems
         private void TryDamage(Collider2D col, Vector2 normal)
         {
             if (col.gameObject.layer != LayerMask.NameToLayer("PlayerBody")) return;
+            if (col.TryGetComponent(out OrangutanController ctrl) && ctrl.TryConsumePogoFromHazard(transform.position))
+            {
+                return;
+            }
 
             if (col.TryGetComponent(out IDamageable target))
             {
@@ -32,6 +86,35 @@ namespace ProjectRimba.Systems
             {
                 rb.linearVelocity = Vector2.up * knockbackForce;
             }
+        }
+
+        private static void EnsureGlintSprite()
+        {
+            if (_sharedGlintSprite != null) return;
+
+            const int size = 5;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            Color clear = new Color(0f, 0f, 0f, 0f);
+            Color tip = new Color(0.710f, 0.184f, 0.208f, 1f);    // #B52F35
+            Color arm = new Color(0.902f, 0.306f, 0.306f, 1f);    // #E64E4E
+            Color core = new Color(1f, 0.847f, 0.459f, 1f);       // #FFD875
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++) tex.SetPixel(x, y, clear);
+            }
+            tex.SetPixel(2, 2, core);
+            tex.SetPixel(2, 1, arm); tex.SetPixel(2, 3, arm);
+            tex.SetPixel(1, 2, arm); tex.SetPixel(3, 2, arm);
+            tex.SetPixel(2, 0, tip); tex.SetPixel(2, 4, tip);
+            tex.SetPixel(0, 2, tip); tex.SetPixel(4, 2, tip);
+            tex.Apply();
+
+            _sharedGlintSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 16f);
         }
     }
 }
