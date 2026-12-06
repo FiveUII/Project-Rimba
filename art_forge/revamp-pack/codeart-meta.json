@@ -1,0 +1,118 @@
+{
+  "provenance": "code-drawn, no image model (palette-exact ART_BIBLE_Jungle_Revenge.md, 16 PPU)",
+  "allBinary": true,
+  "offPaletteTotal": 0,
+  "assets": {
+    "breakable_door": {
+      "size": [
+        16,
+        48
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "breakable_partition": {
+      "size": [
+        16,
+        48
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "rafter_grapple_beam": {
+      "size": [
+        24,
+        24
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "rafter_chain": {
+      "size": [
+        8,
+        16
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "warehouse_corrugated_truss": {
+      "size": [
+        64,
+        32
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "stilt_hut": {
+      "size": [
+        160,
+        104
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "hornbill_cage": {
+      "size": [
+        60,
+        50
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "borneo_hornbill": {
+      "size": [
+        48,
+        40
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "ui_icon_hornbill": {
+      "size": [
+        24,
+        24
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "tower_xbrace": {
+      "size": [
+        128,
+        80
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "tower_stair_flight": {
+      "size": [
+        96,
+        80
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "tower_railing": {
+      "size": [
+        32,
+        16
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "giant_log_barricade": {
+      "size": [
+        128,
+        192
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    }
+  },
+  "torchCleanup": {
+    "purplePixelsFixed": 0,
+    "size": [
+      896,
+      64
+    ]
+  }
+}

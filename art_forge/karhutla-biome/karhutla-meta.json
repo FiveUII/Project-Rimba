@@ -1,0 +1,79 @@
+{
+  "provenance": "code-drawn & deterministic pixel palette transform, no image model (16 PPU)",
+  "allBinary": true,
+  "kilnOffPaletteColors": 0,
+  "assets": {
+    "rimba_tileset_16x16_ash": {
+      "size": [
+        160,
+        64
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 21
+    },
+    "rimba_foliage_16x16_ash": {
+      "size": [
+        160,
+        48
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 17
+    },
+    "charcoal_kiln_dome": {
+      "size": [
+        256,
+        144
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "collapsed_roof_ruin": {
+      "size": [
+        96,
+        64
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "kiln_chimney_stack": {
+      "size": [
+        48,
+        96
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 0
+    },
+    "borneo_tree_charred": {
+      "size": [
+        116,
+        224
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 6
+    },
+    "borneo_tree_v2_charred": {
+      "size": [
+        144,
+        224
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 6
+    },
+    "borneo_tall_tree_abyss_charred": {
+      "size": [
+        144,
+        448
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 6
+    },
+    "borneo_giant_canopy_tree_abyss_charred": {
+      "size": [
+        320,
+        448
+      ],
+      "alphaBinary": true,
+      "offPaletteColors": 6
+    }
+  }
+}

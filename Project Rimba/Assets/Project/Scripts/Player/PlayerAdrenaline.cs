@@ -36,7 +36,7 @@ namespace ProjectRimba.Player
             bool canHeal = healHeld
                         && (playerController == null || playerController.IsGrounded || playerController.IsGrappling || playerController.IsClimbing)
                         && CurrentAdrenaline >= healCost
-                        && _health.CurrentSegments < _health.MaxSegments;
+                        && (_health.CurrentSegments < _health.MaxSegments || _health.IsBurning);
 
             if (!canHeal)
             {
@@ -58,7 +58,15 @@ namespace ProjectRimba.Player
             {
                 _healTimer = 0f;
                 CurrentAdrenaline = Mathf.Max(0f, CurrentAdrenaline - healCost);
-                _health.Heal(1);
+                if (_health.CurrentSegments < _health.MaxSegments)
+                {
+                    _health.Heal(1);
+                }
+                else
+                {
+                    _health.ExtinguishBurn();
+                }
+                Systems.GameJuice.Play(Systems.SfxId.Chime, 0.7f, 0.05f);
                 OnAdrenalineChanged?.Invoke(CurrentAdrenaline, maxAdrenaline);
                 OnHealProgress?.Invoke(0f);
             }

@@ -1,0 +1,530 @@
+{
+  "schema": "video2dsprite.finish.v1",
+  "tool": {
+    "name": "finish_frames",
+    "version": "0.6.0"
+  },
+  "mode": "hibit",
+  "clip": "torch_logger-anim-hibit",
+  "character": "torch_logger",
+  "role": "enemy",
+  "source": {
+    "frames": "../torch_logger-anim-clean",
+    "count": 14,
+    "size": [
+      1024,
+      1024
+    ],
+    "pattern": "*.png",
+    "registration": null
+  },
+  "rest": {
+    "frame": 0,
+    "topPx": 410,
+    "feetPx": 876,
+    "heightPx": 466,
+    "areaPx": 58036,
+    "stanceX": 681.5,
+    "centroid": [
+      659.8435970776759,
+      624.8073609483769
+    ],
+    "minRun": 6
+  },
+  "anchorMode": "feet",
+  "anchorSource": [
+    681.5,
+    876.0
+  ],
+  "scale": 0.1072961373390558,
+  "scaleSource": "scale-ref",
+  "targetHeight": 52.0,
+  "scaleRef": {
+    "path": "../torch_logger-hibit-52/finish.json",
+    "sha256": "2b6f12098ab7553e75f624e27225d6a4e6b5b1dd0edd7c4ab81fae63bd2af424",
+    "bytes": 6904,
+    "clip": "torch_logger-hibit-52",
+    "character": null,
+    "scale": 0.1072961373390558,
+    "restAreaPx": 58036.0,
+    "areaRatio": 1.0,
+    "correction": 1.0,
+    "applied": 1.0,
+    "clamped": false,
+    "areaNorm": true
+  },
+  "size": [
+    60,
+    57
+  ],
+  "anchor": [
+    32,
+    56
+  ],
+  "canvas": null,
+  "engine": {
+    "sourceSize": [
+      60,
+      57
+    ],
+    "sourceAnchor": [
+      32,
+      56
+    ],
+    "sampling": "nearest",
+    "pixelArt": true,
+    "note": "engine_export.py package --clean-dir <out>/frames --source-size W,H --source-anchor X,Y (no --registration; add --pixel-art --sampling nearest for pixel and hibit)"
+  },
+  "resampler": "box",
+  "restOutput": {
+    "heightPx": 52.0,
+    "areaPx": 668.137,
+    "bodyHeightPx": 50.0,
+    "outlinePx": 1,
+    "measuredHeightPx": 51,
+    "measuredAreaPx": 932
+  },
+  "displaySizes": [
+    {
+      "label": "1x",
+      "dir": "frames",
+      "scale": 0.1072961373390558,
+      "size": [
+        60,
+        57
+      ],
+      "anchor": [
+        32,
+        56
+      ],
+      "targetHeight": 52.0,
+      "flicker": {
+        "pairs": 14,
+        "alphaFlipsPerPair": 578.0,
+        "indexFlipsPerPair": 169.714,
+        "noiseFlipsPerPair": 6.143,
+        "edgeFlipsPerPair": 0.071
+      },
+      "alphaBinary": true
+    }
+  ],
+  "palette": {
+    "path": "../torch_logger-hibit-52/palette.json",
+    "sha256": "b6062b2ca9628be277bb35ef615d9bc5514a2f40eb13bc29a32537317b044132",
+    "bytes": 902,
+    "colors": 17,
+    "built": false,
+    "reserved": 0,
+    "transparentIndex": 255,
+    "outlineIndex": 16,
+    "outlineColor": "#330c00",
+    "derivedFrom": null
+  },
+  "pixel": null,
+  "hibit": {
+    "schema": "forge.hibit.v1",
+    "alphaThreshold": 0.5,
+    "dither": false,
+    "loopPolicy": "cycle",
+    "margin": 0.0004,
+    "supersample": 8,
+    "coverage": 0.45,
+    "holdShare": 0.8,
+    "coverageHold": 0.12,
+    "keepContrast": 90.0,
+    "rgbWeights": [
+      0.547723,
+      0.768115,
+      0.331662
+    ],
+    "despeckle": true,
+    "outline": "auto",
+    "outlineColor": "#330c00",
+    "outlinePx": 3261,
+    "bodyColors": 16,
+    "coloursPerFrameMax": 16,
+    "noiseFlipReduction": 0.1886,
+    "plainMajority": {
+      "pairs": 14,
+      "alphaFlipsPerPair": 583.429,
+      "indexFlipsPerPair": 168.643,
+      "noiseFlipsPerPair": 7.571,
+      "edgeFlipsPerPair": 0.214
+    },
+    "heldIndexPx": 0,
+    "lonePixelsFixed": 162
+  },
+  "colourLock": null,
+  "indexedSheet": null,
+  "loopPolicy": "cycle",
+  "frames": [
+    {
+      "file": "frames/frame_0000.png",
+      "sha256": "ebc93deb8e360bc37bd42cd3a0548677c8602272564ea552ca030cbc100f3828",
+      "sourceFile": "frame_0000.png",
+      "sourceSha256": "bdfe5fc09ae9352c3153b1c6d60e467daf2762e006ba4bf30b03210c4a5eb261",
+      "opaquePx": 932
+    },
+    {
+      "file": "frames/frame_0001.png",
+      "sha256": "d80d67f2d9021319ebf5b90ac59ef91c4e375a64fe52988933a3711e1f20ee5c",
+      "sourceFile": "frame_0001.png",
+      "sourceSha256": "aed2b448fc1d54501b454f8516bda63273bfeffad38c52c716cbf5402a16334f",
+      "opaquePx": 905
+    },
+    {
+      "file": "frames/frame_0002.png",
+      "sha256": "a0c479388e259b3d36a867bfcb0e06eff2c80d814896637283f2e0fe4371b4fe",
+      "sourceFile": "frame_0002.png",
+      "sourceSha256": "1d6db0e77a4ac532ed03dcaa1de979aaa8eae33bbc2afb49ee0b84cba021be30",
+      "opaquePx": 971
+    },
+    {
+      "file": "frames/frame_0003.png",
+      "sha256": "2131f027410c7a66e85d3ad3d137f4a19b339cfa4a6bdbd4260c0188047832a1",
+      "sourceFile": "frame_0003.png",
+      "sourceSha256": "5f6ddb03db1e3a0e7842a1cd43e5d9f8901bf95b81676c6484b434ccad715b4d",
+      "opaquePx": 865
+    },
+    {
+      "file": "frames/frame_0004.png",
+      "sha256": "48f7012ceb7c547dc5a80a7deda3552620300716349fb2fd5b4f7e297eae9609",
+      "sourceFile": "frame_0004.png",
+      "sourceSha256": "91a61279438d22c808c4bee9d4e5c61bcb937921bdc9b7ce802fe2abbc9823a5",
+      "opaquePx": 914
+    },
+    {
+      "file": "frames/frame_0005.png",
+      "sha256": "f479652b99fd560f5e97bbd93a86db4e3167cedf3a2d3efdec1da4450afdc309",
+      "sourceFile": "frame_0005.png",
+      "sourceSha256": "ab9c697ada56a68ec59dbf35416c40b09f0e9c9b6569a25ad99fb6c2f8f8c59f",
+      "opaquePx": 932
+    },
+    {
+      "file": "frames/frame_0006.png",
+      "sha256": "a749a0fe3fcc34e0a9f9cec8e1b999f17ee41ecae7d0204c3aaa50a97f346121",
+      "sourceFile": "frame_0006.png",
+      "sourceSha256": "27f9d0607c81f5d34335f755bb8b1e7c0fe827ab92aa0080d98937b4872c90f7",
+      "opaquePx": 896
+    },
+    {
+      "file": "frames/frame_0007.png",
+      "sha256": "2a78237818ffadf6758a1c47ebc5ca0c4d18c03c6514e3586b521aa5b2d40baf",
+      "sourceFile": "frame_0007.png",
+      "sourceSha256": "3288b1b8e61f76bc09c503134ff92ebb89c75b579cf4c92eafd4720f42805a9d",
+      "opaquePx": 915
+    },
+    {
+      "file": "frames/frame_0008.png",
+      "sha256": "af309e3c89f3d4488a74aa6a62a901ebbe8f33228d43d2b315717df9970b22ab",
+      "sourceFile": "frame_0008.png",
+      "sourceSha256": "1ce7834e09b4950cfed45b08f3f02fba593760e4ec59fde3c2a945c80269c522",
+      "opaquePx": 967
+    },
+    {
+      "file": "frames/frame_0009.png",
+      "sha256": "b924053129fab836d8b35bcd467f7613a7a41212cb1e034706858f6dd0a87139",
+      "sourceFile": "frame_0009.png",
+      "sourceSha256": "453dd1d6a3c6ca394cf110d5af1fd36ee256525156306bb42fa000142f7be3e7",
+      "opaquePx": 801
+    },
+    {
+      "file": "frames/frame_0010.png",
+      "sha256": "7d531547f4f61dc47022f7d48ca223ea28cadff0ce67acbca45fe5ac0f489cda",
+      "sourceFile": "frame_0010.png",
+      "sourceSha256": "ad2228f8a2ca570e16696f9ca5451844986cc170a1482f44ee23a2c34ea0f1c7",
+      "opaquePx": 859
+    },
+    {
+      "file": "frames/frame_0011.png",
+      "sha256": "1cee6d95969d7e41111d7f56f6d8025388ea2deff49e03a8210fdb8753e09f6f",
+      "sourceFile": "frame_0011.png",
+      "sourceSha256": "7a50dc92d7428122a7deb00906a477a4c12b9f3d661cda154e6e6c99b11ac3c0",
+      "opaquePx": 745
+    },
+    {
+      "file": "frames/frame_0012.png",
+      "sha256": "ed5556aa2ad10ec5defd59de7a9ff6c54e0bae1713df1e7697a357ee017cf8a7",
+      "sourceFile": "frame_0012.png",
+      "sourceSha256": "8c52955581958bbcea3b3115dfa2b7c8b2eb723112316252811939a3aa4f0f99",
+      "opaquePx": 838
+    },
+    {
+      "file": "frames/frame_0013.png",
+      "sha256": "4f0b5483fe80f78e3ff27a69b73dc5f084ca2e9a71e2350c38aa240b441ea06f",
+      "sourceFile": "frame_0013.png",
+      "sourceSha256": "4a3a57bf2436439f06f89a1cab223ab767a9a2714c58d60384813fa087cb0a35",
+      "opaquePx": 846
+    }
+  ],
+  "flicker": {
+    "pairs": 14,
+    "alphaFlipsPerPair": 578.0,
+    "indexFlipsPerPair": 169.714,
+    "noiseFlipsPerPair": 6.143,
+    "edgeFlipsPerPair": 0.071
+  },
+  "specksRemoved": 89,
+  "alphaBinary": true,
+  "review": {
+    "path": "review-contact.png",
+    "frames": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      11,
+      12,
+      13
+    ]
+  },
+  "qa": {
+    "status": "needs-visual-review",
+    "method": "finish_frames hibit v1 (the hi-bit studio recipe, forge_hibit): the hd registration; one palette per character (given, or k-means++ on luminance-weighted RGB of up to 200000 opaque source pixels, 16 colours by default); every sub-pixel of an 8x8 supersampled box downscale takes its nearest palette colour and every output pixel the colour covering most of its cell (a majority vote, never a blend; under 45% coverage transparent; the previous frame's colour kept while it holds 80% of the winner, an opaque cell kept down to 33%); forge_palette.quantize_sequence and cleanup_alpha; forge_hibit.clean_isolated (a lone pixel takes its 4-neighbours' majority unless 90 apart in luminance-weighted RGB, so eyes and glints stay; 1 px islands dropped), 2 passes; a 1 px outline outside the 4-connected silhouette in a colour taken from the image (auto: the dominant saturated hue, OKLab L 0.22), a given #RRGGBB, the palette's dark shade (selective) or its darkest colour (dark); the target height includes the outline; no lift, no dither, binary alpha; flicker counted against the smooth box frames, held vs the same majority without hysteresis",
+    "notProven": [
+      "identity, pose and readability at the finished size (look at review-contact.png and the frames)",
+      "that the target height suits the game camera and the rest of the cast (run lineup)",
+      "loop seams and timing (gait_loop, retime); finished frames keep the source names",
+      "hysteresis follows file order: the seam pair of a loop window chosen later is not held",
+      "the palette's fit to the character's other clips (finish them with --palette and this clip's palette.json)",
+      "that the outline colour reads against the game's backgrounds (auto takes it from the sprite)"
+    ],
+    "checks": [
+      {
+        "id": "scale-ref-area",
+        "status": "pass",
+        "value": 0.0,
+        "threshold": 0.01,
+        "note": "sqrt(reference rest area / rest area) - 1; beyond 1% the rest frame may not be the base still"
+      },
+      {
+        "id": "scale-ref-clamp",
+        "status": "pass",
+        "value": 1.0,
+        "threshold": [
+          0.97,
+          1.03
+        ]
+      },
+      {
+        "id": "no-upscale",
+        "status": "pass",
+        "value": 0.107296,
+        "threshold": 1.0
+      },
+      {
+        "id": "rest-height",
+        "status": "pass",
+        "value": 1.0,
+        "threshold": 1.5,
+        "note": "|measured - nominal| rest-pose body height at 1x (outline included), output px"
+      },
+      {
+        "id": "empty-frames",
+        "status": "pass",
+        "value": [],
+        "threshold": 0
+      },
+      {
+        "id": "flicker",
+        "status": "skipped",
+        "value": {
+          "pairs": 14,
+          "alphaFlipsPerPair": 578.0,
+          "indexFlipsPerPair": 169.714,
+          "noiseFlipsPerPair": 6.143,
+          "edgeFlipsPerPair": 0.071
+        },
+        "threshold": null
+      },
+      {
+        "id": "pixel-reduction",
+        "status": "pass",
+        "value": 9.32,
+        "threshold": 4.0,
+        "note": "source px per output px; pixel art comes from about 8-12x"
+      },
+      {
+        "id": "alpha-binary",
+        "status": "pass",
+        "value": true,
+        "threshold": true
+      },
+      {
+        "id": "palette-fit",
+        "status": "pass",
+        "value": {
+          "colorsUsed": 17,
+          "paletteColors": 17,
+          "offPaletteColors": 0,
+          "coloursPerFrameMax": 16
+        },
+        "threshold": 0
+      },
+      {
+        "id": "hysteresis",
+        "status": "pass",
+        "value": {
+          "noiseFlipsPerPair": 6.143,
+          "perFrameNearest": 7.571,
+          "reduction": 0.1886
+        },
+        "threshold": "<= per-frame nearest"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../torch_logger-anim-clean/frame_0000.png",
+        "sha256": "bdfe5fc09ae9352c3153b1c6d60e467daf2762e006ba4bf30b03210c4a5eb261"
+      },
+      {
+        "path": "../torch_logger-anim-clean/frame_0001.png",
+        "sha256": "aed2b448fc1d54501b454f8516bda63273bfeffad38c52c716cbf5402a16334f"
+      },
+      {
+        "path": "../torch_logger-anim-clean/frame_0002.png",
+        "sha256": "1d6db0e77a4ac532ed03dcaa1de979aaa8eae33bbc2afb49ee0b84cba021be30"
+      },
+      {
+        "path": "../torch_logger-anim-clean/frame_0003.png",
+        "sha256": "5f6ddb03db1e3a0e7842a1cd43e5d9f8901bf95b81676c6484b434ccad715b4d"
+      },
+      {
+        "path": "../torch_logger-anim-clean/frame_0004.png",
+        "sha256": "91a61279438d22c808c4bee9d4e5c61bcb937921bdc9b7ce802fe2abbc9823a5"
+      },
+      {
+        "path": "../torch_logger-anim-clean/frame_0005.png",
+        "sha256": "ab9c697ada56a68ec59dbf35416c40b09f0e9c9b6569a25ad99fb6c2f8f8c59f"
+      },
+      {
+        "path": "../torch_logger-anim-clean/frame_0006.png",
+        "sha256": "27f9d0607c81f5d34335f755bb8b1e7c0fe827ab92aa0080d98937b4872c90f7"
+      },
+      {
+        "path": "../torch_logger-anim-clean/frame_0007.png",
+        "sha256": "3288b1b8e61f76bc09c503134ff92ebb89c75b579cf4c92eafd4720f42805a9d"
+      },
+      {
+        "path": "../torch_logger-anim-clean/frame_0008.png",
+        "sha256": "1ce7834e09b4950cfed45b08f3f02fba593760e4ec59fde3c2a945c80269c522"
+      },
+      {
+        "path": "../torch_logger-anim-clean/frame_0009.png",
+        "sha256": "453dd1d6a3c6ca394cf110d5af1fd36ee256525156306bb42fa000142f7be3e7"
+      },
+      {
+        "path": "../torch_logger-anim-clean/frame_0010.png",
+        "sha256": "ad2228f8a2ca570e16696f9ca5451844986cc170a1482f44ee23a2c34ea0f1c7"
+      },
+      {
+        "path": "../torch_logger-anim-clean/frame_0011.png",
+        "sha256": "7a50dc92d7428122a7deb00906a477a4c12b9f3d661cda154e6e6c99b11ac3c0"
+      },
+      {
+        "path": "../torch_logger-anim-clean/frame_0012.png",
+        "sha256": "8c52955581958bbcea3b3115dfa2b7c8b2eb723112316252811939a3aa4f0f99"
+      },
+      {
+        "path": "../torch_logger-anim-clean/frame_0013.png",
+        "sha256": "4a3a57bf2436439f06f89a1cab223ab767a9a2714c58d60384813fa087cb0a35"
+      },
+      {
+        "path": "../torch_logger-hibit-52/finish.json",
+        "sha256": "2b6f12098ab7553e75f624e27225d6a4e6b5b1dd0edd7c4ab81fae63bd2af424",
+        "bytes": 6904
+      },
+      {
+        "path": "../torch_logger-hibit-52/palette.json",
+        "sha256": "b6062b2ca9628be277bb35ef615d9bc5514a2f40eb13bc29a32537317b044132",
+        "bytes": 902
+      }
+    ],
+    "outputs": [
+      {
+        "path": "frames/frame_0000.png",
+        "sha256": "ebc93deb8e360bc37bd42cd3a0548677c8602272564ea552ca030cbc100f3828",
+        "bytes": 1107
+      },
+      {
+        "path": "frames/frame_0001.png",
+        "sha256": "d80d67f2d9021319ebf5b90ac59ef91c4e375a64fe52988933a3711e1f20ee5c",
+        "bytes": 1054
+      },
+      {
+        "path": "frames/frame_0002.png",
+        "sha256": "a0c479388e259b3d36a867bfcb0e06eff2c80d814896637283f2e0fe4371b4fe",
+        "bytes": 1161
+      },
+      {
+        "path": "frames/frame_0003.png",
+        "sha256": "2131f027410c7a66e85d3ad3d137f4a19b339cfa4a6bdbd4260c0188047832a1",
+        "bytes": 1080
+      },
+      {
+        "path": "frames/frame_0004.png",
+        "sha256": "48f7012ceb7c547dc5a80a7deda3552620300716349fb2fd5b4f7e297eae9609",
+        "bytes": 1144
+      },
+      {
+        "path": "frames/frame_0005.png",
+        "sha256": "f479652b99fd560f5e97bbd93a86db4e3167cedf3a2d3efdec1da4450afdc309",
+        "bytes": 1100
+      },
+      {
+        "path": "frames/frame_0006.png",
+        "sha256": "a749a0fe3fcc34e0a9f9cec8e1b999f17ee41ecae7d0204c3aaa50a97f346121",
+        "bytes": 1146
+      },
+      {
+        "path": "frames/frame_0007.png",
+        "sha256": "2a78237818ffadf6758a1c47ebc5ca0c4d18c03c6514e3586b521aa5b2d40baf",
+        "bytes": 1111
+      },
+      {
+        "path": "frames/frame_0008.png",
+        "sha256": "af309e3c89f3d4488a74aa6a62a901ebbe8f33228d43d2b315717df9970b22ab",
+        "bytes": 1166
+      },
+      {
+        "path": "frames/frame_0009.png",
+        "sha256": "b924053129fab836d8b35bcd467f7613a7a41212cb1e034706858f6dd0a87139",
+        "bytes": 906
+      },
+      {
+        "path": "frames/frame_0010.png",
+        "sha256": "7d531547f4f61dc47022f7d48ca223ea28cadff0ce67acbca45fe5ac0f489cda",
+        "bytes": 1028
+      },
+      {
+        "path": "frames/frame_0011.png",
+        "sha256": "1cee6d95969d7e41111d7f56f6d8025388ea2deff49e03a8210fdb8753e09f6f",
+        "bytes": 996
+      },
+      {
+        "path": "frames/frame_0012.png",
+        "sha256": "ed5556aa2ad10ec5defd59de7a9ff6c54e0bae1713df1e7697a357ee017cf8a7",
+        "bytes": 1174
+      },
+      {
+        "path": "frames/frame_0013.png",
+        "sha256": "4f0b5483fe80f78e3ff27a69b73dc5f084ca2e9a71e2350c38aa240b441ea06f",
+        "bytes": 1165
+      },
+      {
+        "path": "review-contact.png",
+        "sha256": "5bdad0f48451e89ef64a3cb46947d5693d744c862e80839f2a4f741b9f2c3575",
+        "bytes": 20558
+      }
+    ],
+    "tool": {
+      "name": "finish_frames",
+      "version": "0.6.0"
+    }
+  }
+}

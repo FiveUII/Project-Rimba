@@ -1,63 +1,77 @@
 using UnityEngine;
-using ProjectRimba.Player;
+using ProjectRimba.Systems;
 
 namespace ProjectRimba.Systems
 {
-    [RequireComponent(typeof(Collider2D))]
+    /// <summary>
+    /// Charred grapple point that overheats and inflicts Burn if held past maxHoldDuration.
+    /// </summary>
     public class BurningBranch : MonoBehaviour
     {
-        [SerializeField] private float burnLimit = 1.5f;
+        [SerializeField] private float maxHoldDuration = 1.5f;
+        [SerializeField] private SpriteRenderer emberGlowRenderer;
 
-        private SpriteRenderer _sprite;
-        private Collider2D _col;
-        private OrangutanController _player;
-        private Color _baseColor;
-        private float _burnTimer;
+        public float MaxHoldDuration => maxHoldDuration;
+
+        private Vector3 _glowOrigin;
+        private Vector3 _glowBaseScale = Vector3.one;
+        private float _idlePhase;
+
+        private static readonly Color IdleEmberColor = new Color(1f, 0.56f, 0.28f, 0.90f);
+        private static readonly Color HotEmberColor = new Color(1f, 0.85f, 0.46f, 1f);
+        private static readonly Color OverheatBurstColor = new Color(1f, 0.42f, 0.17f, 1f);
 
         private void Awake()
         {
-            _col = GetComponent<Collider2D>();
-            if (TryGetComponent(out _sprite))
+            if (emberGlowRenderer != null)
             {
-                _baseColor = _sprite.color;
+                _glowOrigin = emberGlowRenderer.transform.localPosition;
+                _glowBaseScale = emberGlowRenderer.transform.localScale;
             }
-            _player = Object.FindAnyObjectByType<OrangutanController>();
+            _idlePhase = transform.position.x * 0.9f;
         }
 
         private void Update()
         {
-            bool isGrappled = _player != null && _player.IsGrappling && _player.CurrentGrappledCollider == _col;
-
-            if (!isGrappled)
+            if (emberGlowRenderer == null) return;
+            float idlePulse = 0.78f + 0.22f * Mathf.Sin(Time.time * 4.5f + _idlePhase);
+            if (_holdRatio <= 0.001f)
             {
-                if (_burnTimer > 0f)
-                {
-                    _burnTimer = Mathf.Max(0f, _burnTimer - Time.deltaTime);
-                    UpdateVisual();
-                }
-                return;
-            }
-
-            _burnTimer += Time.deltaTime;
-            UpdateVisual();
-
-            if (_burnTimer >= burnLimit)
-            {
-                _burnTimer = 0f;
-                _player.ForceStopGrapple();
-                UpdateVisual();
-
-                if (_player.TryGetComponent(out PlayerHealth health))
-                {
-                    health.TakeDamage(1f, Vector2.down);
-                }
+                Color c = IdleEmberColor;
+                c.a = idlePulse;
+                emberGlowRenderer.color = c;
             }
         }
 
-        private void UpdateVisual()
+        private float _holdRatio;
+
+        public void SetHoldProgress(float ratio)
         {
-            if (_sprite == null) return;
-            _sprite.color = Color.Lerp(_baseColor, Color.red, Mathf.Clamp01(_burnTimer / burnLimit));
+            _holdRatio = Mathf.Clamp01(ratio);
+            if (emberGlowRenderer == null) return;
+
+            if (_holdRatio <= 0.001f)
+            {
+                emberGlowRenderer.transform.localPosition = _glowOrigin;
+                emberGlowRenderer.transform.localScale = _glowBaseScale;
+                emberGlowRenderer.color = IdleEmberColor;
+                return;
+            }
+
+            float jitter = _holdRatio * 0.08f;
+            emberGlowRenderer.transform.localPosition = _glowOrigin + new Vector3(
+                Mathf.Sin(Time.time * 52f) * jitter,
+                Mathf.Cos(Time.time * 47f) * jitter,
+                0f);
+            float scaleMul = 1f + _holdRatio * 0.28f;
+            emberGlowRenderer.transform.localScale = _glowBaseScale * scaleMul;
+            emberGlowRenderer.color = Color.Lerp(IdleEmberColor, HotEmberColor, _holdRatio);
+        }
+
+        public void TriggerOverheatBurst()
+        {
+            SetHoldProgress(0f);
+            GameJuice.Burst(transform.position, OverheatBurstColor, 14, 6.2f, 0.18f);
         }
     }
 }

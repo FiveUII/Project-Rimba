@@ -17,6 +17,9 @@ namespace ProjectRimba.UI
         [SerializeField] private Image adrenalineFill;
         [SerializeField] private Image healProgressFill;
         [SerializeField] private Image pythonSkillIcon;
+        [SerializeField] private Image hornbillSkillIcon;
+        [SerializeField] private Sprite pythonPopupSprite;
+        [SerializeField] private Sprite hornbillPopupSprite;
 
         [Header("Pixel UI & Feedback")]
         [SerializeField] private RectTransform hudClusterRoot;
@@ -45,17 +48,33 @@ namespace ProjectRimba.UI
         [SerializeField] private float lowHpMinAlpha = 0.24f;
         [SerializeField] private float lowHpMaxAlpha = 0.68f;
 
+        [Header("Burn Warning Vignette")]
+        [SerializeField] private Color burnGlowColor = new Color(1f, 0.84f, 0.16f, 1f);
+        [SerializeField] private float burnPulseSpeed = 8.2f;
+        [SerializeField] private float burnMinAlpha = 0.14f;
+        [SerializeField] private float burnMaxAlpha = 0.62f;
+
         private static readonly Color PortraitHurtFlash = new Color(0.90f, 0.30f, 0.30f, 1f);
+        private static readonly Color PortraitBurnTint = new Color(1f, 0.58f, 0.32f, 1f);
+        private static readonly Color BurnBadgeTint = new Color(1f, 0.62f, 0.35f, 1f);
         private static readonly Color PixelShadowColor = new Color(0.10f, 0.15f, 0.17f, 0.95f);
 
         private bool _hasShownPopup;
+        private bool _hasShownHornbillPopup;
         private float _popupHideTime;
+        private Image _popupIconImage;
+        private Text _popupTitleText;
+        private Text _popupSubtitleText;
         private bool _isCriticalHp;
+        private bool _isBurning;
         private float _vignetteAlpha;
+        private Color _activeVignetteColor;
         private Texture2D _runtimeVignetteTex;
         private Sprite _runtimeVignetteSprite;
         private Text _stylePopupText;
         private float _stylePopupTimer;
+        private Text _healReadyBadgeText;
+        private Image _healReadyBadgeImage;
 
         private bool _initializedHp;
         private int _lastHp;
@@ -71,6 +90,17 @@ namespace ProjectRimba.UI
             if (hudClusterRoot != null)
             {
                 _clusterOrigin = hudClusterRoot.anchoredPosition;
+            }
+            if (healReadyBadge != null)
+            {
+                _healReadyBadgeText = healReadyBadge.GetComponentInChildren<Text>(true);
+                _healReadyBadgeImage = healReadyBadge.GetComponent<Image>();
+            }
+            if (pythonPopupPanel != null)
+            {
+                _popupIconImage = pythonPopupPanel.transform.Find("Icon")?.GetComponent<Image>();
+                _popupTitleText = pythonPopupPanel.transform.Find("Title")?.GetComponent<Text>();
+                _popupSubtitleText = pythonPopupPanel.transform.Find("Subtitle")?.GetComponent<Text>();
             }
 
             _leafPulseTimers = new float[leafIcons != null ? leafIcons.Length : 0];
@@ -89,7 +119,11 @@ namespace ProjectRimba.UI
 
         private void OnEnable()
         {
-            if (playerHealth != null) playerHealth.OnHealthChanged += UpdateHealth;
+            if (playerHealth != null)
+            {
+                playerHealth.OnHealthChanged += UpdateHealth;
+                playerHealth.OnBurnChanged += UpdateBurnStatus;
+            }
             if (playerAdrenaline != null)
             {
                 playerAdrenaline.OnAdrenalineChanged += UpdateAdrenaline;
@@ -98,6 +132,7 @@ namespace ProjectRimba.UI
             if (playerController != null)
             {
                 playerController.OnPythonUnlockedChanged += UpdatePythonSkill;
+                playerController.OnHornbillUnlockedChanged += UpdateHornbillSkill;
             }
             StyleTracker.OnStylePopup += ShowStylePopup;
         }
@@ -107,6 +142,7 @@ namespace ProjectRimba.UI
             if (playerHealth != null)
             {
                 UpdateHealth(playerHealth.CurrentSegments, playerHealth.MaxSegments);
+                UpdateBurnStatus(playerHealth.IsBurning);
             }
             if (playerAdrenaline != null)
             {
@@ -116,6 +152,7 @@ namespace ProjectRimba.UI
             if (playerController != null)
             {
                 UpdatePythonSkill(playerController.HasPythonSkill);
+                UpdateHornbillSkill(playerController.HasHornbillSkill);
             }
         }
 
@@ -124,6 +161,7 @@ namespace ProjectRimba.UI
             if (playerHealth != null)
             {
                 playerHealth.OnHealthChanged -= UpdateHealth;
+                playerHealth.OnBurnChanged -= UpdateBurnStatus;
             }
 
             if (playerAdrenaline != null)
@@ -134,6 +172,7 @@ namespace ProjectRimba.UI
             if (playerController != null)
             {
                 playerController.OnPythonUnlockedChanged -= UpdatePythonSkill;
+                playerController.OnHornbillUnlockedChanged -= UpdateHornbillSkill;
             }
             StyleTracker.OnStylePopup -= ShowStylePopup;
         }
@@ -215,13 +254,24 @@ namespace ProjectRimba.UI
             }
         }
 
+        private void UpdateBurnStatus(bool burning)
+        {
+            _isBurning = burning;
+            RefreshHealReadyBadge();
+        }
+
         private void RefreshHealReadyBadge()
         {
             if (healReadyBadge == null) return;
-            bool ready = _lastAdrenaline >= 50f && _lastHp > 0 && _lastHp < _lastMaxHp;
+            bool ready = _lastAdrenaline >= 40f && _lastHp > 0 && (_lastHp < _lastMaxHp || _isBurning);
             if (healReadyBadge.activeSelf != ready)
             {
                 healReadyBadge.SetActive(ready);
+            }
+            if (ready)
+            {
+                if (_healReadyBadgeText != null) _healReadyBadgeText.text = _isBurning ? "PADAM [E]" : "HEAL [E]";
+                if (_healReadyBadgeImage != null) _healReadyBadgeImage.color = _isBurning ? BurnBadgeTint : Color.white;
             }
         }
 
@@ -261,7 +311,12 @@ namespace ProjectRimba.UI
                 if (_portraitFlashTimer > 0f)
                 {
                     _portraitFlashTimer = Mathf.Max(0f, _portraitFlashTimer - dt);
-                    portraitImage.color = Color.Lerp(Color.white, PortraitHurtFlash, _portraitFlashTimer / 0.18f);
+                    portraitImage.color = Color.Lerp(_isBurning ? PortraitBurnTint : Color.white, PortraitHurtFlash, _portraitFlashTimer / 0.18f);
+                }
+                else if (_isBurning)
+                {
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7.5f);
+                    portraitImage.color = Color.Lerp(Color.white, PortraitBurnTint, 0.45f + 0.55f * pulse);
                 }
                 else if (portraitImage.color != Color.white)
                 {
@@ -288,10 +343,23 @@ namespace ProjectRimba.UI
 
             if (lowHpVignetteImage != null)
             {
-                if (_isCriticalHp)
+                if (_isCriticalHp && _isBurning)
+                {
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * burnPulseSpeed);
+                    _activeVignetteColor = Color.Lerp(lowHpGlowColor, burnGlowColor, pulse);
+                    _vignetteAlpha = Mathf.Lerp(lowHpMinAlpha, lowHpMaxAlpha, pulse);
+                }
+                else if (_isCriticalHp)
                 {
                     float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * lowHpPulseSpeed);
+                    _activeVignetteColor = lowHpGlowColor;
                     _vignetteAlpha = Mathf.Lerp(lowHpMinAlpha, lowHpMaxAlpha, pulse);
+                }
+                else if (_isBurning)
+                {
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * burnPulseSpeed);
+                    _activeVignetteColor = burnGlowColor;
+                    _vignetteAlpha = Mathf.Lerp(burnMinAlpha, burnMaxAlpha, pulse);
                 }
                 else
                 {
@@ -301,7 +369,7 @@ namespace ProjectRimba.UI
                 lowHpVignetteImage.enabled = _vignetteAlpha > 0.005f;
                 if (lowHpVignetteImage.enabled)
                 {
-                    lowHpVignetteImage.color = new Color(lowHpGlowColor.r, lowHpGlowColor.g, lowHpGlowColor.b, _vignetteAlpha);
+                    lowHpVignetteImage.color = new Color(_activeVignetteColor.r, _activeVignetteColor.g, _activeVignetteColor.b, _vignetteAlpha);
                 }
             }
 
@@ -406,12 +474,33 @@ namespace ProjectRimba.UI
             {
                 pythonSkillIcon.color = unlocked ? unlockedSkillColor : lockedSkillColor;
             }
-            if (unlocked && !_hasShownPopup && pythonPopupPanel != null)
+            if (unlocked && !_hasShownPopup && pythonPopupPanel != null && Time.timeSinceLevelLoad > 0.25f)
             {
                 _hasShownPopup = true;
-                pythonPopupPanel.SetActive(true);
-                _popupHideTime = Time.unscaledTime + popupDuration;
+                ShowSkillUnlockToast(pythonPopupSprite, "ULAR PITON BEBAS!", "Tahan Klik Kanan untuk mengayun ke dahan!");
             }
+        }
+
+        private void UpdateHornbillSkill(bool unlocked)
+        {
+            if (hornbillSkillIcon != null)
+            {
+                hornbillSkillIcon.color = unlocked ? unlockedSkillColor : lockedSkillColor;
+            }
+            if (unlocked && !_hasShownHornbillPopup && pythonPopupPanel != null && Time.timeSinceLevelLoad > 0.25f)
+            {
+                _hasShownHornbillPopup = true;
+                ShowSkillUnlockToast(hornbillPopupSprite, "BURUNG ENGGANG BEBAS!", "Tekan [SPACE] lagi di udara untuk Double Jump!");
+            }
+        }
+
+        private void ShowSkillUnlockToast(Sprite icon, string title, string subtitle)
+        {
+            if (_popupIconImage != null && icon != null) _popupIconImage.sprite = icon;
+            if (_popupTitleText != null) _popupTitleText.text = title;
+            if (_popupSubtitleText != null) _popupSubtitleText.text = subtitle;
+            pythonPopupPanel.SetActive(true);
+            _popupHideTime = Time.unscaledTime + popupDuration;
         }
     }
 }

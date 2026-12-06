@@ -59,7 +59,9 @@ Pemain mengendalikan seekor Orangutan Kalimantan (`36 px` locked) yang harus ber
 * **Style Score & Rank (`StyleTracker`):** Mencatat **Axe Parry**, **Momentum Strike**, **Environmental Kill** (Gelondongan / Katrol), waktu tempuh, dan sisa HP untuk menentukan **Rank** di layar hasil.
 
 #### C. Sistem Skill Hewan (NPC Assist)
-* **Rilis v1:** **Ular Piton Kalimantan (`Borneo_Python`)** — dibebaskan dengan menghancurkan sangkar di Lantai 2 Gudang `Stage 1-1` → memperluas jangkauan grapple **`2.6x`** (`3.2` → **`8.32` unit**) menjadi **Python Whip Grapple**.
+* **Rilis v1:**
+  * **Ular Piton Kalimantan (`Borneo_Python` — Stage 1-1):** dibebaskan dari sangkar di Lantai 2 Gudang → memperluas jangkauan grapple **`2.6x`** (`3.2` → **`8.32` unit**, **Python Whip Grapple**).
+  * **Burung Enggang Kalimantan (`Borneo_Hornbill` — Stage 1-2):** dibebaskan dari sangkar di Pos Pantau Puncak **Menara Pantau Api (`6` tingkat, `36` tile)** → memberi **Double Jump (*Kepak Udara*)** saat menekan `Space` lagi di udara.
 * **Rencana Ekspansi Latar 2 (Tambang Terbuka):** **Buaya Muara** (*Jaw Crush*), **Trenggiling** (*Iron Scale Curl*), dan **Burung Enggang** (*Double Jump*).
 
 ---
@@ -72,8 +74,9 @@ Pemain mengendalikan seekor Orangutan Kalimantan (`36 px` locked) yang harus ber
   * **Zona B — Gudang Penggergajian (`76–146`):** Pintu & sekat kayu, balok atap grapple, gelondongan dorong `Shift`, gergaji rel (`TrackBuzzsaw`), katrol log gantung (`DropLogCrane`), dan **Sangkar Ular Piton** (`8.32` unit grapple).
   * **Zona C — Jurang, Jembatan Rapuh & Sergapan Puncak (`147–434`):** `Checkpoint_ZonaC`, `TallTree`, `GiantCanopyTree` (`3` dahan), **Segmen C5** (`CrumblingPlatform` bergetar `0.70s` lalu runtuh `2.80s`), **Segmen C6** (pos penggergajian 2 tingkat + jurang raksasa), dan **Segmen C7** (**Sergapan Puncak 2 Gelombang** — `SummitAmbushArena` dengan gelondongan & katrol gantung menuju `Goal_Zone`).
   * **Musuh Stage 1-1:** Khusus **`AxeLogger`** (`60` HP, `3` varian palet baju: `v1`, `charcoal`, `bluemud`; patroli terpagar aman + tebas melee + lempar kapak parriable).
-* **Stage 1-2: Kamp Pembalakan & Gambut Membara *(Roadmap Selanjutnya)***
-  * **Musuh Khusus 1-2:** **`TorchLogger`** (lempar api dari atap gubuk) & **`ChainsawLogger`** (Elite: `RevUp 0.9s` → `Rush 0.9s` → `Stall 1.5s`).
+* **Stage 1-2: Kamp Pembalakan & Gambut Membara *(Terbangun — `446` tile, `x = 0..446`, bioma tanah berabu/gosong & pohon terbakar grabbable)***
+  * **3 Bangunan Utama:** *Pos Jaga Pembakar* (`58–76`), *Kompleks Tungku Arang & Gudang Setengah Ambruk* (`126–200`, Kubah Tungku + seksi tengah ambruk kolam api & `DropLogCrane` + rumah pengeringan 2 lantai + cerobong, tanpa *buzzsaw*), serta *Menara Pantau Api Rangka Terbuka (`6` tingkat `36` tile, `343–363`) + Barikade Gelondongan Raksasa (`362–370`) & Benteng Gerbang Kamp Akhir (`392–430`)* dengan **Sangkar Burung Enggang (*Double Jump*)** di pos pantau puncak & *Burning Rafters* berantai.
+  * **Musuh Khusus 1-2:** **`TorchLogger` (Pelempar Kayu Bakar)** (lempar kayu menyala dari atap gubuk & balkon bangunan) & **`ChainsawLogger`** (Elite: `RevUp 0.9s` → `Rush 0.9s` → `Stall 1.5s`).
   * **Bahaya Lingkungan:** **Dahan Terbakar** (`BurningBranch`, maks `1.5s`) dan tanah gambut berapi yang memicu status **`Burn`** (`-1` HP setiap `4.0s` sampai dipadamkan lewat Heal `E`).
 * **Boss Arena: Puncak Kamp *(Roadmap Selanjutnya)***
   * **Final Boss Latar 1:** **Si Pembakar Hutan / *Mandor Kaleng Api*** (`68 px`, `~650` HP) dengan *Aerosol Jet*, *Aerosol Bomb* (bisa di-*deflect*), *Canopy Sweep*, dan celah *Ganti Kaleng* `1.8s`.

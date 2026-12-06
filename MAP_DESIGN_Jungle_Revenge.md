@@ -43,16 +43,22 @@
   * **Segmen C6 (`312–390`):** Pos penggergajian 2 tingkat (2 `TrackBuzzsaw`, `PushableLogBarrier` atas, peti stash) → Jurang Raksasa dengan `GiantCanopyTree` + `CrumblingPlatform` → `Checkpoint_Summit_Gate` & peti persiapan puncak.
   * **Segmen C7 (`391–434`):** Arena **Sergapan Puncak 2 Gelombang (`SummitAmbushArena`)** (gerbang terkunci otomatis, Gelombang 1 & 2 `AxeLogger`, gelondongan dorong, katrol gantung, dahan Momentum Strike) → `Goal_Zone` & layar **Rank / Style Score**.
 
-### B. Stage 1-2: *Kamp Pembalakan & Gambut Membara* (`~7–8 menit`, lebar `~180` tile / `~6` layar)
-* **Struktur:** *Linear bercabang ringan*, nuansa atmosfer bergeser ke langit/asap gambut oranye hangat.
-* **Zona A — Kamp Gubuk Bertingkat (Tile `0–55`):**
-  * Platforming antar atap gubuk panggung kayu; kombinasi `AxeLogger` di tanah dan `TorchLogger` yang melempar api dari atap gubuk.
-* **Zona B — Zona Gergaji Mesin (Tile `55–105`, Pengenalan `ChainsawLogger`):**
-  * `2` encounter terpisah melawan **`ChainsawLogger`**: *telegraph* tarik starter (`RevUp 0.9s`) → menerjang cepat (`Rush 0.9s`) → mesin tersendat (`Stall 1.5s`, jendela aman menghajar musuh). Tersedia dahan grapple di atas untuk *pogo* atau menghindar.
-* **Zona C — Lahan Gambut Membara (Tile `105–155`):**
-  * Rangkaian ayunan menggunakan **`BurningBranch`** (maks cengkeram `1.5s`) di atas permukaan tanah gambut berapi (memicu status **`Burn`**). Pulau pijakan tengah berisi `2` `AxeLogger` sebagai sumber Adrenalin.
-* **Zona D — Gerbang Kamp (Tile `155–180`):**
-  * Pertarungan penutup kecil (`1` `ChainsawLogger` + `1` `TorchLogger`) → area istirahat aman & *Checkpoint* sebelum arena Boss.
+### B. Stage 1-2: *Kamp Pembalakan & Gambut Membara* (`~8–10 menit`, `446` tile — `3` Bangunan Utama + `4` Checkpoint + `1` Satwa Baru)
+* **Struktur:** *Linear bercabang bertingkat* dengan atmosfer Karhutla oranye-asap, tanah gambut berabu/gosong (`rimba_tileset_16x16_ash`), pohon Kalimantan hangus hitam berbara yang tetap bisa di-grapple (`borneo_tree_charred`), serta `3` bangunan tema pembakaran & pembalakan gambut.
+* **Zona A1 — Pinggir Kamp & Gubuk Panggung (`x = 0–56`):**
+  * Tutorial `1` mekanik/kartu: *Fire Thrower Parry* (`TorchLogger` / **Pelempar Kayu Bakar** di atap `StiltHut` `160x104`) dan *Burn Extinguish (`E`)* (`AxeLogger` di tanah).
+* **Zona A2 — Bangunan 1: *Pos Jaga Pembakar* (`x = 57–86`):**
+  * Pos kayu terbuka 2 lantai dengan `BreakableDoor`, tangga 1-arah, jendela interior menyala, rak kayu, rafter grapple atas, `AxeLogger` lantai 1, dan `TorchLogger` di dek atap dalam.
+* **Zona B0 & Bangunan 2: *Koridor Chainsaw & Kompleks Tungku Arang + Gudang Setengah Ambruk* (`x = 87–206`, tanpa `Buzzsaw`):**
+  * `Checkpoint_S2_Workshop`, `ChainsawLogger` pertama (`RevUp 0.9s -> Rush 0.9s -> Stall 1.5s`), jembatan rapuh, lalu **Kompleks Tungku Arang (`126–200`)** yang terbagi 3 seksi:
+    * *Seksi 1 — Kubah Tungku Arang (`126–153`):* Pintu dobrak, `ChainsawLogger` di depan tungku, `Rafter` atas, serta tangga naik ke dek atas tungku melawan `TorchLogger`.
+    * *Seksi 2 — Tengah Ambruk Langit Terbuka (`154–175`):* Atap hancur terbuka ke langit dengan atap seng patah, 2 kolam `PeatFire` + `CrumblingPlatform`, pilar bata (`AxeLogger`) di bawah katrol log gantung (`DropLogCrane`), dan `2` `BurningRafter` berantai (`1.5s`).
+    * *Seksi 3 — Rumah Pengeringan 2 Tingkat (`177–200`):* Cerobong asap bata tinggi, `AxeLogger` 1F, dan loteng pengeringan 2F (*Dry-Kiln Loft*) dengan `TorchLogger` + `PushLog` jalan keluar menuju pohon hangus `Tree_S2_PostKiln`.
+* **Zona C1 & C2 — Lahan Gambut Membara, Pulau Pos Kayu & Jembatan Rapuh (`x = 205–341`):**
+  * `Checkpoint_S2_Peat` → `2` lautan api gambut (`PeatFire`, memicu `Burn`, tidak bisa dipogo) yang diseberangi lewat dahan pohon hangus (`BurningBranch`, batas ayun `1.5s`), pulau tengah (`AxeLogger` sumber Adrenalin + `StiltHut`), `Checkpoint_S2_Ridge`, serta segmen `3` jembatan rapuh (`CrumblingPlatform`) & `BurningBranch` menuju pos panggung kayu.
+* **Zona D0 & D1 — Bangunan 3A & 3B: *Menara Pantau Api Rangka Terbuka (6 Tingkat, `36` Tile)* & *Benteng Gerbang Kamp Akhir* (`x = 342–446`):**
+  * ***Menara Pantau Api (`343–363`, tinggi `y = 3–39`)* + Barikade Gelondongan Raksasa (`Giant_Log_Barricade`, `362–370`, tinggi `10.9` tile):** Jalur bawah tertutup total oleh tumpukan gelondongan kayu raksasa tak tertembus → memaksa pemain memanjat tangga *switchback* zig-zag `oneWay` (6 tingkat, langkah `<= 3.0` tile) & ayun rafter di rangka baja X-brace terbuka melawan `ChainsawLogger` (dasar), `AxeLogger` (Tier 2 & 4), dan `TorchLogger` (Tier 3 & 5) menuju Pos Pantau Puncak terbuka (`y = 32–39`) berisi **Sangkar Burung Enggang (*Double Jump*)**, lalu turun ke atas barikade gelondongan kayu dan gunakan *Double Jump* untuk melompati parit api gambut menuju `Checkpoint_S2_Gate`.
+  * ***Benteng Gerbang Kamp Akhir (`392–430`)*:** pintu dobrak *side-profile*, `PushLog`, `2` **`BurningRafter` (`1.5s`)** berantai di langit-langit, serta kombinasi penutup (`AxeLogger` + `ChainsawLogger` + `TorchLogger` balkon 2F) menuju `Goal_Zone` (`443`).
 
 ### C. Boss Arena: *Puncak Kamp — Si Pembakar Hutan (Mandor Kaleng Api)* (`~3–4 menit + retry`, lebar `~45` tile)
 * **Tata Arena:** Lantai rata sepanjang `1.5x` layar (`~45` tile) dengan **3 dahan grapple** di ketinggian atas untuk rotasi posisi, kabur dari api, dan *pogo*.

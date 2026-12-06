@@ -7,7 +7,10 @@ namespace ProjectRimba.Systems
     [RequireComponent(typeof(Collider2D))]
     public class AnimalCage : MonoBehaviour, IDamageable
     {
+        public enum SkillReward { PythonGrapple, HornbillDoubleJump }
+
         [SerializeField] private float maxHp = 50f;
+        [SerializeField] private SkillReward skillReward = SkillReward.PythonGrapple;
         [SerializeField] private Sprite closedSprite;
         [SerializeField] private Sprite crackedSprite;
         [SerializeField] private Sprite openSprite;
@@ -48,12 +51,24 @@ namespace ProjectRimba.Systems
             var player = Object.FindAnyObjectByType<OrangutanController>();
             if (player != null)
             {
-                player.UnlockPythonSkill();
+                if (skillReward == SkillReward.HornbillDoubleJump)
+                {
+                    player.UnlockHornbillSkill();
+                }
+                else
+                {
+                    player.UnlockPythonSkill();
+                }
             }
             GameJuice.Play(SfxId.WoodBreak, 0.7f);
             GameJuice.Play(SfxId.Chime, 0.8f, 0.03f);
-            GameJuice.Burst(transform.position + Vector3.up * 1.2f, new Color(0.35f, 1f, 0.55f, 1f), 16, 6f, 0.18f);
-            Debug.Log("[AnimalCage] Ular Piton dibebaskan! Jangkauan Grapple 2x!");
+            Color burstColor = skillReward == SkillReward.HornbillDoubleJump
+                ? new Color(1f, 0.847f, 0.459f, 1f)
+                : new Color(0.35f, 1f, 0.55f, 1f);
+            GameJuice.Burst(transform.position + Vector3.up * 1.2f, burstColor, 16, 6f, 0.18f);
+            Debug.Log(skillReward == SkillReward.HornbillDoubleJump
+                ? "[AnimalCage] Burung Enggang dibebaskan! Double Jump aktif!"
+                : "[AnimalCage] Ular Piton dibebaskan! Jangkauan Grapple 2x!");
         }
     }
 }

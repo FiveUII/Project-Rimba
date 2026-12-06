@@ -15,6 +15,7 @@ namespace ProjectRimba.Systems
         [SerializeField] private GameObject resultPanel;
         [SerializeField] private Text resultTitleText;
         [SerializeField] private Button retryButton;
+        [SerializeField] private string nextSceneName = "";
 
         [Header("Death Slow-Mo")]
         [SerializeField] private float deathSlowMoScale = 0.18f;
@@ -120,7 +121,14 @@ namespace ProjectRimba.Systems
                 var btnText = retryButton.GetComponentInChildren<Text>();
                 if (btnText != null)
                 {
-                    btnText.text = (!_stageCleared && CheckpointTotem.HasActiveCheckpoint) ? "LANJUT CHECKPOINT" : "COBA LAGI";
+                    if (_stageCleared && !string.IsNullOrEmpty(nextSceneName))
+                    {
+                        btnText.text = "LANJUT STAGE 1-2";
+                    }
+                    else
+                    {
+                        btnText.text = (!_stageCleared && CheckpointTotem.HasActiveCheckpoint) ? "LANJUT CHECKPOINT" : "COBA LAGI";
+                    }
                 }
             }
             if (resultPanel != null)
@@ -158,6 +166,12 @@ namespace ProjectRimba.Systems
                 }
                 SummitAmbushArena.ResetEntryBarricadeIfNotCleared();
                 GameJuice.Play(SfxId.Chime, 0.65f, 0.04f);
+                return;
+            }
+
+            if (_stageCleared && !string.IsNullOrEmpty(nextSceneName))
+            {
+                SceneManager.LoadScene(nextSceneName);
                 return;
             }
 

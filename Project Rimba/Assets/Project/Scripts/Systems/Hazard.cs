@@ -8,9 +8,16 @@ namespace ProjectRimba.Systems
     {
         [SerializeField] private float knockbackForce = 10f;
         [SerializeField] private bool enableThornGlint;
+        [SerializeField] private bool inflictBurn;
+        [SerializeField] private bool allowPogo = true;
+        [SerializeField] private bool enableFireFlicker;
+
+        public bool AllowPogo => allowPogo;
 
         private static Sprite _sharedGlintSprite;
         private SpriteRenderer _glintRenderer;
+        private SpriteRenderer _selfRenderer;
+        private Vector3 _baseScale = Vector3.one;
         private float _glintPhase;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -21,11 +28,15 @@ namespace ProjectRimba.Systems
 
         private void Start()
         {
+            _selfRenderer = GetComponent<SpriteRenderer>();
+            _baseScale = transform.localScale;
+            _glintPhase = transform.position.x * 0.7f;
+
             if (!enableThornGlint) return;
 
-            if (TryGetComponent(out SpriteRenderer sr))
+            if (_selfRenderer != null)
             {
-                sr.color = new Color(1f, 0.88f, 0.84f, 1f);
+                _selfRenderer.color = new Color(1f, 0.88f, 0.84f, 1f);
             }
 
             EnsureGlintSprite();
@@ -36,11 +47,20 @@ namespace ProjectRimba.Systems
             _glintRenderer.sprite = _sharedGlintSprite;
             _glintRenderer.sortingOrder = 4;
             _glintRenderer.enabled = false;
-            _glintPhase = transform.position.x * 0.7f;
         }
 
         private void Update()
         {
+            if (enableFireFlicker)
+            {
+                float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * 11f + _glintPhase * 3.1f);
+                transform.localScale = new Vector3(_baseScale.x, _baseScale.y * Mathf.Lerp(0.90f, 1.14f, wave), _baseScale.z);
+                if (_selfRenderer != null)
+                {
+                    _selfRenderer.color = Color.Lerp(new Color(1f, 0.86f, 0.76f, 1f), Color.white, wave);
+                }
+            }
+
             if (!enableThornGlint || _glintRenderer == null) return;
 
             float cycle = Mathf.Repeat(Time.time + _glintPhase, 2.4f);
@@ -72,7 +92,7 @@ namespace ProjectRimba.Systems
         private void TryDamage(Collider2D col, Vector2 normal)
         {
             if (col.gameObject.layer != LayerMask.NameToLayer("PlayerBody")) return;
-            if (col.TryGetComponent(out OrangutanController ctrl) && ctrl.TryConsumePogoFromHazard(transform.position))
+            if (allowPogo && col.TryGetComponent(out OrangutanController ctrl) && ctrl.TryConsumePogoFromHazard(transform.position))
             {
                 return;
             }
@@ -80,6 +100,10 @@ namespace ProjectRimba.Systems
             if (col.TryGetComponent(out IDamageable target))
             {
                 target.TakeDamage(1f, normal);
+            }
+            if (inflictBurn && col.TryGetComponent(out PlayerHealth health))
+            {
+                health.ApplyBurn();
             }
 
             if (col.TryGetComponent(out Rigidbody2D rb))
@@ -99,9 +123,9 @@ namespace ProjectRimba.Systems
                 wrapMode = TextureWrapMode.Clamp
             };
             Color clear = new Color(0f, 0f, 0f, 0f);
-            Color tip = new Color(0.710f, 0.184f, 0.208f, 1f);    // #B52F35
-            Color arm = new Color(0.902f, 0.306f, 0.306f, 1f);    // #E64E4E
-            Color core = new Color(1f, 0.847f, 0.459f, 1f);       // #FFD875
+            Color tip = new Color(0.710f, 0.184f, 0.208f, 1f);
+            Color arm = new Color(0.902f, 0.306f, 0.306f, 1f);
+            Color core = new Color(1f, 0.847f, 0.459f, 1f);
 
             for (int y = 0; y < size; y++)
             {

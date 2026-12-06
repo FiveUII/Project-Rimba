@@ -62,7 +62,7 @@
 ### E. Desain Karakter Musuh Indonesia & Variasi Baju *(LOCKED)*
 Setiap tipe musuh punya **siluet unik** agar terbaca instan dalam `0.1` detik, lalu divariasikan memakai **3 *palette swap*** (`palette_tool.py variants / luts`, 0 animasi tambahan):
 1. **`AxeLogger` (Penebang Kapak — Mob Dasar):** Kaos oblong + **topi pet gelap** + celana kerja + kapak baja.
-2. **`TorchLogger` (Penebang Obor / Pelempar — Ranged):** Kaos gelap + **tas pinggang (*waist bag*)** + obor / proyektil api.
+2. **`TorchLogger` (Pelempar Kayu Bakar — Ranged):** Kaos gelap + **tas pinggang (*waist bag*)** + kayu bakar menyala / proyektil api.
 3. **`ChainsawLogger` (Penebang Gergaji Mesin — Elite):** Baju lengan panjang + **kupluk/penutup kepala gelap** + **sepatu bot karet tinggi** + gergaji mesin besar (`RevUp` → `Rush` → `Stall`).
 4. **Boss Latar 1 — *Si Pembakar Hutan (Mandor Kaleng Api)* (`64–70 px`):** Kain penutup hidung/mulut, **sabuk penuh selipan kaleng semprot (aerosol)** di dada/pinggang, tangan kiri memegang **korek api menyala** (`#FFD875`), tangan kanan memegang **kaleng semprot**, sepatu bot karet.
 

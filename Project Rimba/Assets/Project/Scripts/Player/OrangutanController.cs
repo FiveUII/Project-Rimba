@@ -20,6 +20,7 @@ namespace ProjectRimba.Player
         [SerializeField] private float maxFallSpeed = 22f;
         [SerializeField] private float coyoteTime = 0.12f;
         [SerializeField] private float jumpBufferTime = 0.12f;
+        [SerializeField] private float doubleJumpVelocity = 18.5f;
 
         [Header("Dash (Left Shift)")]
         [SerializeField] private float dashSpeed = 19f;
@@ -67,8 +68,11 @@ namespace ProjectRimba.Player
         [SerializeField] private LineRenderer grappleLine;
         [SerializeField] private SpriteRenderer slashVisual;
         [SerializeField] private Material pythonGrappleMaterial;
+        [SerializeField] private bool startWithPythonUnlocked;
+        [SerializeField] private bool startWithHornbillUnlocked;
 
         public event Action<bool> OnPythonUnlockedChanged;
+        public event Action<bool> OnHornbillUnlockedChanged;
         public event Action<Vector2> OnAttack;
 
         public bool IsGrappling { get; private set; }
@@ -78,6 +82,7 @@ namespace ProjectRimba.Player
         public bool IsNearGrabbable { get; private set; }
         public bool IsGrounded { get; private set; }
         public bool HasPythonSkill { get; private set; }
+        public bool HasHornbillSkill { get; private set; }
         public Collider2D CurrentGrappledCollider { get; private set; }
         public Vector2 LastSafePosition { get; private set; }
 
@@ -105,6 +110,14 @@ namespace ProjectRimba.Player
                 }
             }
             OnPythonUnlockedChanged?.Invoke(true);
+        }
+
+        public void UnlockHornbillSkill()
+        {
+            if (HasHornbillSkill) return;
+            HasHornbillSkill = true;
+            _airJumpAvailable = true;
+            OnHornbillUnlockedChanged?.Invoke(true);
         }
 
         private Rigidbody2D _rb;
@@ -171,11 +184,14 @@ namespace ProjectRimba.Player
 
         private Vector3 _visualSquash = Vector3.one;
         private bool _wasGrounded;
+        private bool _airJumpAvailable;
         private float _grappleMomentumUntil;
         private Texture2D _fallbackHighlightTex;
         private Sprite _fallbackHighlightSprite;
         private SpriteRenderer _branchHighlightSr;
         private ClimbableTree _currentTree;
+        private BurningBranch _activeBurningBranch;
+        private float _burningBranchHoldTimer;
         private float _climbCooldownUntil;
         private Vector3 _defaultVisualLocalPos;
         private float _shortGrabArmLength = 2.60f;
@@ -215,6 +231,18 @@ namespace ProjectRimba.Player
             _branchHighlightSr = hlGo.AddComponent<SpriteRenderer>();
             _branchHighlightSr.enabled = false;
             _fallbackHighlightSprite = CreateDiamondSprite(out _fallbackHighlightTex);
+        }
+
+        private void Start()
+        {
+            if (startWithPythonUnlocked)
+            {
+                UnlockPythonSkill();
+            }
+            if (startWithHornbillUnlocked)
+            {
+                UnlockHornbillSkill();
+            }
         }
 
         private static Sprite CreateDiamondSprite(out Texture2D tex)
@@ -337,6 +365,7 @@ namespace ProjectRimba.Player
                 GameJuice.Burst(_rb.position + groundCheckOffset, new Color(0.58f, 0.45f, 0.30f, 0.85f), 6, 3.2f, 0.13f);
             }
             _wasGrounded = IsGrounded;
+            if (IsGrounded) _airJumpAvailable = true;
             if (IsGrounded && !IsClimbing) _coyoteTicks = SecondsToTicks(coyoteTime);
             else if (_coyoteTicks > 0) _coyoteTicks--;
 
@@ -378,6 +407,7 @@ namespace ProjectRimba.Player
 
             if (IsGrappling)
             {
+                _airJumpAvailable = true;
                 _rb.gravityScale = 3.0f;
                 int wallMask = groundLayers.value & ~grabbableLayers.value;
                 if (Physics2D.Linecast(_rb.position, _grapplePoint, wallMask))
@@ -394,11 +424,29 @@ namespace ProjectRimba.Player
                     _rb.AddForce(tangent * (_moveInput * swingPumpForce));
                 }
                 _rb.linearVelocity = Vector2.ClampMagnitude(_rb.linearVelocity, maxSwingSpeed);
+                if (_activeBurningBranch != null)
+                {
+                    _burningBranchHoldTimer += Time.fixedDeltaTime;
+                    float ratio = Mathf.Clamp01(_burningBranchHoldTimer / Mathf.Max(0.2f, _activeBurningBranch.MaxHoldDuration));
+                    _activeBurningBranch.SetHoldProgress(ratio);
+                    if (_burningBranchHoldTimer >= _activeBurningBranch.MaxHoldDuration)
+                    {
+                        var burned = _activeBurningBranch;
+                        burned.TriggerOverheatBurst();
+                        StopGrapple(false);
+                        if (TryGetComponent(out PlayerHealth ph))
+                        {
+                            ph.TakeDamage(1f, Vector2.down);
+                            ph.ApplyBurn();
+                        }
+                    }
+                }
                 return;
             }
 
             if (IsClimbing)
             {
+                _airJumpAvailable = true;
                 if (_currentTree == null)
                 {
                     StopClimbing();
@@ -476,6 +524,21 @@ namespace ProjectRimba.Player
                 _visualSquash = new Vector3(0.82f, 1.22f, 1f);
                 GameJuice.Play(SfxId.Jump, 0.52f);
                 GameJuice.Burst(_rb.position + groundCheckOffset, new Color(0.66f, 0.56f, 0.38f, 0.8f), 6, 3.4f, 0.13f);
+                return;
+            }
+
+            if (bufferTicksThisStep > 0 && HasHornbillSkill && _airJumpAvailable && !IsGrounded)
+            {
+                _airJumpAvailable = false;
+                _jumpBufferTicks = 0;
+                _rb.gravityScale = _defaultGravity;
+                vel.x = Mathf.MoveTowards(vel.x, _moveInput * walkSpeed, airAccel * Time.fixedDeltaTime);
+                vel.y = doubleJumpVelocity;
+                _rb.linearVelocity = vel;
+                _visualSquash = new Vector3(0.80f, 1.24f, 1f);
+                GameJuice.Play(SfxId.Jump, 0.58f, 0.12f);
+                GameJuice.Play(SfxId.Chime, 0.35f, 0.08f);
+                GameJuice.Burst(_rb.position + groundCheckOffset, new Color(1f, 0.847f, 0.459f, 0.95f), 10, 4.8f, 0.16f);
                 return;
             }
 
@@ -621,7 +684,7 @@ namespace ProjectRimba.Player
                 Collider2D col = _hitResults[i];
                 if (col == null) continue;
                 int layerBit = 1 << col.gameObject.layer;
-                if (col.TryGetComponent<Hazard>(out _)) return true;
+                if (col.TryGetComponent(out Hazard hz) && hz.AllowPogo) return true;
                 if ((enemyLayers.value & layerBit) != 0 && col.TryGetComponent(out IDamageable _))
                 {
                     if (col.TryGetComponent(out AxeLumberjack logger) && logger.IsDefeated) continue;
@@ -672,7 +735,7 @@ namespace ProjectRimba.Player
                     hitEnemy = true;
                     pogoTriggered = true;
                 }
-                else if (col.TryGetComponent<Hazard>(out _))
+                else if (col.TryGetComponent(out Hazard hz) && hz.AllowPogo)
                 {
                     pogoTriggered = true;
                 }
@@ -754,7 +817,7 @@ namespace ProjectRimba.Player
                     hitEnemy = true;
                 }
 
-                if (isDownPogoSwing && ((enemyLayers.value & layerBit) != 0 || col.TryGetComponent<Hazard>(out _)))
+                if (isDownPogoSwing && ((enemyLayers.value & layerBit) != 0 || (col.TryGetComponent(out Hazard hz) && hz.AllowPogo)))
                 {
                     pogoTriggered = true;
                 }
@@ -786,6 +849,7 @@ namespace ProjectRimba.Player
         private void TriggerPogoBounce(Vector3 fxPos, bool triggerFeedback)
         {
             _pogoConsumedThisSwing = true;
+            _airJumpAvailable = true;
             _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, pogoVelocity);
             _visualSquash = new Vector3(0.80f, 1.26f, 1f);
             GameJuice.Play(SfxId.Pogo, 0.72f);
@@ -844,6 +908,8 @@ namespace ProjectRimba.Player
 
             IsGrappling = true;
             CurrentGrappledCollider = branch;
+            _activeBurningBranch = branch.GetComponent<BurningBranch>();
+            _burningBranchHoldTimer = 0f;
             _grapplePoint = branch.transform.position;
             _grappleJoint.connectedAnchor = _grapplePoint;
             if (HasPythonSkill)
@@ -905,6 +971,12 @@ namespace ProjectRimba.Player
         {
             IsGrappling = false;
             CurrentGrappledCollider = null;
+            if (_activeBurningBranch != null)
+            {
+                _activeBurningBranch.SetHoldProgress(0f);
+                _activeBurningBranch = null;
+            }
+            _burningBranchHoldTimer = 0f;
             _grappleJoint.enabled = false;
 
             if (applyBoost && _rb.linearVelocity.sqrMagnitude > 4f)

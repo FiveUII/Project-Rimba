@@ -1,0 +1,34 @@
+{
+  "art_source": "code",
+  "bg_remap_source": "Project Rimba/Assets/Project/Art/Backgrounds/bg_stage1_plate.png",
+  "assets": {
+    "bg_stage2_plate.png": {
+      "width": 480,
+      "height": 270,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "fire_projectile.png": {
+      "width": 14,
+      "height": 14,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "peat_fire.png": {
+      "width": 16,
+      "height": 16,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    },
+    "burning_branch_glow.png": {
+      "width": 24,
+      "height": 16,
+      "alphaBinary": true,
+      "offPaletteColors": 0,
+      "opaque_key_px": 0
+    }
+  }
+}

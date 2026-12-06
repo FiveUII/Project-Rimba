@@ -1,0 +1,333 @@
+using System.Collections;
+using UnityEngine;
+using ProjectRimba.Systems;
+
+namespace ProjectRimba.Enemy
+{
+    /// <summary>
+    /// Ranged arson logger enemy that telegraphs a glowing arc and throws parabolic FireProjectiles.
+    /// </summary>
+    [RequireComponent(typeof(Collider2D))]
+    public class TorchLogger : MonoBehaviour, IDamageable
+    {
+        private enum State { Patrol, Windup, Cooldown, Defeated }
+
+        [Header("Stats")]
+        [SerializeField] private float maxHp = 50f;
+        [SerializeField] private float moveSpeed = 1.6f;
+        [SerializeField] private float patrolRange = 1.4f;
+        [SerializeField] private float patrolPauseDuration = 0.5f;
+
+        [Header("Ranged Attack")]
+        [SerializeField] private Transform playerTorso;
+        [SerializeField] private float detectRange = 13.0f;
+        [SerializeField] private float windupDuration = 0.75f;
+        [SerializeField] private float attackCooldown = 2.2f;
+        [SerializeField] private GameObject fireProjectilePrefab;
+        [SerializeField] private Vector2 throwSpawnOffset = new Vector2(0.55f, 2.0f);
+        [SerializeField] private Color arcColor = new Color(1f, 0.42f, 0.17f, 0.85f);
+
+        public bool IsDefeated => _state == State.Defeated;
+        public event System.Action OnDefeated;
+
+        private const int ArcSegments = 10;
+        private static readonly int AnimSpeed = Animator.StringToHash("Speed");
+        private static readonly int AnimIsWindingUp = Animator.StringToHash("IsWindingUp");
+        private static readonly int AnimIsDefeated = Animator.StringToHash("IsDefeated");
+        private static readonly int AnimThrow = Animator.StringToHash("Throw");
+        private static readonly int AnimHurt = Animator.StringToHash("Hurt");
+        private static readonly int AnimDefeat = Animator.StringToHash("Defeat");
+
+        private State _state = State.Patrol;
+        private Vector2 _startPos;
+        private float _currentHp;
+        private float _stateTimer;
+        private float _patrolPauseTimer;
+        private float _currentMoveSpeed;
+        private int _facingDir = -1;
+        private SpriteRenderer _sprite;
+        private Animator _animator;
+        private Color _baseColor = Color.white;
+        private LineRenderer _arcLine;
+        private Vector2 _aimedVelocity;
+        private float _koSlideVelX;
+        private Coroutine _hitFlashRoutine;
+        private int _groundLayer;
+        private ContactFilter2D _groundFilter;
+        private readonly RaycastHit2D[] _losHits = new RaycastHit2D[4];
+
+        private void Awake()
+        {
+            _currentHp = maxHp;
+            _startPos = transform.position;
+            _sprite = GetComponentInChildren<SpriteRenderer>();
+            _animator = GetComponentInChildren<Animator>();
+            if (_sprite != null) _baseColor = _sprite.color;
+
+            _groundLayer = LayerMask.NameToLayer("Ground");
+            _groundFilter = new ContactFilter2D
+            {
+                useLayerMask = _groundLayer >= 0,
+                layerMask = _groundLayer >= 0 ? (1 << _groundLayer) : 0,
+                useTriggers = false
+            };
+
+            var lineObj = new GameObject("TorchArc_Line");
+            lineObj.transform.SetParent(transform, false);
+            _arcLine = lineObj.AddComponent<LineRenderer>();
+            _arcLine.useWorldSpace = true;
+            _arcLine.positionCount = ArcSegments;
+            _arcLine.startWidth = 0.09f;
+            _arcLine.endWidth = 0.03f;
+            _arcLine.sortingOrder = 11;
+            _arcLine.material = new Material(Shader.Find("Sprites/Default"));
+            _arcLine.enabled = false;
+        }
+
+        private void OnDisable()
+        {
+            if (_arcLine != null) _arcLine.enabled = false;
+        }
+
+        private void Update()
+        {
+            _currentMoveSpeed = 0f;
+            switch (_state)
+            {
+                case State.Patrol:
+                    UpdatePatrol();
+                    break;
+                case State.Windup:
+                    _stateTimer -= Time.deltaTime;
+                    UpdateArcPreview();
+                    if (_stateTimer <= 0f)
+                    {
+                        ThrowFire();
+                    }
+                    break;
+                case State.Cooldown:
+                    _stateTimer -= Time.deltaTime;
+                    if (_stateTimer <= 0f) _state = State.Patrol;
+                    break;
+                case State.Defeated:
+                    if (Mathf.Abs(_koSlideVelX) > 0.01f)
+                    {
+                        transform.Translate(_koSlideVelX * Time.deltaTime, 0f, 0f);
+                        _koSlideVelX = Mathf.MoveTowards(_koSlideVelX, 0f, 14f * Time.deltaTime);
+                    }
+                    break;
+            }
+            UpdateAnimator();
+        }
+
+        private void UpdateAnimator()
+        {
+            if (_animator == null) return;
+            _animator.SetFloat(AnimSpeed, _currentMoveSpeed);
+            _animator.SetBool(AnimIsWindingUp, _state == State.Windup);
+            _animator.SetBool(AnimIsDefeated, _state == State.Defeated);
+        }
+
+        private void UpdatePatrol()
+        {
+            if (patrolRange > 0.05f)
+            {
+                if (_patrolPauseTimer > 0f)
+                {
+                    _patrolPauseTimer -= Time.deltaTime;
+                }
+                else
+                {
+                    float minX = _startPos.x - patrolRange;
+                    float maxX = _startPos.x + patrolRange;
+                    float nextX = transform.position.x + _facingDir * moveSpeed * Time.deltaTime;
+                    Vector2 chest = (Vector2)transform.position + Vector2.up * 0.9f;
+                    if (HasSolidObstacle(chest, chest + new Vector2(_facingDir * 0.7f, 0f)))
+                    {
+                        _facingDir = -_facingDir;
+                        _patrolPauseTimer = patrolPauseDuration;
+                    }
+                    else if (nextX >= maxX)
+                    {
+                        transform.position = new Vector3(maxX, transform.position.y, transform.position.z);
+                        _facingDir = -1;
+                        _patrolPauseTimer = patrolPauseDuration;
+                    }
+                    else if (nextX <= minX)
+                    {
+                        transform.position = new Vector3(minX, transform.position.y, transform.position.z);
+                        _facingDir = 1;
+                        _patrolPauseTimer = patrolPauseDuration;
+                    }
+                    else
+                    {
+                        transform.position = new Vector3(nextX, transform.position.y, transform.position.z);
+                        _currentMoveSpeed = moveSpeed;
+                    }
+                }
+            }
+
+            ApplyFacing();
+
+            if (playerTorso == null || fireProjectilePrefab == null) return;
+            float dist = Vector2.Distance(transform.position, playerTorso.position);
+            if (dist <= detectRange)
+            {
+                Vector2 origin = GetThrowOrigin();
+                Vector2 target = (Vector2)playerTorso.position + Vector2.up * 0.8f;
+                if (!HasSolidObstacle(origin, target))
+                {
+                    _facingDir = playerTorso.position.x >= transform.position.x ? 1 : -1;
+                    ApplyFacing();
+                    _state = State.Windup;
+                    _stateTimer = windupDuration;
+                    _aimedVelocity = ComputeArcVelocity(origin, target);
+                    GameJuice.Burst(origin, new Color(1f, 0.7f, 0.25f, 1f), 6, 2.8f, 0.14f);
+                }
+            }
+        }
+
+        private void UpdateArcPreview()
+        {
+            if (_arcLine == null) return;
+            if (playerTorso != null && _stateTimer > 0.24f)
+            {
+                _facingDir = playerTorso.position.x >= transform.position.x ? 1 : -1;
+                ApplyFacing();
+                _aimedVelocity = ComputeArcVelocity(GetThrowOrigin(), (Vector2)playerTorso.position + Vector2.up * 0.8f);
+            }
+
+            Vector2 origin = GetThrowOrigin();
+            float gravity = Physics2D.gravity.y * 1.6f;
+            float previewTime = 0.72f;
+            _arcLine.enabled = true;
+            Color c = _stateTimer <= 0.24f
+                ? Color.Lerp(arcColor, Color.white, 0.45f + 0.35f * Mathf.Sin(Time.time * 28f))
+                : arcColor;
+            _arcLine.startColor = c;
+            _arcLine.endColor = new Color(c.r, c.g, c.b, 0.15f);
+
+            for (int i = 0; i < ArcSegments; i++)
+            {
+                float t = (i / (float)(ArcSegments - 1)) * previewTime;
+                Vector2 pt = origin + _aimedVelocity * t + new Vector2(0f, 0.5f * gravity * t * t);
+                _arcLine.SetPosition(i, new Vector3(pt.x, pt.y, 0f));
+            }
+        }
+
+        private void ThrowFire()
+        {
+            if (_arcLine != null) _arcLine.enabled = false;
+            Vector2 origin = GetThrowOrigin();
+            var projGo = Instantiate(fireProjectilePrefab, origin, Quaternion.identity);
+            if (projGo.TryGetComponent(out FireProjectile fire))
+            {
+                fire.Initialize(_aimedVelocity);
+            }
+            if (_animator != null) _animator.SetTrigger(AnimThrow);
+            GameJuice.Play(SfxId.Swing, 0.6f, 0.08f);
+            _state = State.Cooldown;
+            _stateTimer = attackCooldown;
+        }
+
+        public void TakeDamage(float amount, Vector2 hitNormal)
+        {
+            if (_state == State.Defeated) return;
+            _currentHp -= amount;
+
+            if (_currentHp <= 0f)
+            {
+                _state = State.Defeated;
+                if (_arcLine != null) _arcLine.enabled = false;
+                var col = GetComponent<Collider2D>();
+                if (col != null) col.enabled = false;
+                if (_hitFlashRoutine != null) { StopCoroutine(_hitFlashRoutine); _hitFlashRoutine = null; }
+                bool hasAnim = _animator != null && _animator.runtimeAnimatorController != null;
+                if (hasAnim)
+                {
+                    _animator.SetBool(AnimIsDefeated, true);
+                    _animator.SetTrigger(AnimDefeat);
+                }
+                if (_sprite != null)
+                {
+                    _sprite.color = hasAnim ? new Color(0.85f, 0.80f, 0.80f, 1f) : new Color(0.45f, 0.32f, 0.32f, 0.75f);
+                    if (!hasAnim)
+                    {
+                        _sprite.transform.localRotation = Quaternion.Euler(0f, 0f, _facingDir > 0 ? 90f : -90f);
+                        _sprite.transform.localPosition = new Vector3(0f, 0.55f, 0f);
+                    }
+                }
+                _koSlideVelX = (Mathf.Abs(hitNormal.x) > 0.1f ? Mathf.Sign(hitNormal.x) : -_facingDir) * 3.5f;
+                GameJuice.Play(SfxId.KoBoom, 0.8f);
+                GameJuice.Burst(transform.position + Vector3.up * 1.2f, new Color(1f, 0.45f, 0.2f, 1f), 16, 6.5f, 0.18f);
+                StyleTracker.RecordEnemyDefeated();
+                OnDefeated?.Invoke();
+                return;
+            }
+
+            if (_state == State.Windup)
+            {
+                _state = State.Cooldown;
+                _stateTimer = 0.6f;
+                if (_arcLine != null) _arcLine.enabled = false;
+            }
+
+            if (_animator != null && _animator.runtimeAnimatorController != null)
+            {
+                _animator.SetTrigger(AnimHurt);
+            }
+            if (_sprite != null)
+            {
+                if (_hitFlashRoutine != null) StopCoroutine(_hitFlashRoutine);
+                _hitFlashRoutine = StartCoroutine(HitFlashRoutine());
+            }
+            GameJuice.Burst(transform.position + Vector3.up * 1.2f, new Color(1f, 0.85f, 0.4f, 1f), 7, 4.5f, 0.14f);
+        }
+
+        private IEnumerator HitFlashRoutine()
+        {
+            if (_sprite != null) _sprite.color = new Color(1f, 0.5f, 0.4f, 1f);
+            yield return new WaitForSeconds(0.09f);
+            if (_sprite != null && _state != State.Defeated) _sprite.color = _baseColor;
+            _hitFlashRoutine = null;
+        }
+
+        private void ApplyFacing()
+        {
+            // torch_logger.png faces LEFT by default; flipX = true faces RIGHT.
+            if (_sprite != null) _sprite.flipX = _facingDir > 0;
+        }
+
+        private Vector2 GetThrowOrigin()
+        {
+            return (Vector2)transform.position + new Vector2(_facingDir * throwSpawnOffset.x, throwSpawnOffset.y);
+        }
+
+        private static Vector2 ComputeArcVelocity(Vector2 origin, Vector2 target)
+        {
+            Vector2 delta = target - origin;
+            float dist = delta.magnitude;
+            float t = Mathf.Clamp(dist / 9.2f, 0.48f, 1.15f);
+            float gravity = Physics2D.gravity.y * 1.6f;
+            float vx = delta.x / t;
+            float vy = (delta.y - 0.5f * gravity * t * t) / t;
+            return new Vector2(vx, vy);
+        }
+
+        private bool HasSolidObstacle(Vector2 from, Vector2 to)
+        {
+            if (_groundLayer < 0) return false;
+            Vector2 delta = to - from;
+            float dist = delta.magnitude;
+            if (dist <= 0.05f) return false;
+
+            int count = Physics2D.Raycast(from, delta / dist, _groundFilter, _losHits, dist);
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D col = _losHits[i].collider;
+                if (col != null && !col.usedByEffector && col.GetComponent<PlatformEffector2D>() == null) return true;
+            }
+            return false;
+        }
+    }
+}

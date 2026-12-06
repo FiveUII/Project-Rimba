@@ -19,11 +19,11 @@ namespace ProjectRimba.Editor
 {
     public static class Stage1_1Builder
     {
-        private const string ArtRoot = "Assets/Project/Art";
+        internal const string ArtRoot = "Assets/Project/Art";
         private const string TilesGeneratedDir = ArtRoot + "/Tiles/Generated";
         private const string ScenePath = "Assets/Project/Scenes/Stage_1_1.unity";
 
-        private static readonly (int col, int row, string name)[] TileCoords =
+        internal static readonly (int col, int row, string name)[] TileCoords =
         {
             (0,0,"top_0"), (1,0,"top_1"), (2,0,"top_2"), (3,0,"top_left_corner"), (4,0,"top_right_corner"),
             (5,0,"deep_earth"), (6,0,"wall_left"), (7,0,"wall_right"), (8,0,"bottom_ceiling"), (9,0,"oneway_branch"),
@@ -32,7 +32,7 @@ namespace ProjectRimba.Editor
             (0,3,"sawit_thorns"), (1,3,"wood_deck"), (2,3,"sawit_thorns_b"),
         };
 
-        private static readonly (int col, int row, string name)[] FoliageCoords =
+        internal static readonly (int col, int row, string name)[] FoliageCoords =
         {
             (0,0,"grass_0"), (1,0,"grass_1"), (2,0,"grass_2"), (3,0,"fern_0"), (4,0,"fern_1"),
             (5,0,"moss_bush_0"), (6,0,"moss_bush_1"), (7,0,"vine_top"), (8,0,"vine_mid"), (9,0,"vine_tip"),
@@ -206,10 +206,10 @@ namespace ProjectRimba.Editor
             PlaceClimbableCliffRoots("CliffRoot_C6_SummitApproach", new Vector2(368.55f, 2.85f), new Vector2(1.1f, 6.7f), 1);
 
             // --- Open-Truss Warehouse Grapple Rafters + Warm Lamp Accents & Sawmill Decor ---
-            PlaceWarehouseRafterGrapple("Grapple_Rafter_B1_Left", new Vector3(83.5f, 7.0f, 0f), grabLayer, protoSprites, lampOffset: new Vector3(-1.3f, 5.5f, 0f));
-            PlaceWarehouseRafterGrapple("Grapple_Rafter_B1_Right", new Vector3(91.5f, 7.0f, 0f), grabLayer, protoSprites, lampOffset: new Vector3(1.5f, 5.5f, 0f));
-            PlaceWarehouseRafterGrapple("Grapple_Rafter_B2_Saw", new Vector3(107.5f, 7.0f, 0f), grabLayer, protoSprites, lampOffset: new Vector3(2.2f, 5.5f, 0f));
-            PlaceWarehouseRafterGrapple("Grapple_Rafter_B3_Right", new Vector3(124.5f, 7.2f, 0f), grabLayer, protoSprites, lampOffset: Vector3.zero);
+            PlaceWarehouseRafterGrapple("Grapple_Rafter_B1_Left", new Vector3(83.5f, 7.0f, 0f), grabLayer, protoSprites, lampOffset: new Vector3(-1.3f, 5.5f, 0f), roofY: 14.0f);
+            PlaceWarehouseRafterGrapple("Grapple_Rafter_B1_Right", new Vector3(91.5f, 7.0f, 0f), grabLayer, protoSprites, lampOffset: new Vector3(1.5f, 5.5f, 0f), roofY: 14.0f);
+            PlaceWarehouseRafterGrapple("Grapple_Rafter_B2_Saw", new Vector3(107.5f, 7.0f, 0f), grabLayer, protoSprites, lampOffset: new Vector3(2.2f, 5.5f, 0f), roofY: 14.0f);
+            PlaceWarehouseRafterGrapple("Grapple_Rafter_B3_Right", new Vector3(124.5f, 7.2f, 0f), grabLayer, protoSprites, lampOffset: Vector3.zero, roofY: 14.0f);
             PlaceWarehouseDecor(protoSprites);
 
             // --- Tall & Giant Scenery Borneo Trees Replacing Floating Sky Grapple Points ---
@@ -245,20 +245,20 @@ namespace ProjectRimba.Editor
             PlaceThornCluster("Thorns_ZonaC_Pillar", 168, 169, 2f, thornA, thornB);
             PlaceThornCluster("Thorns_ZonaC_CraneTrench", 190, 195, 1f, thornA, thornB);
 
-            // --- Indonesian Stilt Logger Huts (cohesive stilt_hut v1 at scenic elevations) ---
+            // --- Indonesian Stilt Logger Huts (native 160x104 human-proportioned side-view) ---
             var hutSprite = LoadSprite(ArtRoot + "/Environment/stilt_hut.png");
-            PlaceStiltHut("StiltHut_ZonaA_52", new Vector3(52.5f, 2.92f, 0f), hutSprite, groundLayer, flipX: false, scale: 1.5f, roofOffsetY: 3.05f, roofWidth: 3.4f);
-            PlaceStiltHut("StiltHut_ZonaC_151", new Vector3(151.0f, 0.92f, 0f), hutSprite, groundLayer, flipX: true, scale: 1.5f, roofOffsetY: 3.05f, roofWidth: 3.4f);
-            PlaceStiltHut("StiltHut_ZonaC_251", new Vector3(251.5f, 4.92f, 0f), hutSprite, groundLayer, flipX: false, scale: 1.5f, roofOffsetY: 3.05f, roofWidth: 3.4f);
+            PlaceStiltHut("StiltHut_ZonaA_52", new Vector3(54.0f, 2.92f, 0f), hutSprite, groundLayer, flipX: false, scale: 1.0f, roofOffsetY: 5.70f, roofWidth: 8.6f);
+            PlaceStiltHut("StiltHut_ZonaC_151", new Vector3(153.0f, 0.92f, 0f), hutSprite, groundLayer, flipX: true, scale: 1.0f, roofOffsetY: 5.70f, roofWidth: 8.6f);
+            PlaceStiltHut("StiltHut_ZonaC_251", new Vector3(251.5f, 4.92f, 0f), hutSprite, groundLayer, flipX: false, scale: 1.0f, roofOffsetY: 5.70f, roofWidth: 8.6f);
 
             // --- Jungle Storytelling Floor Props & Breakable Resource Crates ---
             PlaceForestFloorProps(protoSprites);
-            PlaceBreakableCrate("Crate_ZonaA_HutRoof", new Vector3(52.5f, 7.70f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 35f, heal: true);
+            PlaceBreakableCrate("Crate_ZonaA_HutRoof", new Vector3(54.0f, 8.80f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 35f, heal: true);
             PlaceBreakableCrate("Crate_WH_Approach", new Vector3(74.0f, 1.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 40f, heal: true);
             PlaceBreakableCrate("Crate_WH_B3_1F_Stash", new Vector3(136.0f, 1.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 50f, heal: true);
             PlaceBreakableCrate("Crate_Outside_Exit", new Vector3(140.5f, 1.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 35f, heal: false);
             PlaceBreakableCrate("Crate_ZonaC_Watchtower", new Vector3(197.0f, 1.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 35f, heal: true);
-            PlaceBreakableCrate("Crate_C5_HutRoof", new Vector3(251.5f, 9.70f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
+            PlaceBreakableCrate("Crate_C5_HutRoof", new Vector3(251.5f, 10.80f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
             PlaceBreakableCrate("Crate_C6_Lower", new Vector3(314.5f, 3.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 30f, heal: false);
             PlaceBreakableCrate("Crate_C6_HighStash", new Vector3(320.0f, 7.82f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
             PlaceBreakableCrate("Crate_PreSummit", new Vector3(387.5f, 4.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 60f, heal: true);
@@ -273,8 +273,7 @@ namespace ProjectRimba.Editor
             PlaceBreakableBarrier("Breakable_Door_1F", new Vector3(76.5f, 3.5f, 0f), LoadSprite(ArtRoot + "/Environment/breakable_door.png"),
                 enemyLayer, groundLayer, maxHp: 50f, breakOnDash: false, new Vector2(1.3f, 3.0f), new Vector2(0.85f, 3.0f));
             PlaceBreakableBarrier("Breakable_Partition_B1B2", new Vector3(98.5f, 3.5f, 0f), protoSprites["breakable_partition"],
-                enemyLayer, groundLayer, maxHp: 50f, breakOnDash: false, new Vector2(1.4f, 3.0f), new Vector2(0.85f, 3.0f),
-                visualScale: new Vector3(1.1f, 1.55f, 1f));
+                enemyLayer, groundLayer, maxHp: 50f, breakOnDash: false, new Vector2(1.4f, 3.0f), new Vector2(0.85f, 3.0f));
 
             PlacePushableLogBarrier("PushLog_WH_B1", new Vector3(96.2f, 3.0f, 0f), protoSprites["proto_roll_log"],
                 enemyLayer, groundLayer, allowMeleeHits: true, rollDir: 1, maxRollDistance: 8.2f, dropOnEdge: false);
@@ -371,59 +370,77 @@ namespace ProjectRimba.Editor
             Color hazardHl = new Color(1f, 0.42f, 0.35f, 1f);
             Color mossHl = new Color(0.635f, 0.800f, 0.447f, 1f);
 
-            PlaceTutorialZone("Tut_01_MoveJump", "TUTORIAL - GERAK & LOMPAT", true,
-                new Vector2(7f, 3f), new Vector2(10f, 5f),
-                "A / D  •  SPACE", "Bergerak & lompat. Tahan [SPACE] untuk melompat lebih tinggi!",
+            PlaceTutorialZone("Tut_01a_Move", "TUTORIAL - BERGERAK", true,
+                new Vector2(6.0f, 3.0f), new Vector2(4.5f, 5f),
+                "A / D", "Gunakan [A] dan [D] untuk bergerak ke kiri dan kanan.",
                 tutUi);
+            PlaceTutorialZone("Tut_01b_Jump", "TUTORIAL - LOMPAT", true,
+                new Vector2(11.5f, 3.0f), new Vector2(4.5f, 5f),
+                "SPACE", "Tekan [SPACE] untuk melompat melewati duri. Tahan lebih lama agar lompatan lebih tinggi!",
+                tutUi, useHighlight: true, highlightPos: new Vector2(14.5f, 2.55f), highlightSize: new Vector2(2.2f, 1.4f), highlightColor: hazardHl);
             PlaceTutorialZone("Tut_02_ClimbCliff", "TUTORIAL - PANJAT AKAR TEBING", true,
-                new Vector2(19.5f, 3.5f), new Vector2(6f, 6f),
-                "W / S  •  SPACE", "Dekati akar tebing, tahan [W] untuk memanjat naik otomatis!",
+                new Vector2(19.5f, 3.5f), new Vector2(5f, 6f),
+                "TAHAN W", "Dekati akar tebing dan tahan [W] untuk memanjat naik!",
                 tutUi, useFocus: true, focusPoint: new Vector2(22.5f, 4.2f), focusOrtho: 6.5f,
                 useHighlight: true, highlightPos: new Vector2(21.5f, 3.0f), highlightSize: new Vector2(2.0f, 4.8f), highlightColor: goldHl);
+            PlaceTutorialZone("Tut_02b_Attack", "TUTORIAL - SERANG MUSUH", true,
+                new Vector2(28.5f, 6.0f), new Vector2(5f, 6f),
+                "KLIK KIRI", "Tekan [Klik Kiri] untuk menyerang penebang di depanmu!",
+                tutUi, useFocus: true, focusPoint: new Vector2(32.5f, 6.2f), focusOrtho: 6.8f,
+                useHighlight: true, highlightPos: new Vector2(33.5f, 6.5f), highlightSize: new Vector2(2.4f, 3.2f), highlightColor: goldHl);
             PlaceTutorialZone("Tut_03_AttackPogo", "TUTORIAL - POGO ATTACK", true,
-                new Vector2(41.5f, 3.5f), new Vector2(8f, 6f),
-                "KLIK KIRI (DI UDARA)", "Saat jatuh di atas duri sawit, tekan [Klik Kiri] untuk melenting!",
+                new Vector2(40.5f, 3.5f), new Vector2(6f, 6f),
+                "KLIK KIRI (DI UDARA)", "Saat jatuh di atas duri sawit, tekan [Klik Kiri] untuk melenting ke atas!",
                 tutUi, useFocus: true, focusPoint: new Vector2(42.5f, 2.0f), focusOrtho: 6.8f,
                 useHighlight: true, highlightPos: new Vector2(43.0f, 0.55f), highlightSize: new Vector2(4.4f, 1.4f), highlightColor: hazardHl);
-            PlaceTutorialZone("Tut_04_GrappleHeal", "TUTORIAL - AYUNAN & HEAL", true,
-                new Vector2(60.5f, 4.5f), new Vector2(9f, 8f),
-                "KLIK KANAN  •  TAHAN E", "Panjat pohon lalu tahan Klik Kanan! Tahan [E] untuk Heal.",
+            PlaceTutorialZone("Tut_04a_Heal", "TUTORIAL - HEAL (PULIHKAN HP)", true,
+                new Vector2(53.5f, 4.5f), new Vector2(5f, 6f),
+                "TAHAN E", "Jika HP berkurang dan bar adrenalin cukup, tahan [E] untuk memulihkan HP!",
+                tutUi);
+            PlaceTutorialZone("Tut_04b_Grapple", "TUTORIAL - AYUNAN DAHAN", true,
+                new Vector2(61.0f, 4.5f), new Vector2(6f, 8f),
+                "TAHAN KLIK KANAN", "Arahkan kursor ke dahan pohon, lalu tahan [Klik Kanan] untuk berayun!",
                 tutUi, useFocus: true, focusPoint: new Vector2(62.5f, 6.8f), focusOrtho: 7.4f,
                 useHighlight: true, highlightPos: new Vector2(63.6f, 9.0f), highlightSize: new Vector2(2.6f, 2.4f), highlightColor: mossHl);
             PlaceTutorialZone("Tut_05_BreakWarehouseDoor", "GUDANG PEMBALAKAN", false,
-                new Vector2(73.5f, 4.5f), new Vector2(6f, 6f),
-                "KLIK KIRI", "Sentuh Totem Checkpoint, pukul peti & dobrak pintu gudang!",
+                new Vector2(73.5f, 4.5f), new Vector2(5f, 6f),
+                "KLIK KIRI", "Dobrak pintu gudang kayu di depan dengan seranganmu!",
                 tutUi, useFocus: true, focusPoint: new Vector2(77.5f, 4.5f), focusOrtho: 6.8f);
             PlaceTutorialZone("Tut_06_RafterGrapple", "JALUR ATAP GUDANG", false,
-                new Vector2(86.0f, 4.5f), new Vector2(11f, 6f),
-                "SPACE + KLIK KANAN", "Lompat & tahan [Klik Kanan] ke balok atap untuk menghindar!",
+                new Vector2(86.0f, 4.5f), new Vector2(9f, 6f),
+                "TAHAN KLIK KANAN", "Ayun ke balok atap untuk melintas di atas penjaga!",
                 tutUi, useFocus: true, focusPoint: new Vector2(87.5f, 5.8f), focusOrtho: 7.6f);
             PlaceTutorialZone("Tut_07_DashRollLog", "TUTORIAL - SERUDUK KAYU", true,
                 new Vector2(94.5f, 3.5f), new Vector2(5f, 5f),
                 "SHIFT", "Di tanah, tekan [Shift] untuk seruduk gelondongan kayu!",
                 tutUi, useFocus: true, focusPoint: new Vector2(97.5f, 4.0f), focusOrtho: 6.6f,
                 useHighlight: true, highlightPos: new Vector2(96.2f, 3.0f), highlightSize: new Vector2(2.6f, 2.4f), highlightColor: goldHl);
-            PlaceTutorialZone("Tut_08_SawPogoCrane", "TUTORIAL - GERGAJI & KATROL", true,
-                new Vector2(108.0f, 4.5f), new Vector2(12f, 7f),
-                "KLIK KIRI (POGO)  •  TEBAS KATROL", "Klik Kiri saat jatuh di atas gergaji, lalu tebas tali katrol!",
-                tutUi, useFocus: true, focusPoint: new Vector2(110.5f, 5.5f), focusOrtho: 8.2f,
+            PlaceTutorialZone("Tut_08a_SawPogo", "TUTORIAL - POGO GERGAJI", true,
+                new Vector2(104.5f, 4.5f), new Vector2(5f, 6f),
+                "KLIK KIRI (DI UDARA)", "Saat jatuh di atas bilah gergaji, tekan [Klik Kiri] untuk melenting aman!",
+                tutUi, useFocus: true, focusPoint: new Vector2(107.5f, 4.2f), focusOrtho: 7.2f,
                 useHighlight: true, highlightPos: new Vector2(107.5f, 2.6f), highlightSize: new Vector2(5.4f, 1.6f), highlightColor: hazardHl);
+            PlaceTutorialZone("Tut_08b_CutCrane", "TUTORIAL - POTONG KATROL", true,
+                new Vector2(113.0f, 4.5f), new Vector2(5f, 7f),
+                "KLIK KIRI", "Lompat dan tebas simpul tali katrol di atas untuk menjatuhkan kayu!",
+                tutUi, useFocus: true, focusPoint: new Vector2(116.8f, 7.6f), focusOrtho: 7.4f,
+                useHighlight: true, highlightPos: new Vector2(116.8f, 7.6f), highlightSize: new Vector2(2.2f, 2.2f), highlightColor: goldHl);
             PlaceTutorialZone("Tut_09_RescueExitLog", "TUTORIAL - BEBASKAN PITON", true,
                 new Vector2(129.0f, 10.2f), new Vector2(14f, 5f),
-                "KLIK KIRI", "Hancurkan sangkar untuk bebasin Ular Piton Kalimantan!",
+                "KLIK KIRI", "Hancurkan sangkar untuk membebaskan Ular Piton Kalimantan!",
                 tutUi, useFocus: true, focusPoint: new Vector2(130.0f, 10.0f), focusOrtho: 6.8f,
-                afterPyBadge: "SHIFT  •  KLIK KANAN",
-                afterPyMsg: "Seruduk kayu keluar gudang, lalu ayun pakai Piton!",
+                afterPyBadge: "SHIFT",
+                afterPyMsg: "Seruduk gelondongan kayu di depan untuk membuka jalan keluar gudang!",
                 useAfterPyFocus: true, afterPyFocusPoint: new Vector2(137.5f, 10.5f), afterPyOrtho: 7.8f,
                 useHighlight: true, highlightPos: new Vector2(128.5f, 10.6f), highlightSize: new Vector2(3.6f, 3.4f), highlightColor: mossHl);
             PlaceTutorialZone("Tut_10_ZonaCPython", "TUTORIAL - PYTHON WHIP GRAPPLE", true,
                 new Vector2(158.0f, 4.5f), new Vector2(7f, 6f),
-                "KLIK KANAN  •  A / D", "Sentuh Checkpoint, lalu tahan Klik Kanan & A/D untuk ayun jauh!",
+                "TAHAN KLIK KANAN", "Jangkauan ayunan Piton lebih jauh! Tahan [Klik Kanan] ke dahan di atas jurang.",
                 tutUi, useFocus: true, focusPoint: new Vector2(169.0f, 6.0f), focusOrtho: 9.4f,
                 useHighlight: true, highlightPos: new Vector2(169.0f, 9.2f), highlightSize: new Vector2(2.8f, 2.4f), highlightColor: mossHl);
             PlaceTutorialZone("Tut_11_CrumblingBridge", "AWAS JEMBATAN RAPUH!", true,
                 new Vector2(260.0f, 6.5f), new Vector2(6f, 6f),
-                "TERUS LARI  •  KLIK KANAN", "Papan kayu bergetar & runtuh saat diinjak — ayun ke seberang!",
+                "TERUS BERLARI", "Papan kayu tua bergetar dan runtuh saat diinjak — jangan berhenti di atasnya!",
                 tutUi,
                 useHighlight: true, highlightPos: new Vector2(266.0f, 4.8f), highlightSize: new Vector2(3.4f, 1.2f), highlightColor: goldHl);
 
@@ -438,7 +455,7 @@ namespace ProjectRimba.Editor
             static bool SkipFloorFoliage(int x)
             {
                 if ((x >= 14 && x <= 15) || (x >= 41 && x <= 44) || (x >= 168 && x <= 169) || (x >= 190 && x <= 195)) return true; // thorns
-                if ((x >= 49 && x <= 56) || (x >= 148 && x <= 154) || (x >= 249 && x <= 255)) return true; // stilt huts
+                if ((x >= 49 && x <= 59) || (x >= 148 && x <= 158) || (x >= 246 && x <= 257)) return true; // stilt huts
                 if (x == 7 || x == 8 || x == 67 || x == 68 || (x >= 71 && x <= 74) || x == 140 || x == 141 || x == 177 || x == 178 || x == 198 || x == 199 || x == 245 || x == 246 || (x >= 384 && x <= 388)) return true; // floor props
                 if (x == 21 || x == 38 || x == 47 || x == 229 || x == 241 || x == 311 || x == 368) return true; // climbable cliff roots
                 if (x >= 76 && x <= 146) return true; // warehouse + outside exit zone
@@ -536,8 +553,8 @@ namespace ProjectRimba.Editor
             ground.SetTile(new Vector3Int(90, 1, 0), t["wall_left"]);
             ground.SetTile(new Vector3Int(146, 1, 0), t["wall_right"]);
 
-            // --- OPEN-TRUSS LOGGING WAREHOUSE (x = 76..138, height up to y = 14) ---
-            for (int x = 76; x <= 138; x++) ground.SetTile(new Vector3Int(x, 14, 0), t["wood_deck"]);
+            // --- OPEN-TRUSS LOGGING WAREHOUSE (x = 76..139, height up to y = 14) ---
+            for (int x = 76; x <= 139; x++) ground.SetTile(new Vector3Int(x, 14, 0), t["wood_deck"]);
 
             // Exterior Left Wall above 1F entry door & B1->B2 Partition Wall above doorway
             for (int y = 5; y <= 13; y++)
@@ -580,10 +597,6 @@ namespace ProjectRimba.Editor
             // B2 Clean Unobstructed Stairs (clear of Crane_WH_B2 drop lane at x = 116.8!)
             for (int x = 110; x <= 111; x++) oneWay.SetTile(new Vector3Int(x, 4, 0), t["wood_stair_plank"]);
             for (int x = 112; x <= 114; x++) oneWay.SetTile(new Vector3Int(x, 6, 0), t["wood_stair_plank"]);
-
-            // Moss foliage accents along warehouse roof
-            foreach (int rx in new[] { 80, 92, 106, 120, 134 })
-                foliageBack.SetTile(new Vector3Int(rx, 15, 0), t[rx % 2 == 0 ? "moss_bush_0" : "fern_0"]);
 
             // ZONA C (x = 147..264): Stilt Outpost (147..162), Chasm 1 (163..175), Ridge (176..189), Trench (190..195), Watchtower (196..220), Grand Canyon (221..241), Summit (242..264)
             for (int x = 147; x <= 162; x++)
@@ -686,7 +699,7 @@ namespace ProjectRimba.Editor
             for (int x = 405; x <= 410; x++) structBack.SetTile(new Vector3Int(x, 16, 0), t["wood_deck"]);
         }
 
-        private static GameObject BuildPlayer(int playerLayer, int groundLayer, int enemyLayer, int grabLayer, Sprite idleFrame, AnimatorController heroController)
+        internal static GameObject BuildPlayer(int playerLayer, int groundLayer, int enemyLayer, int grabLayer, Sprite idleFrame, AnimatorController heroController, bool startWithPythonUnlocked = false)
         {
             var go = new GameObject("Orangutan_Player") { layer = playerLayer };
 
@@ -764,6 +777,7 @@ namespace ProjectRimba.Editor
             soCtrl.FindProperty("visualTransform").objectReferenceValue = visualGo.transform;
             soCtrl.FindProperty("slashVisual").objectReferenceValue = slashSr;
             soCtrl.FindProperty("grappleLine").objectReferenceValue = lr;
+            soCtrl.FindProperty("startWithPythonUnlocked").boolValue = startWithPythonUnlocked;
             var pyMat = BuildBorneoPythonGrappleMaterial();
             if (pyMat != null) soCtrl.FindProperty("pythonGrappleMaterial").objectReferenceValue = pyMat;
             soCtrl.ApplyModifiedPropertiesWithoutUndo();
@@ -777,7 +791,7 @@ namespace ProjectRimba.Editor
             return go;
         }
 
-        private static void PlaceTree(string name, Vector3 pos, Sprite treeSprite, int grabLayer, bool withBranch, Vector3? customBranchOffset = null, float trunkOffsetX = 0.55f, bool flipX = false)
+        internal static void PlaceTree(string name, Vector3 pos, Sprite treeSprite, int grabLayer, bool withBranch, Vector3? customBranchOffset = null, float trunkOffsetX = 0.55f, bool flipX = false)
         {
             Vector3 groundedPos = new Vector3(pos.x, pos.y - 0.14f, pos.z);
             var go = new GameObject(name);
@@ -801,7 +815,7 @@ namespace ProjectRimba.Editor
             }
         }
 
-        private static void PlaceClimbableCliffRoots(string name, Vector2 centerPos, Vector2 size, int autoMantleDir = 0)
+        internal static void PlaceClimbableCliffRoots(string name, Vector2 centerPos, Vector2 size, int autoMantleDir = 0)
         {
             var go = new GameObject(name);
             go.transform.position = new Vector3(centerPos.x, centerPos.y, 0f);
@@ -827,7 +841,7 @@ namespace ProjectRimba.Editor
             cc.radius = 0.65f;
         }
 
-        private static void PlaceGiantCanopyTree(string name, Vector3 pos, Sprite treeSprite, int grabLayer, int sortingOrder, bool flipX, Vector3[] branchOffsets)
+        internal static void PlaceGiantCanopyTree(string name, Vector3 pos, Sprite treeSprite, int grabLayer, int sortingOrder, bool flipX, Vector3[] branchOffsets)
         {
             var go = new GameObject(name);
             go.transform.position = pos;
@@ -868,7 +882,7 @@ namespace ProjectRimba.Editor
             }
         }
 
-        private static void PlaceStiltHut(string name, Vector3 pos, Sprite hutSprite, int groundLayer, bool flipX = false, float scale = 1.5f, float roofOffsetY = 3.05f, float roofWidth = 3.4f)
+        internal static void PlaceStiltHut(string name, Vector3 pos, Sprite hutSprite, int groundLayer, bool flipX = false, float scale = 1.0f, float roofOffsetY = 5.70f, float roofWidth = 8.6f)
         {
             var hut = new GameObject(name);
             hut.transform.position = pos;
@@ -877,6 +891,16 @@ namespace ProjectRimba.Editor
             sr.sprite = hutSprite;
             sr.flipX = flipX;
             sr.sortingOrder = -4;
+
+            var verandaGo = new GameObject("HutVeranda_OneWay") { layer = groundLayer };
+            verandaGo.transform.SetParent(hut.transform, false);
+            var vCol = verandaGo.AddComponent<BoxCollider2D>();
+            vCol.offset = new Vector2(0f, 2.45f);
+            vCol.size = new Vector2(9.2f, 0.35f);
+            vCol.usedByEffector = true;
+            var vPe = verandaGo.AddComponent<PlatformEffector2D>();
+            vPe.useOneWay = true;
+            vPe.surfaceArc = 160f;
 
             var roofGo = new GameObject("HutRoof_OneWay") { layer = groundLayer };
             roofGo.transform.SetParent(hut.transform, false);
@@ -889,7 +913,7 @@ namespace ProjectRimba.Editor
             pe.surfaceArc = 160f;
         }
 
-        private static Dictionary<string, Sprite> LoadBatch2HibitSprites()
+        internal static Dictionary<string, Sprite> LoadBatch2HibitSprites()
         {
             var map = new Dictionary<string, Sprite>();
             var centerPaths = new[]
@@ -899,6 +923,7 @@ namespace ProjectRimba.Editor
                 ("proto_buzzsaw", ArtRoot + "/Environment/Warehouse/buzzsaw_blade.png"),
                 ("proto_saw_rail", ArtRoot + "/Environment/Warehouse/saw_rail.png"),
                 ("proto_rafter_tie", ArtRoot + "/Environment/Warehouse/rafter_grapple_beam.png"),
+                ("proto_rafter_chain", ArtRoot + "/Environment/Warehouse/rafter_chain.png"),
                 ("proto_hanging_lamp", ArtRoot + "/Environment/Warehouse/sawmill_lamp.png"),
                 ("proto_crane_knot", ArtRoot + "/Environment/Warehouse/crane_pulley_knot.png"),
                 ("breakable_partition", ArtRoot + "/Environment/Warehouse/breakable_partition.png"),
@@ -947,7 +972,7 @@ namespace ProjectRimba.Editor
                 sr.sortingOrder = -2;
             }
 
-            for (float x = 78f; x <= 134f; x += 4f)
+            for (float x = 78f; x <= 138f; x += 4f)
             {
                 var roof = new GameObject($"Warehouse_RoofTruss_{x:F0}");
                 roof.transform.SetParent(parent.transform, false);
@@ -981,7 +1006,7 @@ namespace ProjectRimba.Editor
             }
         }
 
-        private static void PlaceBreakableCrate(string name, Vector3 pos, Sprite sprite, int enemyLayer, float adrenaline, bool heal)
+        internal static void PlaceBreakableCrate(string name, Vector3 pos, Sprite sprite, int enemyLayer, float adrenaline, bool heal)
         {
             var go = new GameObject(name) { layer = enemyLayer };
             go.transform.position = pos;
@@ -1001,7 +1026,7 @@ namespace ProjectRimba.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void PlaceCheckpointTotem(string name, Vector3 pos, Dictionary<string, Sprite> sprites)
+        internal static void PlaceCheckpointTotem(string name, Vector3 pos, Dictionary<string, Sprite> sprites)
         {
             var go = new GameObject(name);
             go.transform.position = pos;
@@ -1028,7 +1053,7 @@ namespace ProjectRimba.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void PlaceCrumblingPlatform(string name, Vector3 centerPos, int tileCount, Sprite plankSprite, int groundLayer)
+        internal static void PlaceCrumblingPlatform(string name, Vector3 centerPos, int tileCount, Sprite plankSprite, int groundLayer)
         {
             var go = new GameObject(name) { layer = groundLayer };
             go.transform.position = centerPos;
@@ -1091,7 +1116,7 @@ namespace ProjectRimba.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void PlacePitfall(string name, Vector3 pos, Vector2 size)
+        internal static void PlacePitfall(string name, Vector3 pos, Vector2 size)
         {
             var go = new GameObject(name);
             go.transform.position = pos;
@@ -1101,7 +1126,7 @@ namespace ProjectRimba.Editor
             go.AddComponent<PitfallZone>();
         }
 
-        private static void PlaceChasmAbyssShadow(string name, int xStart, int xEnd, float topY, float bottomY, Sprite shadowSprite)
+        internal static void PlaceChasmAbyssShadow(string name, int xStart, int xEnd, float topY, float bottomY, Sprite shadowSprite)
         {
             var parent = new GameObject(name);
             float centerX = (xStart + xEnd + 1) * 0.5f;
@@ -1169,7 +1194,7 @@ namespace ProjectRimba.Editor
             return mat;
         }
 
-        private static void PlaceBreakableBarrier(string name, Vector3 pos, Sprite sprite, int enemyLayer, int groundLayer, float maxHp, bool breakOnDash, Vector2 triggerSize, Vector2 blockerSize, Vector3? visualScale = null)
+        internal static void PlaceBreakableBarrier(string name, Vector3 pos, Sprite sprite, int enemyLayer, int groundLayer, float maxHp, bool breakOnDash, Vector2 triggerSize, Vector2 blockerSize, Vector3? visualScale = null)
         {
             var go = new GameObject(name) { layer = enemyLayer };
             go.transform.position = pos;
@@ -1195,7 +1220,7 @@ namespace ProjectRimba.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static GameObject PlaceAxeLogger(string name, Vector3 pos, string variantName, (Sprite idleSprite, AnimatorController controller) animData, int enemyLayer, Transform player, GameObject projPrefab, float patrolRange = 3f)
+        internal static GameObject PlaceAxeLogger(string name, Vector3 pos, string variantName, (Sprite idleSprite, AnimatorController controller) animData, int enemyLayer, Transform player, GameObject projPrefab, float patrolRange = 3f)
         {
             var go = new GameObject(name) { layer = enemyLayer };
             go.transform.position = pos;
@@ -1233,7 +1258,7 @@ namespace ProjectRimba.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void PlaceWarehouseRafterGrapple(string name, Vector3 worldPos, int grabLayer, Dictionary<string, Sprite> protoSprites, Vector3 lampOffset)
+        internal static void PlaceWarehouseRafterGrapple(string name, Vector3 worldPos, int grabLayer, Dictionary<string, Sprite> protoSprites, Vector3 lampOffset, float roofY = 14.0f)
         {
             var node = new GameObject(name) { layer = grabLayer };
             node.transform.position = worldPos;
@@ -1246,6 +1271,20 @@ namespace ProjectRimba.Editor
             cc.isTrigger = true;
             cc.radius = 0.72f;
 
+            if (protoSprites.TryGetValue("proto_rafter_chain", out var chainSpr) && chainSpr != null && roofY > worldPos.y + 0.45f)
+            {
+                float topY = roofY;
+                float botY = worldPos.y + 0.45f;
+                float chainH = Mathf.Max(0.4f, topY - botY);
+                var chainGo = new GameObject("HangerChain");
+                chainGo.transform.SetParent(node.transform, false);
+                chainGo.transform.localPosition = new Vector3(0f, (botY + topY) * 0.5f - worldPos.y, 0f);
+                chainGo.transform.localScale = new Vector3(1f, chainH, 1f);
+                var csr = chainGo.AddComponent<SpriteRenderer>();
+                csr.sprite = chainSpr;
+                csr.sortingOrder = 2;
+            }
+
             if (lampOffset != Vector3.zero)
             {
                 var lampGo = new GameObject("WarmLamp_Decor");
@@ -1257,7 +1296,7 @@ namespace ProjectRimba.Editor
             }
         }
 
-        private static void PlacePushableLogBarrier(string name, Vector3 pos, Sprite sprite, int enemyLayer, int groundLayer, bool allowMeleeHits, int rollDir, float maxRollDistance, bool dropOnEdge)
+        internal static void PlacePushableLogBarrier(string name, Vector3 pos, Sprite sprite, int enemyLayer, int groundLayer, bool allowMeleeHits, int rollDir, float maxRollDistance, bool dropOnEdge)
         {
             var go = new GameObject(name) { layer = enemyLayer };
             go.transform.position = pos;
@@ -1289,7 +1328,7 @@ namespace ProjectRimba.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void PlaceTrackBuzzsaw(string name, Vector3 centerPos, Vector2 localA, Vector2 localB, float moveSpeed, Dictionary<string, Sprite> protoSprites)
+        internal static void PlaceTrackBuzzsaw(string name, Vector3 centerPos, Vector2 localA, Vector2 localB, float moveSpeed, Dictionary<string, Sprite> protoSprites)
         {
             float span = Vector2.Distance(localA, localB) + 1.4f;
             var railGo = new GameObject(name + "_Rail");
@@ -1321,7 +1360,7 @@ namespace ProjectRimba.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void PlaceDropLogCrane(string name, Vector3 knotWorldPos, Vector3 bundleWorldPos, float roofY, float bundleWidth, bool useTargetLandingY, float targetLandingY, int enemyLayer, int groundLayer, Dictionary<string, Sprite> protoSprites)
+        internal static void PlaceDropLogCrane(string name, Vector3 knotWorldPos, Vector3 bundleWorldPos, float roofY, float bundleWidth, bool useTargetLandingY, float targetLandingY, int enemyLayer, int groundLayer, Dictionary<string, Sprite> protoSprites)
         {
             var craneRoot = new GameObject(name);
             craneRoot.transform.position = knotWorldPos;
@@ -1386,7 +1425,7 @@ namespace ProjectRimba.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static Dictionary<string, Sprite> BuildWarehouseProtoSprites()
+        internal static Dictionary<string, Sprite> BuildWarehouseProtoSprites()
         {
             const string dir = ArtRoot + "/Environment/WarehouseProto";
             EnsureDir(dir);
@@ -1550,7 +1589,7 @@ namespace ProjectRimba.Editor
             return result;
         }
 
-        private static GameObject BuildStage1AxeProjectilePrefab()
+        internal static GameObject BuildStage1AxeProjectilePrefab()
         {
             const string prefabPath = "Assets/Project/Prefabs/Enemies/Axe_Projectile_Stage1.prefab";
             var root = new GameObject("Axe_Projectile_Stage1") { layer = LayerMask.NameToLayer("Enemy") };
@@ -1582,7 +1621,7 @@ namespace ProjectRimba.Editor
             return prefab;
         }
 
-        private readonly struct TutorialUiRefs
+        internal readonly struct TutorialUiRefs
         {
             public readonly CanvasGroup BannerGroup;
             public readonly Text BannerBadge;
@@ -1602,7 +1641,7 @@ namespace ProjectRimba.Editor
             }
         }
 
-        private static TutorialUiRefs WireHudAndFlow(GameObject heroGo, GoalZone goalZone)
+        internal static TutorialUiRefs WireHudAndFlow(GameObject heroGo, GoalZone goalZone, string nextSceneName = "Stage_1_2")
         {
             var hudPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Prefabs/UI/HUD_Canvas.prefab");
             GameObject hudGo = null;
@@ -1665,6 +1704,7 @@ namespace ProjectRimba.Editor
             if (resultPanel != null) soFlow.FindProperty("resultPanel").objectReferenceValue = resultPanel;
             if (resultText != null) soFlow.FindProperty("resultTitleText").objectReferenceValue = resultText;
             if (retryBtn != null) soFlow.FindProperty("retryButton").objectReferenceValue = retryBtn;
+            soFlow.FindProperty("nextSceneName").stringValue = nextSceneName ?? string.Empty;
             soFlow.ApplyModifiedPropertiesWithoutUndo();
 
             return tutUi;
@@ -1830,7 +1870,7 @@ namespace ProjectRimba.Editor
             return new TutorialUiRefs(group, badge, body, modalRoot, modalTitle, modalBody, modalContinue, pills, seps);
         }
 
-        private static void PlaceTutorialZone(string name, string modalTitle, bool showCenterModal, Vector2 center, Vector2 size,
+        internal static void PlaceTutorialZone(string name, string modalTitle, bool showCenterModal, Vector2 center, Vector2 size,
             string keyBadge, string msg, TutorialUiRefs ui,
             bool useFocus = false, Vector2 focusPoint = default, float focusOrtho = 6.6f, float focusBlend = 0.45f,
             string afterPyBadge = "", string afterPyMsg = "",
@@ -1885,7 +1925,7 @@ namespace ProjectRimba.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static GameObject CreateTilemapLayer(string name, Transform parent, int layer, int sortOrder)
+        internal static GameObject CreateTilemapLayer(string name, Transform parent, int layer, int sortOrder)
         {
             var go = new GameObject(name) { layer = layer };
             go.transform.SetParent(parent, false);
@@ -1897,7 +1937,7 @@ namespace ProjectRimba.Editor
             return go;
         }
 
-        private static void SyncTilemapCollider(TilemapCollider2D tc, CompositeCollider2D cc, bool useEffector)
+        internal static void SyncTilemapCollider(TilemapCollider2D tc, CompositeCollider2D cc, bool useEffector)
         {
             tc.ProcessTilemapChanges();
             Physics2D.SyncTransforms();
@@ -1913,7 +1953,7 @@ namespace ProjectRimba.Editor
             EditorUtility.SetDirty(cc);
         }
 
-        private static void ConfigureSingleSprite(string assetPath, Vector2 pivot)
+        internal static void ConfigureSingleSprite(string assetPath, Vector2 pivot)
         {
             AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
             var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
@@ -1932,7 +1972,7 @@ namespace ProjectRimba.Editor
             importer.SaveAndReimport();
         }
 
-        private static void ConfigureUiAssets()
+        internal static void ConfigureUiAssets()
         {
             ConfigurePixelFont(ArtRoot + "/UI/Fonts/Silkscreen-Regular.ttf");
             ConfigurePixelFont(ArtRoot + "/UI/Fonts/Silkscreen-Bold.ttf");
@@ -1947,6 +1987,7 @@ namespace ProjectRimba.Editor
             ConfigureUiSprite(ArtRoot + "/UI/ui_bar_fill_trail.png");
             ConfigureUiSprite(ArtRoot + "/UI/ui_crest_frame.png");
             ConfigureUiSprite(ArtRoot + "/UI/ui_icon_python.png");
+            ConfigureUiSprite(ArtRoot + "/UI/ui_icon_hornbill.png");
             ConfigureUiSprite(ArtRoot + "/UI/ui_panel_plaque.png", new Vector4(10, 6, 10, 6));
             ConfigureUiSprite(ArtRoot + "/UI/ui_panel_modal.png", new Vector4(12, 12, 12, 12));
             ConfigureUiSprite(ArtRoot + "/UI/ui_keycap_pill.png", new Vector4(5, 4, 5, 3));
@@ -2005,7 +2046,7 @@ namespace ProjectRimba.Editor
             return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
-        private static void RebuildHudCanvasPrefab()
+        internal static void RebuildHudCanvasPrefab()
         {
             const string prefabPath = "Assets/Project/Prefabs/UI/HUD_Canvas.prefab";
             EnsureDir("Assets/Project/Prefabs/UI");
@@ -2023,6 +2064,7 @@ namespace ProjectRimba.Editor
             Sprite barTrailSpr = LoadSprite(ArtRoot + "/UI/ui_bar_fill_trail.png");
             Sprite crestFrameSpr = LoadSprite(ArtRoot + "/UI/ui_crest_frame.png");
             Sprite pythonIconSpr = LoadSprite(ArtRoot + "/UI/ui_icon_python.png");
+            Sprite hornbillIconSpr = LoadSprite(ArtRoot + "/UI/ui_icon_hornbill.png");
             Sprite modalSpr = LoadSprite(ArtRoot + "/UI/ui_panel_modal.png");
             Sprite pillSpr = LoadSprite(ArtRoot + "/UI/ui_keycap_pill.png");
             Sprite buttonSpr = LoadSprite(ArtRoot + "/UI/ui_button_wood.png");
@@ -2123,7 +2165,7 @@ namespace ProjectRimba.Editor
             badgeRt.gameObject.SetActive(false);
 
             // Heal Cast Bar (hidden unless holding E)
-            var healRt = MakeRectGo("Heal_Bar", clusterRt, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(124f, -110f), new Vector2(200f, 36f));
+            var healRt = MakeRectGo("Heal_Bar", clusterRt, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(184f, -110f), new Vector2(200f, 36f));
             var healBgRt = MakeRectGo("Heal_BG", healRt, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             AddImg(healBgRt, barFrameSpr, UnityEngine.UI.Image.Type.Sliced);
             var healFillRt = MakeInsetFill("Heal_Fill", healRt, barHealSpr);
@@ -2134,6 +2176,12 @@ namespace ProjectRimba.Editor
             AddImg(slotRt, crestFrameSpr);
             var pyIconRt = MakeRectGo("Python_Skill_Icon", slotRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(48f, 48f));
             var pyIconImg = AddImg(pyIconRt, pythonIconSpr);
+
+            // Hornbill Double-Jump Skill Medallion Slot
+            var hbSlotRt = MakeRectGo("Hornbill_Skill_Slot", clusterRt, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(100f, -124f), new Vector2(72f, 72f));
+            AddImg(hbSlotRt, crestFrameSpr);
+            var hbIconRt = MakeRectGo("Hornbill_Skill_Icon", hbSlotRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(48f, 48f));
+            var hbIconImg = AddImg(hbIconRt, hornbillIconSpr);
 
             // Python Unlock Toast (Top-Center)
             var pyPopRt = MakeRectGo("Python_Popup_Panel", root.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -28f), new Vector2(620f, 100f));
@@ -2223,6 +2271,9 @@ namespace ProjectRimba.Editor
             so.FindProperty("healBarContainer").objectReferenceValue = healRt.gameObject;
             so.FindProperty("healReadyBadge").objectReferenceValue = badgeRt.gameObject;
             so.FindProperty("pythonSkillIcon").objectReferenceValue = pyIconImg;
+            so.FindProperty("hornbillSkillIcon").objectReferenceValue = hbIconImg;
+            so.FindProperty("pythonPopupSprite").objectReferenceValue = pythonIconSpr;
+            so.FindProperty("hornbillPopupSprite").objectReferenceValue = hornbillIconSpr;
             so.FindProperty("pythonPopupPanel").objectReferenceValue = pyPopRt.gameObject;
             so.FindProperty("hudClusterRoot").objectReferenceValue = clusterRt;
             so.FindProperty("portraitImage").objectReferenceValue = portraitImg;
@@ -2235,7 +2286,7 @@ namespace ProjectRimba.Editor
             Object.DestroyImmediate(root);
         }
 
-        private static Dictionary<string, Sprite> SliceAndConfigureGrid16(string assetPath, (int col, int row, string name)[] coords, int totalRows, bool applyPhysicsOutlines)
+        internal static Dictionary<string, Sprite> SliceAndConfigureGrid16(string assetPath, (int col, int row, string name)[] coords, int totalRows, bool applyPhysicsOutlines)
         {
             AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
             var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
@@ -2306,11 +2357,13 @@ namespace ProjectRimba.Editor
             _ => solidBox
         };
 
-        private static void CreateTileAssets(Dictionary<string, Sprite> sprites)
+        internal static void CreateTileAssets(Dictionary<string, Sprite> sprites, string targetDir = null)
         {
+            string dir = string.IsNullOrEmpty(targetDir) ? TilesGeneratedDir : targetDir;
+            EnsureDir(dir);
             foreach (var kv in sprites)
             {
-                string path = $"{TilesGeneratedDir}/{kv.Key}.asset";
+                string path = $"{dir}/{kv.Key}.asset";
                 var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
                 if (tile == null)
                 {
@@ -2323,20 +2376,21 @@ namespace ProjectRimba.Editor
             }
         }
 
-        private static Dictionary<string, Tile> LoadTileAssets(IEnumerable<string> keys)
+        internal static Dictionary<string, Tile> LoadTileAssets(IEnumerable<string> keys, string targetDir = null)
         {
+            string dir = string.IsNullOrEmpty(targetDir) ? TilesGeneratedDir : targetDir;
             var result = new Dictionary<string, Tile>();
             foreach (var key in keys)
             {
-                var tile = AssetDatabase.LoadAssetAtPath<Tile>($"{TilesGeneratedDir}/{key}.asset");
+                var tile = AssetDatabase.LoadAssetAtPath<Tile>($"{dir}/{key}.asset");
                 if (tile != null) result[key] = tile;
             }
             return result;
         }
 
-        private static Sprite[] SliceHeroAnimSheet(string assetPath) => SliceSpriteSheet64(assetPath, "hero_", 23);
+        internal static Sprite[] SliceHeroAnimSheet(string assetPath) => SliceSpriteSheet64(assetPath, "hero_", 23);
 
-        private static Sprite[] SliceMobAnimSheet(string assetPath, int frameCount) => SliceSpriteSheet64(assetPath, "mob_", frameCount);
+        internal static Sprite[] SliceMobAnimSheet(string assetPath, int frameCount) => SliceSpriteSheet64(assetPath, "mob_", frameCount);
 
         private static Sprite[] SliceSpriteSheet64(string assetPath, string prefix, int frameCount)
         {
@@ -2381,7 +2435,7 @@ namespace ProjectRimba.Editor
             return result;
         }
 
-        private static AnimationClip MakeSpriteClip(string animDir, string fileName, Sprite[] frames, int[] indices, float fps, bool loop)
+        internal static AnimationClip MakeSpriteClip(string animDir, string fileName, Sprite[] frames, int[] indices, float fps, bool loop)
         {
             string path = $"{animDir}/{fileName}";
             var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
@@ -2406,14 +2460,14 @@ namespace ProjectRimba.Editor
             return clip;
         }
 
-        private static AnimatorStateTransition SnapTransition(AnimatorStateTransition t)
+        internal static AnimatorStateTransition SnapTransition(AnimatorStateTransition t)
         {
             t.hasExitTime = false;
             t.duration = 0f;
             return t;
         }
 
-        private static AnimatorController BuildAxeLoggerController(string variantName, Sprite[] frames)
+        internal static AnimatorController BuildAxeLoggerController(string variantName, Sprite[] frames)
         {
             const string animDir = ArtRoot + "/Animations/Stage1_Mobs";
             EnsureDir(animDir);
@@ -2489,7 +2543,7 @@ namespace ProjectRimba.Editor
             return ctrl;
         }
 
-        private static AnimatorController BuildHeroAnimatorController(Sprite[] frames)
+        internal static AnimatorController BuildHeroAnimatorController(Sprite[] frames)
         {
             const string animDir = ArtRoot + "/Animations/Stage1_Hero";
             EnsureDir(animDir);
@@ -2613,14 +2667,14 @@ namespace ProjectRimba.Editor
             return ctrl;
         }
 
-        private static Sprite LoadSprite(string path) => AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        internal static Sprite LoadSprite(string path) => AssetDatabase.LoadAssetAtPath<Sprite>(path);
 
-        private static void EnsureDir(string assetDir)
+        internal static void EnsureDir(string assetDir)
         {
             if (!Directory.Exists(assetDir)) Directory.CreateDirectory(assetDir);
         }
 
-        private static void AddSceneToBuildSettings(string path)
+        internal static void AddSceneToBuildSettings(string path)
         {
             var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             if (!list.Exists(s => s.path == path))

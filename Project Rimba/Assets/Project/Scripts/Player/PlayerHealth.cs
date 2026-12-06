@@ -9,18 +9,27 @@ namespace ProjectRimba.Player
     {
         [SerializeField] private int maxSegments = 5;
         [SerializeField] private float invincibilityDuration = 1.2f;
+        [SerializeField] private float burnTickInterval = 4.0f;
 
         public event Action<int, int> OnHealthChanged;
         public event Action OnDamaged;
         public event Action OnHealed;
         public event Action OnDied;
+        public event Action<bool> OnBurnChanged;
 
         public int CurrentSegments { get; private set; }
         public int MaxSegments => maxSegments;
+        public bool IsBurning { get; private set; }
 
         private float _invincibleUntil;
+        private float _burnTickTimer;
+        private float _burnVfxTimer;
         private SpriteRenderer _sprite;
         private Coroutine _blinkRoutine;
+
+        private static readonly Color BurnEmberColor = new Color(1f, 0.42f, 0.17f, 1f);
+        private static readonly Color BurnTintColor = new Color(1f, 0.68f, 0.42f, 1f);
+        private static readonly Color ExtinguishColor = new Color(0.48f, 0.77f, 0.41f, 1f);
 
         private void Awake()
         {
@@ -28,8 +37,56 @@ namespace ProjectRimba.Player
             _sprite = GetComponentInChildren<SpriteRenderer>();
         }
 
+        private void Update()
+        {
+            if (!IsBurning || CurrentSegments <= 0) return;
+
+            _burnVfxTimer -= Time.deltaTime;
+            if (_burnVfxTimer <= 0f)
+            {
+                _burnVfxTimer = 0.28f;
+                GameJuice.Burst(transform.position + Vector3.up * 0.55f, BurnEmberColor, 4, 2.8f, 0.14f);
+            }
+
+            if (_blinkRoutine == null && _sprite != null)
+            {
+                _sprite.color = BurnTintColor;
+            }
+
+            _burnTickTimer -= Time.deltaTime;
+            if (_burnTickTimer <= 0f)
+            {
+                _burnTickTimer = burnTickInterval;
+                TakeDamage(1f, Vector2.zero);
+            }
+        }
+
+        public void ApplyBurn()
+        {
+            if (CurrentSegments <= 0) return;
+            GameJuice.Burst(transform.position + Vector3.up * 0.55f, BurnEmberColor, 10, 4.5f, 0.16f);
+            if (IsBurning) return;
+
+            IsBurning = true;
+            _burnTickTimer = burnTickInterval;
+            _burnVfxTimer = 0.15f;
+            OnBurnChanged?.Invoke(true);
+        }
+
+        public void ExtinguishBurn()
+        {
+            if (!IsBurning) return;
+
+            IsBurning = false;
+            _burnTickTimer = 0f;
+            if (_blinkRoutine == null && _sprite != null) _sprite.color = Color.white;
+            GameJuice.Burst(transform.position + Vector3.up * 0.55f, ExtinguishColor, 10, 4.2f, 0.15f);
+            OnBurnChanged?.Invoke(false);
+        }
+
         public void ReviveFull()
         {
+            ExtinguishBurn();
             CurrentSegments = maxSegments;
             _invincibleUntil = Time.time + 1.0f;
             if (_blinkRoutine != null)
@@ -62,6 +119,7 @@ namespace ProjectRimba.Player
             if (CurrentSegments == 0)
             {
                 Debug.Log("[PlayerHealth] Orang Utan tumbang!");
+                ExtinguishBurn();
                 OnDied?.Invoke();
                 return;
             }
@@ -84,22 +142,23 @@ namespace ProjectRimba.Player
             bool red = true;
             while (Time.time < end)
             {
-                if (_sprite != null) _sprite.color = red ? new Color(1f, 0.45f, 0.45f, 0.7f) : Color.white;
+                if (_sprite != null) _sprite.color = red ? new Color(1f, 0.45f, 0.45f, 0.7f) : (IsBurning ? BurnTintColor : Color.white);
                 red = !red;
                 yield return new WaitForSeconds(0.08f);
             }
-            if (_sprite != null) _sprite.color = Color.white;
+            if (_sprite != null) _sprite.color = IsBurning ? BurnTintColor : Color.white;
             _blinkRoutine = null;
         }
 
         public void Heal(int segments = 1)
         {
-            if (CurrentSegments <= 0 || CurrentSegments >= maxSegments) return;
+            if (CurrentSegments <= 0) return;
+
+            ExtinguishBurn();
+            if (CurrentSegments >= maxSegments) return;
 
             CurrentSegments = Mathf.Min(maxSegments, CurrentSegments + segments);
             Debug.Log($"[PlayerHealth] Heal! Sisa Daun: {CurrentSegments}/{maxSegments}");
-            GameJuice.Play(SfxId.Chime, 0.65f, 0.04f);
-            GameJuice.Burst(transform.position, new Color(0.45f, 1f, 0.45f, 1f), 10, 4.5f, 0.15f);
             OnHealthChanged?.Invoke(CurrentSegments, maxSegments);
             OnHealed?.Invoke();
         }
