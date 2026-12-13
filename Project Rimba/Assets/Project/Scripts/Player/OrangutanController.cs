@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using ProjectRimba.Enemy;
 using ProjectRimba.Systems;
@@ -27,8 +28,20 @@ namespace ProjectRimba.Player
         [SerializeField] private float dashDuration = 0.16f;
         [SerializeField] private float dashCooldown = 0.6f;
 
-        [Header("Melee & Pogo (Left Click)")]
+        [Header("Melee, Combo & Pogo (Left Click / Q)")]
         [SerializeField] private float attackDamage = 25f;
+        [SerializeField] private float comboHit1Damage = 20f;
+        [SerializeField] private float comboHit2Damage = 25f;
+        [SerializeField] private float comboHit3Damage = 40f;
+        [SerializeField] private float comboResetWindow = 0.72f;
+        [SerializeField] private float comboQuickCooldown = 0.24f;
+        [SerializeField] private float comboFinisherCooldown = 0.36f;
+        [SerializeField] private float dashStrikeDamage = 35f;
+        [SerializeField] private float dashStrikeIFrames = 0.22f;
+        [SerializeField] private float roarAdrenalineCost = 40f;
+        [SerializeField] private float roarRadius = 5.2f;
+        [SerializeField] private float roarDamage = 45f;
+        [SerializeField] private float roarCooldown = 1.15f;
         [SerializeField] private float attackRange = 1.6f;
         [SerializeField] private float attackRadius = 0.9f;
         [SerializeField] private float attackCooldown = 0.28f;
@@ -120,6 +133,11 @@ namespace ProjectRimba.Player
             OnHornbillUnlockedChanged?.Invoke(true);
         }
 
+        public void RefreshAirJump()
+        {
+            _airJumpAvailable = true;
+        }
+
         private Rigidbody2D _rb;
         private DistanceJoint2D _grappleJoint;
         private PlayerAdrenaline _adrenaline;
@@ -145,14 +163,45 @@ namespace ProjectRimba.Player
         private float _dashTimer;
         private float _nextDashTime;
         private float _nextAttackTime;
+        private int _comboStep;
+        private float _comboResetTime;
+        private float _dashStrikeWindowUntil;
+        private float _nextRoarTime;
+        private Vector3 _defaultSlashScale = Vector3.one;
         private float _slashTimer;
         private float _hitStopEndTime;
         private bool _inHitStop;
         private bool _isDead;
+        private bool _isInCutscene;
+        private float _cutsceneMoveDir;
+        private float _cutsceneWalkSpeed;
         private Vector2 _mouseWorldPos;
         private Vector2 _grapplePoint;
 
         public bool IsDead => _isDead;
+
+        public void StartAutoWalk(float dir, float speed)
+        {
+            ResetMovementState();
+            _isInCutscene = true;
+            _cutsceneMoveDir = Mathf.Sign(dir == 0f ? 1f : dir);
+            _cutsceneWalkSpeed = speed;
+            _moveInput = 0f;
+            _verticalInput = 0f;
+            _facingDir = _cutsceneMoveDir;
+            Vector3 scale = transform.localScale;
+            scale.x = Mathf.Abs(scale.x) * _facingDir;
+            transform.localScale = scale;
+            if (slashVisual != null) slashVisual.enabled = false;
+            if (_branchHighlightSr != null) _branchHighlightSr.enabled = false;
+        }
+
+        public void StopAutoWalk()
+        {
+            _isInCutscene = false;
+            _cutsceneMoveDir = 0f;
+            if (_rb != null) _rb.linearVelocity = new Vector2(0f, _rb.linearVelocity.y);
+        }
 
         public void SetDeadState()
         {
@@ -197,6 +246,13 @@ namespace ProjectRimba.Player
         private float _shortGrabArmLength = 2.60f;
         private float _handRestAngleDeg = 62.06f;
 
+        private readonly RaycastHit2D[] _linecastHits = new RaycastHit2D[16];
+        private readonly Collider2D[] _safeCheckHits = new Collider2D[8];
+        private ContactFilter2D _solidWallFilter;
+        private ContactFilter2D _hazardCheckFilter;
+        private float _grappleBlockedTimer;
+        private Vector2 _initialSpawnPos;
+
         private void Awake()
         {
             _rb = GetComponent<Rigidbody2D>();
@@ -216,7 +272,11 @@ namespace ProjectRimba.Player
 
             if (grappleLine == null) TryGetComponent(out grappleLine);
             if (grappleLine != null) grappleLine.enabled = false;
-            if (slashVisual != null) slashVisual.enabled = false;
+            if (slashVisual != null)
+            {
+                _defaultSlashScale = slashVisual.transform.localScale;
+                slashVisual.enabled = false;
+            }
 
             _defaultGravity = _rb.gravityScale;
             _grappleJoint.enabled = false;
@@ -225,7 +285,15 @@ namespace ProjectRimba.Player
 
             _attackFilter = new ContactFilter2D { useTriggers = true, useLayerMask = true };
             _treeFilter = new ContactFilter2D { useTriggers = true, useLayerMask = false };
-            LastSafePosition = transform.position;
+            _solidWallFilter = new ContactFilter2D
+            {
+                useTriggers = false,
+                useLayerMask = true,
+                layerMask = groundLayers.value & ~grabbableLayers.value
+            };
+            _hazardCheckFilter = new ContactFilter2D { useTriggers = true, useLayerMask = false };
+            _initialSpawnPos = transform.position;
+            LastSafePosition = _initialSpawnPos;
 
             var hlGo = new GameObject("BranchHighlight_Visual");
             _branchHighlightSr = hlGo.AddComponent<SpriteRenderer>();
@@ -282,7 +350,13 @@ namespace ProjectRimba.Player
             }
 
             if (_isDead || Keyboard.current == null || Mouse.current == null) return;
-            if (Time.timeScale <= 0.001f || TutorialZone.IsModalBlockingInput)
+            if (_isInCutscene)
+            {
+                _moveInput = 0f;
+                _verticalInput = 0f;
+                return;
+            }
+            if (Time.timeScale <= 0.001f || TutorialZone.IsModalBlockingInput || StageFlowManager.IsPauseBlockingInput)
             {
                 _moveInput = 0f;
                 _verticalInput = 0f;
@@ -329,12 +403,19 @@ namespace ProjectRimba.Player
                 StartDash();
             }
 
-            if (Mouse.current.leftButton.wasPressedThisFrame && Time.time >= _nextAttackTime)
+            bool pointerOverUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+
+            if (!pointerOverUi && Mouse.current.leftButton.wasPressedThisFrame && Time.time >= _nextAttackTime)
             {
                 PerformAttack();
             }
 
-            if (Mouse.current.rightButton.wasPressedThisFrame)
+            if (Keyboard.current.qKey.wasPressedThisFrame && Time.time >= _nextRoarTime)
+            {
+                TryPerformAumanRimba();
+            }
+
+            if (!pointerOverUi && Mouse.current.rightButton.wasPressedThisFrame)
             {
                 TryStartGrapple();
             }
@@ -353,6 +434,15 @@ namespace ProjectRimba.Player
             if (_isDead)
             {
                 _rb.linearVelocity = new Vector2(Mathf.MoveTowards(_rb.linearVelocity.x, 0f, 12f * Time.fixedDeltaTime), _rb.linearVelocity.y);
+                return;
+            }
+
+            if (_isInCutscene)
+            {
+                IsGrounded = Physics2D.OverlapCircle(_rb.position + groundCheckOffset, groundCheckRadius, groundLayers) != null;
+                _wasGrounded = IsGrounded;
+                _rb.gravityScale = _defaultGravity;
+                _rb.linearVelocity = new Vector2(_cutsceneMoveDir * _cutsceneWalkSpeed, Mathf.Max(_rb.linearVelocity.y, -maxFallSpeed));
                 return;
             }
 
@@ -386,6 +476,7 @@ namespace ProjectRimba.Player
                 else
                 {
                     _dashTimer -= Time.fixedDeltaTime;
+                    _dashStrikeWindowUntil = Time.time + 0.16f;
                     float fallY = _rb.linearVelocity.y;
                     if (!IsGrounded && fallY < -1.5f)
                     {
@@ -409,11 +500,18 @@ namespace ProjectRimba.Player
             {
                 _airJumpAvailable = true;
                 _rb.gravityScale = 3.0f;
-                int wallMask = groundLayers.value & ~grabbableLayers.value;
-                if (Physics2D.Linecast(_rb.position, _grapplePoint, wallMask))
+                if (IsSolidWallBlockingGrapple(_rb.position, _grapplePoint))
                 {
-                    StopGrapple(false);
-                    return;
+                    _grappleBlockedTimer += Time.fixedDeltaTime;
+                    if (_grappleBlockedTimer >= 0.12f)
+                    {
+                        StopGrapple(false);
+                        return;
+                    }
+                }
+                else
+                {
+                    _grappleBlockedTimer = 0f;
                 }
 
                 if (Mathf.Abs(_moveInput) > 0.01f)
@@ -424,7 +522,7 @@ namespace ProjectRimba.Player
                     _rb.AddForce(tangent * (_moveInput * swingPumpForce));
                 }
                 _rb.linearVelocity = Vector2.ClampMagnitude(_rb.linearVelocity, maxSwingSpeed);
-                if (_activeBurningBranch != null)
+                if (_activeBurningBranch != null && _activeBurningBranch.IsBurningActive)
                 {
                     _burningBranchHoldTimer += Time.fixedDeltaTime;
                     float ratio = Mathf.Clamp01(_burningBranchHoldTimer / Mathf.Max(0.2f, _activeBurningBranch.MaxHoldDuration));
@@ -440,6 +538,11 @@ namespace ProjectRimba.Player
                             ph.ApplyBurn();
                         }
                     }
+                }
+                else if (_activeBurningBranch != null)
+                {
+                    _burningBranchHoldTimer = 0f;
+                    _activeBurningBranch.SetHoldProgress(0f);
                 }
                 return;
             }
@@ -505,7 +608,7 @@ namespace ProjectRimba.Player
             float slopeAngle = slopeHit.collider != null ? Vector2.Angle(slopeHit.normal, Vector2.up) : 0f;
             bool onWalkableSlope = IsGrounded && slopeHit.collider != null && slopeAngle > 1f && slopeAngle <= maxSlopeAngle;
 
-            if (IsGrounded && slopeHit.collider != null && slopeAngle < 10f && !slopeHit.collider.TryGetComponent<Hazard>(out _))
+            if (IsGrounded && slopeAngle < 10f && IsPositionSafeForRespawn(slopeHit.collider, _rb.position))
             {
                 LastSafePosition = _rb.position;
             }
@@ -659,6 +762,7 @@ namespace ProjectRimba.Player
             if (IsClimbing) StopClimbing();
 
             _dashTimer = dashDuration;
+            _dashStrikeWindowUntil = Time.time + dashDuration + 0.16f;
             _nextDashTime = Time.time + dashCooldown;
             _rb.gravityScale = _defaultGravity;
             _rb.linearVelocity = new Vector2(_facingDir * dashSpeed, _rb.linearVelocity.y);
@@ -674,6 +778,16 @@ namespace ProjectRimba.Player
             return true;
         }
 
+        private static bool IsLivingEnemy(Collider2D col)
+        {
+            if (col == null) return false;
+            if (col.TryGetComponent(out AxeLumberjack logger) && logger.IsDefeated) return false;
+            if (col.TryGetComponent(out TorchLogger torch) && torch.IsDefeated) return false;
+            if (col.TryGetComponent(out ChainsawLogger chain) && chain.IsDefeated) return false;
+            if (col.TryGetComponent(out ArsonistBoss boss) && boss.IsDefeated) return false;
+            return col.TryGetComponent(out IDamageable _);
+        }
+
         private bool HasPogoTargetBelow()
         {
             _attackFilter.layerMask = enemyLayers | pogoableLayers;
@@ -685,11 +799,7 @@ namespace ProjectRimba.Player
                 if (col == null) continue;
                 int layerBit = 1 << col.gameObject.layer;
                 if (col.TryGetComponent(out Hazard hz) && hz.AllowPogo) return true;
-                if ((enemyLayers.value & layerBit) != 0 && col.TryGetComponent(out IDamageable _))
-                {
-                    if (col.TryGetComponent(out AxeLumberjack logger) && logger.IsDefeated) continue;
-                    return true;
-                }
+                if ((enemyLayers.value & layerBit) != 0 && IsLivingEnemy(col)) return true;
             }
             return false;
         }
@@ -702,9 +812,7 @@ namespace ProjectRimba.Player
             for (int i = 0; i < count; i++)
             {
                 Collider2D col = _hitResults[i];
-                if (col == null) continue;
-                if (col.TryGetComponent(out AxeLumberjack logger) && logger.IsDefeated) continue;
-                if (col.TryGetComponent(out IDamageable _)) return true;
+                if (IsLivingEnemy(col)) return true;
             }
             return false;
         }
@@ -715,7 +823,7 @@ namespace ProjectRimba.Player
             _attackFilter.layerMask = enemyLayers | pogoableLayers;
             int count = Physics2D.OverlapCircle(hitOrigin, PogoCheckRadius, _attackFilter, _hitResults);
             bool hitEnemy = false;
-            bool hitLivingLogger = false;
+            bool hitLivingActor = false;
             bool pogoTriggered = false;
             bool momentumStrike = IsGrappling || (!IsGrounded && Time.time <= _grappleMomentumUntil);
             float dmg = momentumStrike ? attackDamage * 2f : attackDamage;
@@ -725,11 +833,11 @@ namespace ProjectRimba.Player
                 Collider2D col = _hitResults[i];
                 if (col == null) continue;
                 int layerBit = 1 << col.gameObject.layer;
-                if ((enemyLayers.value & layerBit) != 0 && col.TryGetComponent(out IDamageable target))
+                if ((enemyLayers.value & layerBit) != 0 && IsLivingEnemy(col) && col.TryGetComponent(out IDamageable target))
                 {
-                    if (col.TryGetComponent(out AxeLumberjack logger) && !logger.IsDefeated)
+                    if (col.GetComponent<AxeLumberjack>() != null || col.GetComponent<TorchLogger>() != null || col.GetComponent<ChainsawLogger>() != null || col.GetComponent<ArsonistBoss>() != null)
                     {
-                        hitLivingLogger = true;
+                        hitLivingActor = true;
                     }
                     target.TakeDamage(dmg, Vector2.up);
                     hitEnemy = true;
@@ -741,14 +849,12 @@ namespace ProjectRimba.Player
                 }
             }
 
-            if (hitEnemy) ApplyAttackHitFeedback(hitOrigin, hitLivingLogger, momentumStrike);
+            if (hitEnemy) ApplyAttackHitFeedback(hitOrigin, hitLivingActor, momentumStrike);
             if (pogoTriggered) TriggerPogoBounce(hitOrigin, !hitEnemy);
         }
 
         private void PerformAttack()
         {
-            _nextAttackTime = Time.time + attackCooldown;
-
             Vector2 toMouse = _mouseWorldPos - _rb.position;
             Vector2 attackDir;
             if (_verticalInput < -0.5f && !IsGrounded)
@@ -783,23 +889,79 @@ namespace ProjectRimba.Player
             GameJuice.Play(SfxId.Swing, 0.45f);
 
             bool isDownPogoSwing = attackDir == Vector2.down && !IsGrounded;
+            bool isDashStrike = !isDownPogoSwing && (IsDashing || Time.time <= _dashStrikeWindowUntil);
+            bool momentumStrike = IsGrappling || (!IsGrounded && Time.time <= _grappleMomentumUntil);
+
+            float dmg;
+            Vector2 hitOrigin;
+            float hitRadius;
+            bool isComboFinisher = false;
+            float slashScaleMul = 1.0f;
+            Color slashTint = Color.white;
+
             if (isDownPogoSwing)
             {
+                _nextAttackTime = Time.time + attackCooldown;
                 _pogoWindowUntil = Time.time + PogoWindowDuration;
                 _pogoConsumedThisSwing = false;
+                hitOrigin = _rb.position + Vector2.down * PogoCheckOffsetY;
+                hitRadius = PogoCheckRadius;
+                dmg = momentumStrike ? attackDamage * 2f : attackDamage;
+            }
+            else if (isDashStrike)
+            {
+                _dashTimer = 0f;
+                _dashStrikeWindowUntil = 0f;
+                _rb.gravityScale = _defaultGravity;
+                _rb.linearVelocity = new Vector2(_facingDir * dashSpeed * 0.85f, Mathf.Max(_rb.linearVelocity.y, 1.5f));
+                if (TryGetComponent(out PlayerHealth ph)) ph.GrantBriefInvincibility(dashStrikeIFrames);
+
+                _comboStep = 1;
+                _comboResetTime = Time.time + comboResetWindow;
+                _nextAttackTime = Time.time + comboQuickCooldown;
+                hitOrigin = _rb.position + attackDir * (attackRange * 1.2f);
+                hitRadius = attackRadius * 1.35f;
+                dmg = momentumStrike ? dashStrikeDamage * 2f : dashStrikeDamage;
+                slashScaleMul = 1.38f;
+                slashTint = new Color(0.659f, 0.941f, 0.478f, 1f);
+            }
+            else
+            {
+                if (Time.time > _comboResetTime) _comboStep = 0;
+                int step = _comboStep;
+                float baseDmg = step == 0 ? comboHit1Damage : (step == 1 ? comboHit2Damage : comboHit3Damage);
+                dmg = momentumStrike ? baseDmg * 2f : baseDmg;
+
+                if (step >= 2)
+                {
+                    isComboFinisher = true;
+                    hitRadius = attackRadius * 1.35f;
+                    _nextAttackTime = Time.time + comboFinisherCooldown;
+                    _comboStep = 0;
+                    _comboResetTime = 0f;
+                    slashScaleMul = 1.42f;
+                    slashTint = new Color(1f, 0.847f, 0.459f, 1f);
+                }
+                else
+                {
+                    hitRadius = attackRadius;
+                    _nextAttackTime = Time.time + comboQuickCooldown;
+                    _comboStep = step + 1;
+                    _comboResetTime = Time.time + comboResetWindow;
+                    slashScaleMul = step == 1 ? 1.15f : 1.0f;
+                    slashTint = step == 1 ? new Color(1f, 0.94f, 0.82f, 1f) : Color.white;
+                }
+                hitOrigin = _rb.position + attackDir * attackRange;
             }
 
-            Vector2 hitOrigin = isDownPogoSwing ? _rb.position + Vector2.down * PogoCheckOffsetY : _rb.position + attackDir * attackRange;
-            float hitRadius = isDownPogoSwing ? PogoCheckRadius : attackRadius;
-            ShowSlashVisual(hitOrigin, attackDir);
+            ShowSlashVisual(hitOrigin, attackDir, slashScaleMul, slashTint);
 
             _attackFilter.layerMask = enemyLayers | pogoableLayers;
             int count = Physics2D.OverlapCircle(hitOrigin, hitRadius, _attackFilter, _hitResults);
             bool hitEnemy = false;
-            bool hitLivingLogger = false;
+            bool hitLivingActor = false;
             bool pogoTriggered = false;
-            bool momentumStrike = IsGrappling || (!IsGrounded && Time.time <= _grappleMomentumUntil);
-            float dmg = momentumStrike ? attackDamage * 2f : attackDamage;
+            float knockSign = Mathf.Abs(attackDir.x) > 0.1f ? Mathf.Sign(attackDir.x) : _facingDir;
 
             for (int i = 0; i < count; i++)
             {
@@ -807,13 +969,17 @@ namespace ProjectRimba.Player
                 if (col == null) continue;
 
                 int layerBit = 1 << col.gameObject.layer;
-                if ((enemyLayers.value & layerBit) != 0 && col.TryGetComponent(out IDamageable target))
+                if ((enemyLayers.value & layerBit) != 0 && IsLivingEnemy(col) && col.TryGetComponent(out IDamageable target))
                 {
-                    if (col.TryGetComponent(out AxeLumberjack logger) && !logger.IsDefeated)
+                    if (col.GetComponent<AxeLumberjack>() != null || col.GetComponent<TorchLogger>() != null || col.GetComponent<ChainsawLogger>() != null || col.GetComponent<ArsonistBoss>() != null)
                     {
-                        hitLivingLogger = true;
+                        hitLivingActor = true;
                     }
-                    target.TakeDamage(dmg, -attackDir);
+                    target.TakeDamage(dmg, isComboFinisher ? new Vector2(knockSign, 0.15f).normalized : -attackDir);
+                    if (isComboFinisher && col.TryGetComponent(out IKnockbackable kb))
+                    {
+                        kb.ApplyHeavyKnockback(new Vector2(knockSign * 14.5f, 0f), 0.48f, interruptHeavy: false);
+                    }
                     hitEnemy = true;
                 }
 
@@ -823,8 +989,89 @@ namespace ProjectRimba.Player
                 }
             }
 
-            if (hitEnemy) ApplyAttackHitFeedback(hitOrigin, hitLivingLogger, momentumStrike);
+            if (hitEnemy)
+            {
+                ApplyAttackHitFeedback(hitOrigin, hitLivingActor, momentumStrike);
+                if (isComboFinisher)
+                {
+                    TriggerFeedback(0.24f, 0.14f, 0.06f);
+                    GameJuice.Play(SfxId.KoBoom, 0.58f, 0.06f);
+                    GameJuice.Burst(hitOrigin, new Color(1f, 0.847f, 0.459f, 1f), 14, 7.2f, 0.18f);
+                }
+                else if (isDashStrike && hitLivingActor)
+                {
+                    if (_adrenaline != null) _adrenaline.AddAdrenaline(25f);
+                    TriggerFeedback(0.22f, 0.12f, 0.05f);
+                    StyleTracker.RecordStyle("DASH STRIKE!", 150, "dash_strike");
+                }
+            }
             if (pogoTriggered) TriggerPogoBounce(hitOrigin, !hitEnemy);
+        }
+
+        private void TryPerformAumanRimba()
+        {
+            if (_adrenaline == null || !_adrenaline.TrySpendAdrenaline(roarAdrenalineCost)) return;
+
+            _nextRoarTime = Time.time + roarCooldown;
+            _visualSquash = new Vector3(1.30f, 0.80f, 1f);
+            Vector2 center = _rb.position + Vector2.up * 0.6f;
+
+            _attackFilter.layerMask = enemyLayers;
+            int count = Physics2D.OverlapCircle(center, roarRadius, _attackFilter, _hitResults);
+            int hitCount = 0;
+            int reflectedCount = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D col = _hitResults[i];
+                if (col == null) continue;
+
+                float pushSign = col.transform.position.x >= center.x ? 1f : -1f;
+                Vector2 pushDir = new Vector2(pushSign, 0.2f).normalized;
+
+                if (col.GetComponent<AxeProjectile>() != null || col.GetComponent<FireProjectile>() != null || col.GetComponent<AerosolBombProjectile>() != null)
+                {
+                    if (col.TryGetComponent(out IDamageable proj))
+                    {
+                        proj.TakeDamage(1f, pushDir);
+                        reflectedCount++;
+                    }
+                    continue;
+                }
+
+                if (IsLivingEnemy(col) && col.TryGetComponent(out IDamageable target))
+                {
+                    target.TakeDamage(roarDamage, pushDir);
+                    if (col.TryGetComponent(out IKnockbackable kb))
+                    {
+                        kb.ApplyHeavyKnockback(new Vector2(pushSign * 15.5f, 0f), 0.52f, interruptHeavy: true);
+                    }
+                    hitCount++;
+                }
+            }
+
+            SpawnAumanRing(center, roarRadius);
+            GameJuice.Play(SfxId.KoBoom, 0.85f, 0.03f);
+            GameJuice.Play(SfxId.Charge, 0.72f, 0.08f);
+            GameJuice.Burst(center, new Color(1f, 0.85f, 0.42f, 1f), 20, 8.0f, 0.22f);
+            TriggerFeedback(0.32f, 0.20f, 0.055f);
+
+            if (reflectedCount > 0)
+            {
+                StyleTracker.RecordStyle("AUMAN PANTUL!", 300, "roar");
+            }
+            else if (hitCount > 0)
+            {
+                StyleTracker.RecordStyle("AUMAN RIMBA!", 250, "roar");
+            }
+        }
+
+        private static void SpawnAumanRing(Vector2 center, float targetRadius)
+        {
+            var ringGo = new GameObject("Auman_Rimba_Ring");
+            ringGo.transform.position = center;
+            var ring = ringGo.AddComponent<AumanRingVfx>();
+            ring.Initialize(0.6f, targetRadius, 0.26f, new Color(1f, 0.85f, 0.42f, 0.95f));
         }
 
         private void ApplyAttackHitFeedback(Vector2 hitOrigin, bool hitLivingLogger, bool momentumStrike)
@@ -857,24 +1104,70 @@ namespace ProjectRimba.Player
             if (triggerFeedback) TriggerFeedback(0.12f, 0.07f, 0.02f);
         }
 
-        private void ShowSlashVisual(Vector2 origin, Vector2 dir)
+        private void ShowSlashVisual(Vector2 origin, Vector2 dir, float scaleMul = 1f, Color? tint = null)
         {
             if (slashVisual == null) return;
             slashVisual.transform.position = origin;
-            Vector3 s = slashVisual.transform.localScale;
-            slashVisual.transform.localScale = new Vector3(Mathf.Abs(s.x) * _facingDir, Mathf.Abs(s.y), s.z);
+            slashVisual.transform.localScale = new Vector3(
+                Mathf.Abs(_defaultSlashScale.x) * _facingDir * scaleMul,
+                Mathf.Abs(_defaultSlashScale.y) * scaleMul,
+                _defaultSlashScale.z);
             float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
             slashVisual.transform.rotation = Quaternion.Euler(0f, 0f, angle);
             slashVisual.flipY = dir.x < -0.5f;
+            slashVisual.color = tint ?? Color.white;
             slashVisual.enabled = true;
             _slashTimer = 0.09f;
+        }
+
+        private bool IsSolidWallBlockingGrapple(Vector2 from, Vector2 to)
+        {
+            _solidWallFilter.layerMask = groundLayers.value & ~grabbableLayers.value;
+            int hits = Physics2D.Linecast(from, to, _solidWallFilter, _linecastHits);
+            for (int i = 0; i < hits; i++)
+            {
+                Collider2D col = _linecastHits[i].collider;
+                if (col == null || col.isTrigger || col.usedByEffector) continue;
+                if (col.GetComponent<PlatformEffector2D>() != null) continue;
+                if (col.GetComponentInParent<CrumblingPlatform>() != null) continue;
+                return true;
+            }
+            return false;
+        }
+
+        private bool IsPositionSafeForRespawn(Collider2D groundCol, Vector2 pos)
+        {
+            if (groundCol == null || groundCol.TryGetComponent<Hazard>(out _)) return false;
+            if (groundCol.GetComponentInParent<CrumblingPlatform>() != null) return false;
+            if (groundCol.GetComponentInParent<DropLogCrane>() != null) return false;
+
+            if (!Physics2D.Raycast(pos + new Vector2(-0.35f, 0f), Vector2.down, slopeCheckDistance, groundLayers)) return false;
+            if (!Physics2D.Raycast(pos + new Vector2(0.35f, 0f), Vector2.down, slopeCheckDistance, groundLayers)) return false;
+
+            int nearby = Physics2D.OverlapCircle(pos, 0.45f, _hazardCheckFilter, _safeCheckHits);
+            for (int i = 0; i < nearby; i++)
+            {
+                if (_safeCheckHits[i] != null && _safeCheckHits[i].TryGetComponent<Hazard>(out _))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        public Vector2 GetSafeRespawnPosition()
+        {
+            if (LastSafePosition.y > -4f)
+            {
+                return LastSafePosition;
+            }
+            return CheckpointTotem.HasActiveCheckpoint ? CheckpointTotem.ActiveCheckpointPos : _initialSpawnPos;
         }
 
         private Collider2D FindBestBranch()
         {
             _attackFilter.layerMask = grabbableLayers;
             int count = Physics2D.OverlapCircle(_rb.position, EffectiveGrappleRange, _attackFilter, _hitResults);
-            int wallMask = groundLayers.value & ~grabbableLayers.value;
             Collider2D best = null;
             float bestScore = float.MaxValue;
 
@@ -882,7 +1175,7 @@ namespace ProjectRimba.Player
             {
                 Collider2D col = _hitResults[i];
                 if (col == null) continue;
-                if (Physics2D.Linecast(_rb.position, col.transform.position, wallMask)) continue;
+                if (IsSolidWallBlockingGrapple(_rb.position, col.transform.position)) continue;
 
                 float distToMouse = Vector2.Distance(col.transform.position, _mouseWorldPos);
                 if (distToMouse < bestScore)
@@ -907,6 +1200,7 @@ namespace ProjectRimba.Player
             }
 
             IsGrappling = true;
+            _grappleBlockedTimer = 0f;
             CurrentGrappledCollider = branch;
             _activeBurningBranch = branch.GetComponent<BurningBranch>();
             _burningBranchHoldTimer = 0f;
@@ -959,6 +1253,9 @@ namespace ProjectRimba.Player
             ForceStopGrapple();
             if (IsClimbing) StopClimbing();
             _dashTimer = 0f;
+            _dashStrikeWindowUntil = 0f;
+            _comboStep = 0;
+            _comboResetTime = 0f;
             _rb.gravityScale = _defaultGravity;
         }
 
@@ -970,6 +1267,7 @@ namespace ProjectRimba.Player
         private void StopGrapple(bool applyBoost)
         {
             IsGrappling = false;
+            _grappleBlockedTimer = 0f;
             CurrentGrappledCollider = null;
             if (_activeBurningBranch != null)
             {
@@ -1000,6 +1298,67 @@ namespace ProjectRimba.Player
                 _inHitStop = true;
                 _hitStopEndTime = Time.unscaledTime + freezeDuration;
                 Time.timeScale = 0.05f;
+            }
+        }
+    }
+
+    internal class AumanRingVfx : MonoBehaviour
+    {
+        private const int Segments = 24;
+        private LineRenderer _lr;
+        private float _startRadius;
+        private float _endRadius;
+        private float _duration;
+        private float _elapsed;
+        private Color _baseColor;
+
+        private Material _mat;
+
+        public void Initialize(float startRadius, float endRadius, float duration, Color color)
+        {
+            _startRadius = startRadius;
+            _endRadius = endRadius;
+            _duration = Mathf.Max(0.05f, duration);
+            _baseColor = color;
+            _lr = gameObject.AddComponent<LineRenderer>();
+            _lr.useWorldSpace = false;
+            _lr.loop = true;
+            _lr.positionCount = Segments;
+            _lr.startWidth = 0.24f;
+            _lr.endWidth = 0.24f;
+            _lr.sortingOrder = 14;
+            _mat = new Material(Shader.Find("Sprites/Default"));
+            _lr.sharedMaterial = _mat;
+            UpdateRing(0f);
+        }
+
+        private void OnDestroy()
+        {
+            if (_mat != null) Destroy(_mat);
+        }
+
+        private void Update()
+        {
+            _elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(_elapsed / _duration);
+            UpdateRing(t);
+            if (_elapsed >= _duration) Destroy(gameObject);
+        }
+
+        private void UpdateRing(float t)
+        {
+            if (_lr == null) return;
+            float r = Mathf.Lerp(_startRadius, _endRadius, 1f - (1f - t) * (1f - t));
+            Color c = _baseColor;
+            c.a *= 1f - t;
+            _lr.startColor = c;
+            _lr.endColor = c;
+            _lr.startWidth = Mathf.Lerp(0.28f, 0.05f, t);
+            _lr.endWidth = _lr.startWidth;
+            for (int i = 0; i < Segments; i++)
+            {
+                float ang = (i / (float)Segments) * Mathf.PI * 2f;
+                _lr.SetPosition(i, new Vector3(Mathf.Cos(ang) * r, Mathf.Sin(ang) * r, 0f));
             }
         }
     }

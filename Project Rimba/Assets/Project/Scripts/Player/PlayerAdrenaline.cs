@@ -79,5 +79,14 @@ namespace ProjectRimba.Player
             CurrentAdrenaline = Mathf.Min(maxAdrenaline, CurrentAdrenaline + amount);
             OnAdrenalineChanged?.Invoke(CurrentAdrenaline, maxAdrenaline);
         }
+
+        public bool TrySpendAdrenaline(float amount)
+        {
+            if (amount <= 0f || CurrentAdrenaline < amount) return false;
+
+            CurrentAdrenaline -= amount;
+            OnAdrenalineChanged?.Invoke(CurrentAdrenaline, maxAdrenaline);
+            return true;
+        }
     }
 }

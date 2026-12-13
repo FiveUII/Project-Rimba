@@ -9,7 +9,7 @@ namespace ProjectRimba.Enemy
     /// Elite logger with telegraphed RevUp -> high-speed Rush -> vulnerable Stall cycle.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
-    public class ChainsawLogger : MonoBehaviour, IDamageable
+    public class ChainsawLogger : MonoBehaviour, IDamageable, IKnockbackable
     {
         private enum State { Patrol, RevUp, Rush, Stall, Defeated }
 
@@ -25,6 +25,7 @@ namespace ProjectRimba.Enemy
         [SerializeField] private float detectRange = 10.5f;
         [SerializeField] private float revUpDuration = 0.90f;
         [SerializeField] private float rushDuration = 0.90f;
+        [SerializeField] private float rushDamage = 2f;
         [SerializeField] private float stallDuration = 1.50f;
         [SerializeField] private float stallDamageMultiplier = 1.25f;
 
@@ -52,11 +53,16 @@ namespace ProjectRimba.Enemy
         private Vector3 _visualOrigin;
         private Color _baseColor = Color.white;
         private float _koSlideVelX;
+        private float _dominoTimer;
         private Coroutine _hitFlashRoutine;
         private int _groundLayer;
+        private int _enemyLayer;
         private int _playerLayer;
         private ContactFilter2D _groundFilter;
         private readonly RaycastHit2D[] _hits = new RaycastHit2D[4];
+        private readonly Collider2D[] _dominoHits = new Collider2D[8];
+        private readonly GameObject[] _dominoHitObjs = new GameObject[4];
+        private int _dominoHitIdCount;
 
         private static readonly Color RevColor = new Color(1f, 0.72f, 0.40f, 1f);
         private static readonly Color StallColor = new Color(0.75f, 0.78f, 0.82f, 1f);
@@ -74,6 +80,7 @@ namespace ProjectRimba.Enemy
             }
 
             _groundLayer = LayerMask.NameToLayer("Ground");
+            _enemyLayer = LayerMask.NameToLayer("Enemy");
             _playerLayer = LayerMask.NameToLayer("PlayerBody");
             _groundFilter = new ContactFilter2D
             {
@@ -86,6 +93,29 @@ namespace ProjectRimba.Enemy
         private void Update()
         {
             _currentMoveSpeed = 0f;
+            if (_dominoTimer > 0f && Mathf.Abs(_koSlideVelX) > 0.1f)
+            {
+                EnemyCombatHelper.StepDominoSlide(
+                    this,
+                    _enemyLayer,
+                    _groundFilter,
+                    _hits,
+                    _dominoHits,
+                    _dominoHitObjs,
+                    ref _dominoHitIdCount,
+                    ref _koSlideVelX,
+                    ref _dominoTimer,
+                    _state != State.Defeated,
+                    45f,
+                    15f,
+                    (dmg, norm) => TakeDamage(dmg, norm));
+                if (_state == State.Defeated)
+                {
+                    UpdateAnimator();
+                    return;
+                }
+            }
+
             switch (_state)
             {
                 case State.Patrol:
@@ -139,15 +169,17 @@ namespace ProjectRimba.Enemy
                         _facingDir = -_facingDir;
                         _patrolPauseTimer = patrolPauseDuration;
                     }
-                    else if (nextX >= maxX)
+                    else if (_facingDir > 0 && nextX >= maxX)
                     {
-                        transform.position = new Vector3(maxX, transform.position.y, transform.position.z);
+                        if (transform.position.x < maxX)
+                            transform.position = new Vector3(maxX, transform.position.y, transform.position.z);
                         _facingDir = -1;
                         _patrolPauseTimer = patrolPauseDuration;
                     }
-                    else if (nextX <= minX)
+                    else if (_facingDir < 0 && nextX <= minX)
                     {
-                        transform.position = new Vector3(minX, transform.position.y, transform.position.z);
+                        if (transform.position.x > minX)
+                            transform.position = new Vector3(minX, transform.position.y, transform.position.z);
                         _facingDir = 1;
                         _patrolPauseTimer = patrolPauseDuration;
                     }
@@ -230,7 +262,7 @@ namespace ProjectRimba.Enemy
                 Collider2D hit = Physics2D.OverlapBox(boxCenter, new Vector2(1.5f, 2.2f), 0f, 1 << _playerLayer);
                 if (hit != null && hit.TryGetComponent(out IDamageable target))
                 {
-                    target.TakeDamage(1f, new Vector2(_facingDir, 0.3f).normalized);
+                    target.TakeDamage(rushDamage, new Vector2(_facingDir, 0.3f).normalized);
                 }
             }
 
@@ -274,8 +306,50 @@ namespace ProjectRimba.Enemy
             if (_stateTimer <= 0f)
             {
                 if (_sprite != null && _hitFlashRoutine == null) _sprite.color = _baseColor;
+                _startPos = transform.position;
+                _patrolPauseTimer = patrolPauseDuration;
+                if (playerTorso != null)
+                {
+                    _facingDir = playerTorso.position.x >= transform.position.x ? 1 : -1;
+                    ApplyFacing();
+                }
                 _state = State.Patrol;
             }
+        }
+
+        public void ApplyHeavyKnockback(Vector2 velocity, float dominoDuration, bool interruptHeavy = false)
+        {
+            if (_state == State.Defeated)
+            {
+                if (Mathf.Abs(velocity.x) > Mathf.Abs(_koSlideVelX)) _koSlideVelX = velocity.x;
+                _dominoTimer = Mathf.Max(_dominoTimer, dominoDuration);
+                _dominoHitIdCount = 0;
+                return;
+            }
+
+            if (_state == State.Rush)
+            {
+                if (!interruptHeavy) return;
+                if (_sprite != null)
+                {
+                    _sprite.transform.localPosition = _visualOrigin;
+                    if (_hitFlashRoutine == null) _sprite.color = _baseColor;
+                }
+                EnterStall(hitWall: false);
+            }
+            else if (_state == State.RevUp && interruptHeavy)
+            {
+                if (_sprite != null)
+                {
+                    _sprite.transform.localPosition = _visualOrigin;
+                    if (_hitFlashRoutine == null) _sprite.color = _baseColor;
+                }
+                EnterStall(hitWall: false);
+            }
+
+            _koSlideVelX = velocity.x * 0.65f;
+            _dominoTimer = Mathf.Max(_dominoTimer, dominoDuration);
+            _dominoHitIdCount = 0;
         }
 
         public void TakeDamage(float amount, Vector2 hitNormal)
@@ -298,6 +372,7 @@ namespace ProjectRimba.Enemy
                 }
                 if (_sprite != null)
                 {
+                    _sprite.transform.localPosition = _visualOrigin;
                     _sprite.color = hasAnim ? new Color(0.85f, 0.80f, 0.80f, 1f) : new Color(0.45f, 0.38f, 0.38f, 0.75f);
                     if (!hasAnim)
                     {
@@ -305,7 +380,11 @@ namespace ProjectRimba.Enemy
                         _sprite.transform.localPosition = new Vector3(0f, 0.65f, 0f);
                     }
                 }
-                _koSlideVelX = (Mathf.Abs(hitNormal.x) > 0.1f ? Mathf.Sign(hitNormal.x) : -_facingDir) * 3.8f;
+                float knockSpeed = (Mathf.Abs(hitNormal.x) > 0.1f ? Mathf.Sign(hitNormal.x) : -_facingDir) * 3.8f;
+                if (_dominoTimer <= 0f || Mathf.Abs(knockSpeed) > Mathf.Abs(_koSlideVelX))
+                {
+                    _koSlideVelX = knockSpeed;
+                }
                 GameJuice.Play(SfxId.KoBoom, 0.85f);
                 GameJuice.Burst(transform.position + Vector3.up * 1.4f, new Color(1f, 0.68f, 0.25f, 1f), 18, 7f, 0.18f);
                 StyleTracker.RecordEnemyDefeated();

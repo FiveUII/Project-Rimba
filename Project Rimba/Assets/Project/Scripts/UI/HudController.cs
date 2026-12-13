@@ -404,7 +404,7 @@ namespace ProjectRimba.UI
             rect.anchorMin = new Vector2(1f, 1f);
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 1f);
-            rect.anchoredPosition = new Vector2(-32f, -28f);
+            rect.anchoredPosition = new Vector2(-32f, -92f);
             rect.sizeDelta = new Vector2(520f, 40f);
 
             _stylePopupText = go.AddComponent<Text>();

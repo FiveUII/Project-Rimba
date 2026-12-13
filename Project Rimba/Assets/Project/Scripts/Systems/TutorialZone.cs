@@ -16,6 +16,7 @@ namespace ProjectRimba.Systems
         [SerializeField] private string tutorialId = string.Empty;
         [SerializeField] private string modalTitle = string.Empty;
         [SerializeField] private bool showCenterModal = true;
+        [SerializeField] private bool requireHornbillUnlocked;
         [SerializeField] private string keyBadge = "A / D";
         [SerializeField] private string messageText = string.Empty;
         [SerializeField] private string afterPythonKeyBadge = string.Empty;
@@ -40,6 +41,8 @@ namespace ProjectRimba.Systems
         [SerializeField] private Vector2 highlightWorldPos;
         [SerializeField] private Vector2 highlightSize = new Vector2(2.2f, 2.2f);
         [SerializeField] private Color highlightColor = new Color(1f, 0.847f, 0.459f, 1f);
+        [SerializeField] private Transform highlightTarget;
+        [SerializeField] private Vector2 highlightTargetOffset;
 
         [Header("Center Tutorial Modal Binding")]
         [SerializeField] private GameObject modalRoot;
@@ -254,6 +257,7 @@ namespace ProjectRimba.Systems
         private void ActivateForPlayer(Collider2D other)
         {
             if (!other.TryGetComponent(out OrangutanController player)) return;
+            if (requireHornbillUnlocked && !player.HasHornbillSkill) return;
 
             _activeZone = this;
             _lastUnlocked = player.HasPythonSkill;
@@ -271,7 +275,8 @@ namespace ProjectRimba.Systems
             }
             else if (useCameraFocus)
             {
-                _camFollow.SetTutorialFocus(focusWorldPoint, focusOrthoSize, focusBlend);
+                Vector2 focusPt = highlightTarget != null ? GetHighlightWorldPos() : focusWorldPoint;
+                _camFollow.SetTutorialFocus(focusPt, focusOrthoSize, focusBlend);
             }
             else
             {
@@ -318,7 +323,7 @@ namespace ProjectRimba.Systems
 
             if (useTargetHighlight)
             {
-                ShowTargetHighlight(highlightWorldPos, highlightSize, highlightColor);
+                ShowTargetHighlight(GetHighlightWorldPos(), highlightSize, highlightColor);
             }
             else
             {
@@ -328,6 +333,8 @@ namespace ProjectRimba.Systems
             Time.timeScale = 0f;
             Time.fixedDeltaTime = 0.02f;
         }
+
+        private Vector2 GetHighlightWorldPos() => highlightTarget != null ? (Vector2)highlightTarget.position + highlightTargetOffset : highlightWorldPos;
 
         private static void EnsureHighlightRig()
         {

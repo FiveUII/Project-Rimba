@@ -109,6 +109,9 @@ namespace ProjectRimba.Editor
 
             var structBackGo = CreateTilemapLayer("Structure_Back_Tilemap", gridGo.transform, 0, -3);
             var structBackTm = structBackGo.GetComponent<Tilemap>();
+            var caveBackGo = CreateTilemapLayer("Cave_Back_Tilemap", gridGo.transform, 0, -5);
+            var caveBackTm = caveBackGo.GetComponent<Tilemap>();
+            caveBackTm.color = new Color(0.34f, 0.30f, 0.32f, 1f);
             var foliageBackGo = CreateTilemapLayer("Foliage_Back_Tilemap", gridGo.transform, 0, -1);
             foliageBackGo.transform.localPosition = new Vector3(0f, -0.0625f, 0f);
             var foliageBackTm = foliageBackGo.GetComponent<Tilemap>();
@@ -137,8 +140,8 @@ namespace ProjectRimba.Editor
             pe.useOneWay = true;
             pe.surfaceArc = 160f;
 
-            PaintStageGeometry(groundTm, oneWayTm, structBackTm, foliageBackTm, foliageFrontTm, tiles);
-            foreach (var tm in new[] { groundTm, oneWayTm, structBackTm, foliageBackTm, foliageFrontTm })
+            PaintStageGeometry(groundTm, oneWayTm, structBackTm, caveBackTm, foliageBackTm, foliageFrontTm, tiles);
+            foreach (var tm in new[] { groundTm, oneWayTm, structBackTm, caveBackTm, foliageBackTm, foliageFrontTm })
             {
                 tm.CompressBounds();
                 tm.RefreshAllTiles();
@@ -166,7 +169,7 @@ namespace ProjectRimba.Editor
             ppc.gridSnapping = PixelPerfectCamera.GridSnapping.UpscaleRenderTexture;
 
             var camFollow = camGo.AddComponent<CameraFollow2D>();
-            camFollow.SetBounds(15f, 419f, 3.5f, 24f);
+            camFollow.SetBounds(15f, 419f, 3.5f, 30f);
 
             var bgSprite = LoadSprite(ArtRoot + "/Backgrounds/bg_stage1_plate.png");
             for (int i = -1; i <= 1; i++)
@@ -194,8 +197,8 @@ namespace ProjectRimba.Editor
             PlaceTree("Tree_ZonaC_180", new Vector3(180.0f, 3f, 0f), treeSprite, grabLayer, withBranch: true, flipX: true);
             PlaceTree("Tree_ZonaC_216", new Vector3(216.5f, 3f, 0f), treeSprite, grabLayer, withBranch: true, flipX: true);
             PlaceTree("Tree_C6_Launch", new Vector3(342.0f, 4f, 0f), treeSprite, grabLayer, withBranch: true, flipX: true);
-            PlaceTree("Tree_SummitArena_Grapple", new Vector3(416.5f, 6f, 0f), treeV2Sprite, grabLayer, withBranch: true, treeV2Branch, trunkOffsetX: 0f);
-            PlaceTree("Tree_ZonaC_End", new Vector3(427.5f, 6f, 0f), treeV2Sprite, grabLayer, withBranch: false, treeV2Branch, trunkOffsetX: 0f);
+            PlaceTree("Tree_SummitArena_Grapple", new Vector3(416.5f, 15f, 0f), treeV2Sprite, grabLayer, withBranch: true, treeV2Branch, trunkOffsetX: 0f);
+            PlaceTree("Tree_ZonaC_End", new Vector3(427.5f, 15f, 0f), treeV2Sprite, grabLayer, withBranch: false, treeV2Branch, trunkOffsetX: 0f);
 
             PlaceClimbableCliffRoots("CliffRoot_ZonaA_Left", new Vector2(21.55f, 3.6f), new Vector2(1.1f, 5.2f), 1);
             PlaceClimbableCliffRoots("CliffRoot_ZonaA_Right", new Vector2(38.45f, 3.6f), new Vector2(1.1f, 5.2f), -1);
@@ -204,6 +207,7 @@ namespace ProjectRimba.Editor
             PlaceClimbableCliffRoots("CliffRoot_ZonaC_End", new Vector2(241.55f, 2.85f), new Vector2(1.1f, 6.7f), 1);
             PlaceClimbableCliffRoots("CliffRoot_C6_Entry", new Vector2(311.55f, 2.35f), new Vector2(1.1f, 5.7f), 1);
             PlaceClimbableCliffRoots("CliffRoot_C6_SummitApproach", new Vector2(368.55f, 2.85f), new Vector2(1.1f, 6.7f), 1);
+            PlaceClimbableCliffRoots("CliffRoot_S1_CaveChimney", new Vector2(386.55f, 10.6f), new Vector2(1.1f, 11.2f), 1);
 
             // --- Open-Truss Warehouse Grapple Rafters + Warm Lamp Accents & Sawmill Decor ---
             PlaceWarehouseRafterGrapple("Grapple_Rafter_B1_Left", new Vector3(83.5f, 7.0f, 0f), grabLayer, protoSprites, lampOffset: new Vector3(-1.3f, 5.5f, 0f), roofY: 14.0f);
@@ -244,6 +248,7 @@ namespace ProjectRimba.Editor
             PlaceThornCluster("Thorns_ZonaA_SafePogo", 41, 44, 0f, thornA, thornB);
             PlaceThornCluster("Thorns_ZonaC_Pillar", 168, 169, 2f, thornA, thornB);
             PlaceThornCluster("Thorns_ZonaC_CraneTrench", 190, 195, 1f, thornA, thornB);
+            PlaceThornCluster("Thorns_S1_Cave", 375, 377, 4f, thornA, thornB);
 
             // --- Indonesian Stilt Logger Huts (native 160x104 human-proportioned side-view) ---
             var hutSprite = LoadSprite(ArtRoot + "/Environment/stilt_hut.png");
@@ -261,13 +266,14 @@ namespace ProjectRimba.Editor
             PlaceBreakableCrate("Crate_C5_HutRoof", new Vector3(251.5f, 10.80f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
             PlaceBreakableCrate("Crate_C6_Lower", new Vector3(314.5f, 3.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 30f, heal: false);
             PlaceBreakableCrate("Crate_C6_HighStash", new Vector3(320.0f, 7.82f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
-            PlaceBreakableCrate("Crate_PreSummit", new Vector3(387.5f, 4.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 60f, heal: true);
+            PlaceBreakableCrate("Crate_S1_HillSummit", new Vector3(380.5f, 14.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
+            PlaceBreakableCrate("Crate_PreSummit", new Vector3(384.8f, 4.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 60f, heal: true);
 
             // --- Checkpoint Totems ---
             PlaceCheckpointTotem("Checkpoint_WH_Entry", new Vector3(72.0f, 1.94f, 0f), protoSprites);
             PlaceCheckpointTotem("Checkpoint_ZonaC", new Vector3(145.5f, 1.94f, 0f), protoSprites);
             PlaceCheckpointTotem("Checkpoint_ZonaC_Mid", new Vector3(245.5f, 4.94f, 0f), protoSprites);
-            PlaceCheckpointTotem("Checkpoint_Summit_Gate", new Vector3(384.5f, 4.94f, 0f), protoSprites);
+            PlaceCheckpointTotem("Checkpoint_Summit_Gate", new Vector3(391.8f, 14.94f, 0f), protoSprites);
 
             // --- Warehouse Doors, Charge-Roll Logs, Pogo Buzzsaws & Drop-Log Cranes ---
             PlaceBreakableBarrier("Breakable_Door_1F", new Vector3(76.5f, 3.5f, 0f), LoadSprite(ArtRoot + "/Environment/breakable_door.png"),
@@ -283,7 +289,7 @@ namespace ProjectRimba.Editor
                 enemyLayer, groundLayer, allowMeleeHits: true, rollDir: 1, maxRollDistance: 11f, dropOnEdge: true);
             PlacePushableLogBarrier("PushLog_C6_Upper", new Vector3(333.5f, 8.875f, 0f), protoSprites["proto_roll_log"],
                 enemyLayer, groundLayer, allowMeleeHits: true, rollDir: -1, maxRollDistance: 14f, dropOnEdge: true);
-            PlacePushableLogBarrier("PushLog_Summit", new Vector3(397.5f, 7.0f, 0f), protoSprites["proto_roll_log"],
+            PlacePushableLogBarrier("PushLog_Summit", new Vector3(397.5f, 16.0f, 0f), protoSprites["proto_roll_log"],
                 enemyLayer, groundLayer, allowMeleeHits: true, rollDir: 1, maxRollDistance: 16f, dropOnEdge: false);
 
             PlaceTrackBuzzsaw("Buzzsaw_WH_B2", new Vector3(107.5f, 2.55f, 0f), new Vector2(-2.2f, 0f), new Vector2(2.2f, 0f), 3.8f, protoSprites);
@@ -296,17 +302,16 @@ namespace ProjectRimba.Editor
                 roofY: 14.0f, bundleWidth: 3.2f, useTargetLandingY: false, targetLandingY: 2.5f, enemyLayer, groundLayer, protoSprites);
             PlaceDropLogCrane("Crane_ZonaC_Bridge", knotWorldPos: new Vector3(189.2f, 4.6f, 0f), bundleWorldPos: new Vector3(193.0f, 6.4f, 0f),
                 roofY: 10.2f, bundleWidth: 5.6f, useTargetLandingY: true, targetLandingY: 2.6f, enemyLayer, groundLayer, protoSprites);
-            PlaceDropLogCrane("Crane_Summit_Ambush", knotWorldPos: new Vector3(408.5f, 10.6f, 0f), bundleWorldPos: new Vector3(408.5f, 12.4f, 0f),
-                roofY: 16.2f, bundleWidth: 3.6f, useTargetLandingY: false, targetLandingY: 6.5f, enemyLayer, groundLayer, protoSprites);
+            PlaceDropLogCrane("Crane_Summit_Ambush", knotWorldPos: new Vector3(408.5f, 19.6f, 0f), bundleWorldPos: new Vector3(408.5f, 21.4f, 0f),
+                roofY: 25.2f, bundleWidth: 3.6f, useTargetLandingY: false, targetLandingY: 15.5f, enemyLayer, groundLayer, protoSprites);
 
-            // --- Crumbling Timber Bridge & Gorge Platforms ---
+            // --- Crumbling Timber Bridge & Weathered Pilings ---
             Sprite plankSprite = tiles["wood_stair_plank"].sprite;
             PlaceCrumblingPlatform("Crumble_C5_1", new Vector3(266.0f, 4.79f, 0f), 3, plankSprite, groundLayer);
-            PlaceCrumblingPlatform("Crumble_C5_2", new Vector3(271.5f, 5.29f, 0f), 3, plankSprite, groundLayer);
+            PlaceCrumblingPlatform("Crumble_C5_2", new Vector3(271.5f, 5.79f, 0f), 3, plankSprite, groundLayer);
             PlaceCrumblingPlatform("Crumble_C5_3", new Vector3(275.5f, 4.79f, 0f), 2, plankSprite, groundLayer);
             PlaceCrumblingPlatform("Crumble_C5_4", new Vector3(290.5f, 4.79f, 0f), 3, plankSprite, groundLayer);
-            PlaceCrumblingPlatform("Crumble_C5_5", new Vector3(296.0f, 5.29f, 0f), 3, plankSprite, groundLayer);
-            PlaceCrumblingPlatform("Crumble_C6_Gorge", new Vector3(358.0f, 3.79f, 0f), 3, plankSprite, groundLayer);
+            PlaceCrumblingPlatform("Crumble_C5_5", new Vector3(296.0f, 5.79f, 0f), 3, plankSprite, groundLayer);
 
             // --- Pitfalls & Chasm Abyss Shadows ---
             PlacePitfall("Pitfall_ZonaC_Chasm1", new Vector3(169.0f, -5f, 0f), new Vector2(14f, 3f));
@@ -343,12 +348,12 @@ namespace ProjectRimba.Editor
             PlaceAxeLogger("AxeLogger_C6_Mid", new Vector3(328.5f, 4f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
             PlaceAxeLogger("AxeLogger_C6_Upper", new Vector3(326.0f, 7.875f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 2.2f);
             PlaceAxeLogger("AxeLogger_C6_Exit", new Vector3(344.0f, 4f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 0f);
-            PlaceAxeLogger("AxeLogger_C6_Gatekeeper", new Vector3(376.5f, 5f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
+            PlaceAxeLogger("AxeLogger_C6_Gatekeeper", new Vector3(381.0f, 5f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
 
-            var summitW1A = PlaceAxeLogger("AxeLogger_Summit_W1_A", new Vector3(403.0f, 6f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
-            var summitW1B = PlaceAxeLogger("AxeLogger_Summit_W1_B", new Vector3(410.5f, 6f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
-            var summitW2A = PlaceAxeLogger("AxeLogger_Summit_W2_A", new Vector3(401.5f, 6f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
-            var summitW2B = PlaceAxeLogger("AxeLogger_Summit_W2_B", new Vector3(412.5f, 6f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
+            var summitW1A = PlaceAxeLogger("AxeLogger_Summit_W1_A", new Vector3(403.0f, 15f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
+            var summitW1B = PlaceAxeLogger("AxeLogger_Summit_W1_B", new Vector3(410.5f, 15f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
+            var summitW2A = PlaceAxeLogger("AxeLogger_Summit_W2_A", new Vector3(401.5f, 15f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
+            var summitW2B = PlaceAxeLogger("AxeLogger_Summit_W2_B", new Vector3(412.5f, 15f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
 
             PlaceSummitAmbushArena(
                 new[] { summitW1A.GetComponent<AxeLumberjack>(), summitW1B.GetComponent<AxeLumberjack>() },
@@ -357,13 +362,14 @@ namespace ProjectRimba.Editor
 
             // --- Goal Zone & HUD / StageFlow ---
             var goalGo = new GameObject("Goal_Zone");
-            goalGo.transform.position = new Vector3(430.5f, 7.5f, 0f);
+            goalGo.transform.position = new Vector3(430.5f, 16.5f, 0f);
             var goalCol = goalGo.AddComponent<BoxCollider2D>();
             goalCol.isTrigger = true;
             goalCol.size = new Vector2(3f, 5f);
             var goalZone = goalGo.AddComponent<GoalZone>();
 
-            var tutUi = WireHudAndFlow(heroGo, goalZone);
+            var tutUi = WireHudAndFlow(heroGo, goalZone, nextSceneName: "Stage_1_2", nextButtonLabel: "NEXT: STAGE 1-2");
+            PlaceMapBoundaries(0.0f, 434.0f, groundLayer);
 
             // --- Stage 1 Tutorial Trigger Prompts (Translucent Card + World Highlight + Upper-Center Reminder) ---
             Color goldHl = new Color(1f, 0.847f, 0.459f, 1f);
@@ -377,7 +383,7 @@ namespace ProjectRimba.Editor
             PlaceTutorialZone("Tut_01b_Jump", "TUTORIAL - LOMPAT", true,
                 new Vector2(11.5f, 3.0f), new Vector2(4.5f, 5f),
                 "SPACE", "Tekan [SPACE] untuk melompat melewati duri. Tahan lebih lama agar lompatan lebih tinggi!",
-                tutUi, useHighlight: true, highlightPos: new Vector2(14.5f, 2.55f), highlightSize: new Vector2(2.2f, 1.4f), highlightColor: hazardHl);
+                tutUi, useHighlight: true, highlightPos: new Vector2(15.0f, 2.5f), highlightSize: new Vector2(2.4f, 1.4f), highlightColor: hazardHl);
             PlaceTutorialZone("Tut_02_ClimbCliff", "TUTORIAL - PANJAT AKAR TEBING", true,
                 new Vector2(19.5f, 3.5f), new Vector2(5f, 6f),
                 "TAHAN W", "Dekati akar tebing dan tahan [W] untuk memanjat naik!",
@@ -387,12 +393,13 @@ namespace ProjectRimba.Editor
                 new Vector2(28.5f, 6.0f), new Vector2(5f, 6f),
                 "KLIK KIRI", "Tekan [Klik Kiri] untuk menyerang penebang di depanmu!",
                 tutUi, useFocus: true, focusPoint: new Vector2(32.5f, 6.2f), focusOrtho: 6.8f,
-                useHighlight: true, highlightPos: new Vector2(33.5f, 6.5f), highlightSize: new Vector2(2.4f, 3.2f), highlightColor: goldHl);
+                useHighlight: true, highlightPos: new Vector2(33.5f, 6.6f), highlightSize: new Vector2(2.4f, 3.2f), highlightColor: goldHl,
+                highlightTarget: plateauLogger.transform, highlightTargetOffset: new Vector2(0f, 1.6f));
             PlaceTutorialZone("Tut_03_AttackPogo", "TUTORIAL - POGO ATTACK", true,
                 new Vector2(40.5f, 3.5f), new Vector2(6f, 6f),
                 "KLIK KIRI (DI UDARA)", "Saat jatuh di atas duri sawit, tekan [Klik Kiri] untuk melenting ke atas!",
                 tutUi, useFocus: true, focusPoint: new Vector2(42.5f, 2.0f), focusOrtho: 6.8f,
-                useHighlight: true, highlightPos: new Vector2(43.0f, 0.55f), highlightSize: new Vector2(4.4f, 1.4f), highlightColor: hazardHl);
+                useHighlight: true, highlightPos: new Vector2(43.0f, 0.5f), highlightSize: new Vector2(4.4f, 1.4f), highlightColor: hazardHl);
             PlaceTutorialZone("Tut_04a_Heal", "TUTORIAL - HEAL (PULIHKAN HP)", true,
                 new Vector2(53.5f, 4.5f), new Vector2(5f, 6f),
                 "TAHAN E", "Jika HP berkurang dan bar adrenalin cukup, tahan [E] untuk memulihkan HP!",
@@ -400,8 +407,8 @@ namespace ProjectRimba.Editor
             PlaceTutorialZone("Tut_04b_Grapple", "TUTORIAL - AYUNAN DAHAN", true,
                 new Vector2(61.0f, 4.5f), new Vector2(6f, 8f),
                 "TAHAN KLIK KANAN", "Arahkan kursor ke dahan pohon, lalu tahan [Klik Kanan] untuk berayun!",
-                tutUi, useFocus: true, focusPoint: new Vector2(62.5f, 6.8f), focusOrtho: 7.4f,
-                useHighlight: true, highlightPos: new Vector2(63.6f, 9.0f), highlightSize: new Vector2(2.6f, 2.4f), highlightColor: mossHl);
+                tutUi, useFocus: true, focusPoint: new Vector2(63.35f, 9.2f), focusOrtho: 7.6f,
+                useHighlight: true, highlightPos: new Vector2(63.35f, 11.95f), highlightSize: new Vector2(2.4f, 2.2f), highlightColor: mossHl);
             PlaceTutorialZone("Tut_05_BreakWarehouseDoor", "GUDANG PEMBALAKAN", false,
                 new Vector2(73.5f, 4.5f), new Vector2(5f, 6f),
                 "KLIK KIRI", "Dobrak pintu gudang kayu di depan dengan seranganmu!",
@@ -432,7 +439,7 @@ namespace ProjectRimba.Editor
                 afterPyBadge: "SHIFT",
                 afterPyMsg: "Seruduk gelondongan kayu di depan untuk membuka jalan keluar gudang!",
                 useAfterPyFocus: true, afterPyFocusPoint: new Vector2(137.5f, 10.5f), afterPyOrtho: 7.8f,
-                useHighlight: true, highlightPos: new Vector2(128.5f, 10.6f), highlightSize: new Vector2(3.6f, 3.4f), highlightColor: mossHl);
+                useHighlight: true, highlightPos: new Vector2(130.0f, 10.5f), highlightSize: new Vector2(3.6f, 3.4f), highlightColor: mossHl);
             PlaceTutorialZone("Tut_10_ZonaCPython", "TUTORIAL - PYTHON WHIP GRAPPLE", true,
                 new Vector2(158.0f, 4.5f), new Vector2(7f, 6f),
                 "TAHAN KLIK KANAN", "Jangkauan ayunan Piton lebih jauh! Tahan [Klik Kanan] ke dahan di atas jurang.",
@@ -450,14 +457,14 @@ namespace ProjectRimba.Editor
             Debug.Log("[Stage1_1Builder] Built and saved Stage_1_1.unity successfully.");
         }
 
-        private static void PaintStageGeometry(Tilemap ground, Tilemap oneWay, Tilemap structBack, Tilemap foliageBack, Tilemap foliageFront, Dictionary<string, Tile> t)
+        private static void PaintStageGeometry(Tilemap ground, Tilemap oneWay, Tilemap structBack, Tilemap caveBack, Tilemap foliageBack, Tilemap foliageFront, Dictionary<string, Tile> t)
         {
             static bool SkipFloorFoliage(int x)
             {
                 if ((x >= 14 && x <= 15) || (x >= 41 && x <= 44) || (x >= 168 && x <= 169) || (x >= 190 && x <= 195)) return true; // thorns
                 if ((x >= 49 && x <= 59) || (x >= 148 && x <= 158) || (x >= 246 && x <= 257)) return true; // stilt huts
-                if (x == 7 || x == 8 || x == 67 || x == 68 || (x >= 71 && x <= 74) || x == 140 || x == 141 || x == 177 || x == 178 || x == 198 || x == 199 || x == 245 || x == 246 || (x >= 384 && x <= 388)) return true; // floor props
-                if (x == 21 || x == 38 || x == 47 || x == 229 || x == 241 || x == 311 || x == 368) return true; // climbable cliff roots
+                if (x == 7 || x == 8 || x == 67 || x == 68 || (x >= 71 && x <= 74) || x == 140 || x == 141 || x == 177 || x == 178 || x == 198 || x == 199 || x == 245 || x == 246 || (x >= 372 && x <= 390)) return true; // floor props & hill cave
+                if (x == 21 || x == 38 || x == 47 || x == 229 || x == 241 || x == 311 || x == 368 || x == 386) return true; // climbable cliff roots
                 if (x >= 76 && x <= 146) return true; // warehouse + outside exit zone
                 if (x == 26 || x == 27 || x == 61 || x == 62 || x == 157 || x == 180 || x == 216 || x == 217 || x == 342 || x == 416 || (x >= 427 && x <= 428)) return true; // tree trunks
                 if (x >= 202 && x <= 211) return true; // outpost buzzsaw & watchtower
@@ -498,6 +505,9 @@ namespace ProjectRimba.Editor
                     ground.SetTile(new Vector3Int(x, y, 0), t["deep_earth"]);
                 if (decorate) DecorateFlat(x, topY + 1);
             }
+
+            // Seamless Left Entry Runway (-6..-1)
+            for (int x = -6; x <= -1; x++) FillColumn(x, 0, decorate: false);
 
             // ZONA A (x = 0..75): Spacious Opening Glade, Rooted Plateau, Safe Pogo Pit, Rest Camp Terrace & Warehouse Approach
             for (int x = 0; x <= 10; x++) FillColumn(x, 0);
@@ -594,9 +604,13 @@ namespace ProjectRimba.Editor
             // B1 Cover Timber Block (x = 80, y = 2)
             ground.SetTile(new Vector3Int(80, 2, 0), t["wood_deck"]);
 
-            // B2 Clean Unobstructed Stairs (clear of Crane_WH_B2 drop lane at x = 116.8!)
+            // B2 Clean Unobstructed Stairs (clear of Crane_WH_B2 drop lane at x = 116.8) with grounded supports
             for (int x = 110; x <= 111; x++) oneWay.SetTile(new Vector3Int(x, 4, 0), t["wood_stair_plank"]);
             for (int x = 112; x <= 114; x++) oneWay.SetTile(new Vector3Int(x, 6, 0), t["wood_stair_plank"]);
+            structBack.SetTile(new Vector3Int(110, 2, 0), t["stilt_post_base"]);
+            for (int y = 3; y <= 4; y++) structBack.SetTile(new Vector3Int(110, y, 0), t["stilt_post"]);
+            structBack.SetTile(new Vector3Int(113, 2, 0), t["stilt_post_base"]);
+            for (int y = 3; y <= 6; y++) structBack.SetTile(new Vector3Int(113, y, 0), t["stilt_post"]);
 
             // ZONA C (x = 147..264): Stilt Outpost (147..162), Chasm 1 (163..175), Ridge (176..189), Trench (190..195), Watchtower (196..220), Grand Canyon (221..241), Summit (242..264)
             for (int x = 147; x <= 162; x++)
@@ -660,11 +674,17 @@ namespace ProjectRimba.Editor
             for (int y = 0; y <= 3; y++) foliageBack.SetTile(new Vector3Int(241, y, 0), t["cliff_root_l"]);
             foliageBack.SetTile(new Vector3Int(241, 4, 0), t["cliff_root_top_l"]);
 
-            // Segmen C5B Mid-Bridge Island (278..286, y = 4 -> surface 5.0)
+            // Segmen C5B Mid-Bridge Island (278..286, y = 4 -> surface 5.0) & Weathered Bridge Pilings down into chasm
             for (int x = 278; x <= 286; x++)
                 FillColumn(x, 4, x == 278 ? "top_left_corner" : x == 286 ? "top_right_corner" : null);
             for (int y = -14; y <= 3; y++) ground.SetTile(new Vector3Int(278, y, 0), t["wall_left"]);
             for (int y = -14; y <= 3; y++) ground.SetTile(new Vector3Int(286, y, 0), t["wall_right"]);
+
+            PaintCrumblePilings(structBack, t, new[] { 265, 267 }, 4, -14, groundedBase: false);
+            PaintCrumblePilings(structBack, t, new[] { 270, 272 }, 5, -14, groundedBase: false);
+            PaintCrumblePilings(structBack, t, new[] { 275, 276 }, 4, -14, groundedBase: false);
+            PaintCrumblePilings(structBack, t, new[] { 289, 291 }, 4, -14, groundedBase: false);
+            PaintCrumblePilings(structBack, t, new[] { 295, 297 }, 5, -14, groundedBase: false);
 
             // Segmen C6A Double-Tier Sawmill Outpost (312..346, y = 3 -> surface 4.0) with climbable left roots
             for (int x = 312; x <= 346; x++)
@@ -675,6 +695,8 @@ namespace ProjectRimba.Editor
             foliageBack.SetTile(new Vector3Int(311, 3, 0), t["cliff_root_top_l"]);
 
             for (int x = 314; x <= 316; x++) oneWay.SetTile(new Vector3Int(x, 5, 0), t["wood_stair_plank"]);
+            structBack.SetTile(new Vector3Int(315, 4, 0), t["stilt_post_base"]);
+            structBack.SetTile(new Vector3Int(315, 5, 0), t["stilt_post"]);
             for (int x = 318; x <= 336; x++) oneWay.SetTile(new Vector3Int(x, 7, 0), t["wood_stair_plank"]);
             foreach (int postX in new[] { 318, 327, 336 })
             {
@@ -682,24 +704,70 @@ namespace ProjectRimba.Editor
                 for (int y = 5; y <= 7; y++) structBack.SetTile(new Vector3Int(postX, y, 0), t["stilt_post"]);
             }
 
-            // Segmen C6C Summit Approach (369..390, y = 4 -> surface 5.0) with climbable left roots
-            for (int x = 369; x <= 390; x++)
+            // Segmen C6C Bukit Rimba & Gua Akar (Pattern A: cave mouth 372 -> thorn trough 375..377 -> rooted chimney 384..386 -> sloped organic hill crest up to permanent Summit Plateau x=387..442, y=14!)
+            for (int x = 369; x <= 371; x++)
                 FillColumn(x, 4, x == 369 ? "top_left_corner" : null);
             for (int y = -14; y <= 3; y++) ground.SetTile(new Vector3Int(369, y, 0), t["wall_left"]);
             for (int y = 0; y <= 3; y++) foliageBack.SetTile(new Vector3Int(368, y, 0), t["cliff_root_l"]);
             foliageBack.SetTile(new Vector3Int(368, 4, 0), t["cliff_root_top_l"]);
 
-            // Segmen C7 Final Summit Cliff (391..434, y = 5 -> surface 6.0)
-            for (int x = 391; x <= 434; x++)
-                FillColumn(x, 5, x == 391 ? "top_left_corner" : null);
+            for (int x = 372; x <= 374; x++) FillColumn(x, 4, decorate: false);
+            for (int x = 375; x <= 377; x++) FillColumn(x, 3, decorate: false);
+            for (int x = 378; x <= 386; x++) FillColumn(x, 4, decorate: false);
+
+            for (int x = 372; x <= 386; x++)
+                for (int y = 5; y <= 9; y++)
+                    caveBack.SetTile(new Vector3Int(x, y, 0), t["deep_earth"]);
+            for (int x = 384; x <= 386; x++)
+                for (int y = 10; y <= 14; y++)
+                    caveBack.SetTile(new Vector3Int(x, y, 0), t["deep_earth"]);
+
+            // Left brow (372..373, y=9..10) + organic 45-deg hill slope (374..377, y=11..14) + summit crest (378..383, y=14)
+            for (int x = 372; x <= 373; x++)
+            {
+                ground.SetTile(new Vector3Int(x, 9, 0), t[x == 372 ? "wall_left" : "bottom_ceiling"]);
+                ground.SetTile(new Vector3Int(x, 10, 0), t[x == 372 ? "top_left_corner" : "top_0"]);
+            }
+            for (int x = 374; x <= 377; x++)
+            {
+                int slopeY = 10 + (x - 373);
+                ground.SetTile(new Vector3Int(x, 9, 0), t["bottom_ceiling"]);
+                for (int y = 10; y < slopeY; y++) ground.SetTile(new Vector3Int(x, y, 0), t["deep_earth"]);
+                ground.SetTile(new Vector3Int(x, slopeY, 0), t["slope45_up"]);
+            }
+            for (int x = 378; x <= 383; x++)
+            {
+                ground.SetTile(new Vector3Int(x, 9, 0), t[x == 383 ? "wall_right" : "bottom_ceiling"]);
+                for (int y = 10; y <= 13; y++) ground.SetTile(new Vector3Int(x, y, 0), t[x == 383 ? "wall_right" : "deep_earth"]);
+                string crestKey = x == 383 ? "top_right_corner" : (Mathf.Abs(x) % 3 == 0 ? "top_0" : Mathf.Abs(x) % 3 == 1 ? "top_1" : "top_2");
+                ground.SetTile(new Vector3Int(x, 14, 0), t[crestKey]);
+                if (x >= 378 && x <= 382 && x != 380 && x != 381)
+                {
+                    int vh = Mathf.Abs(x * 17) % 10;
+                    if (vh <= 4) foliageBack.SetTile(new Vector3Int(x, 15, 0), t[vh == 0 ? "grass_0" : "moss_bush_0"]);
+                }
+            }
+            foreach (int vx in new[] { 373, 376, 379, 382 })
+            {
+                foliageBack.SetTile(new Vector3Int(vx, 8, 0), t["vine_tip"]);
+            }
+
+            // Chimney right wall & Permanent Elevated Final Summit Plateau (x = 387..434 y=14 -> surface 15.0) + Exit Runway (435..442)
+            for (int x = 387; x <= 434; x++)
+                FillColumn(x, 14, x == 387 ? "top_left_corner" : null);
+            for (int x = 435; x <= 442; x++) FillColumn(x, 14, decorate: false);
+            for (int y = 5; y <= 13; y++) ground.SetTile(new Vector3Int(387, y, 0), t["wall_left"]);
+
+            for (int y = 5; y <= 13; y++) foliageBack.SetTile(new Vector3Int(386, y, 0), t["cliff_root_l"]);
+            foliageBack.SetTile(new Vector3Int(386, 14, 0), t["cliff_root_top_l"]);
 
             // Flush Summit Ambush Crane Gantry (structBack)
-            structBack.SetTile(new Vector3Int(405, 6, 0), t["stilt_post_base"]);
-            for (int y = 7; y <= 15; y++) structBack.SetTile(new Vector3Int(405, y, 0), t["stilt_post"]);
-            for (int x = 405; x <= 410; x++) structBack.SetTile(new Vector3Int(x, 16, 0), t["wood_deck"]);
+            structBack.SetTile(new Vector3Int(405, 15, 0), t["stilt_post_base"]);
+            for (int y = 16; y <= 24; y++) structBack.SetTile(new Vector3Int(405, y, 0), t["stilt_post"]);
+            for (int x = 405; x <= 410; x++) structBack.SetTile(new Vector3Int(x, 25, 0), t["wood_deck"]);
         }
 
-        internal static GameObject BuildPlayer(int playerLayer, int groundLayer, int enemyLayer, int grabLayer, Sprite idleFrame, AnimatorController heroController, bool startWithPythonUnlocked = false)
+        internal static GameObject BuildPlayer(int playerLayer, int groundLayer, int enemyLayer, int grabLayer, Sprite idleFrame, AnimatorController heroController, bool startWithPythonUnlocked = false, bool startWithHornbillUnlocked = false)
         {
             var go = new GameObject("Orangutan_Player") { layer = playerLayer };
 
@@ -778,6 +846,7 @@ namespace ProjectRimba.Editor
             soCtrl.FindProperty("slashVisual").objectReferenceValue = slashSr;
             soCtrl.FindProperty("grappleLine").objectReferenceValue = lr;
             soCtrl.FindProperty("startWithPythonUnlocked").boolValue = startWithPythonUnlocked;
+            soCtrl.FindProperty("startWithHornbillUnlocked").boolValue = startWithHornbillUnlocked;
             var pyMat = BuildBorneoPythonGrappleMaterial();
             if (pyMat != null) soCtrl.FindProperty("pythonGrappleMaterial").objectReferenceValue = pyMat;
             soCtrl.ApplyModifiedPropertiesWithoutUndo();
@@ -859,7 +928,7 @@ namespace ProjectRimba.Editor
             }
         }
 
-        private static void PlaceThornCluster(string name, int xStart, int xEnd, float y, Sprite thornA, Sprite thornB)
+        internal static void PlaceThornCluster(string name, int xStart, int xEnd, float y, Sprite thornA, Sprite thornB)
         {
             var parent = new GameObject(name);
             parent.transform.position = new Vector3(xStart, y, 0f);
@@ -1093,11 +1162,11 @@ namespace ProjectRimba.Editor
                 return gate;
             }
 
-            var entryGate = MakeGate("Ambush_EntryBarricade", new Vector3(393.5f, 7.0f, 0f), protoSprites["breakable_partition"]);
-            var exitGate = MakeGate("Ambush_ExitGate", new Vector3(423.5f, 7.5f, 0f), LoadSprite(ArtRoot + "/Environment/breakable_door.png"));
+            var entryGate = MakeGate("Ambush_EntryBarricade", new Vector3(393.5f, 16.0f, 0f), protoSprites["breakable_partition"]);
+            var exitGate = MakeGate("Ambush_ExitGate", new Vector3(423.5f, 16.5f, 0f), LoadSprite(ArtRoot + "/Environment/breakable_door.png"));
 
             var arenaGo = new GameObject("Summit_Ambush_Arena");
-            arenaGo.transform.position = new Vector3(399.0f, 8.0f, 0f);
+            arenaGo.transform.position = new Vector3(399.0f, 17.0f, 0f);
             var trig = arenaGo.AddComponent<BoxCollider2D>();
             trig.isTrigger = true;
             trig.size = new Vector2(4.0f, 6.0f);
@@ -1641,13 +1710,20 @@ namespace ProjectRimba.Editor
             }
         }
 
-        internal static TutorialUiRefs WireHudAndFlow(GameObject heroGo, GoalZone goalZone, string nextSceneName = "Stage_1_2")
+        internal static TutorialUiRefs WireHudAndFlow(GameObject heroGo, GoalZone goalZone, string nextSceneName = "Stage_1_2", string nextButtonLabel = "")
         {
             var hudPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Prefabs/UI/HUD_Canvas.prefab");
             GameObject hudGo = null;
             GameObject resultPanel = null;
             Text resultText = null;
             Button retryBtn = null;
+            Button menuBtn = null;
+            GameObject pausePanelGo = null;
+            Button pauseResumeBtn = null;
+            Button pauseRestartBtn = null;
+            Button pauseLobbyBtn = null;
+            Button pauseToggleControlsBtn = null;
+            GameObject controlsHudStripGo = null;
             TutorialUiRefs tutUi = default;
 
             if (hudPrefab != null)
@@ -1682,6 +1758,18 @@ namespace ProjectRimba.Editor
                     retryBtn = retryTf != null ? retryTf.GetComponent<Button>() : panelTf.GetComponentInChildren<Button>(true);
                 }
 
+                var menuBtnTf = hudGo.transform.Find("Menu_Button");
+                menuBtn = menuBtnTf != null ? menuBtnTf.GetComponent<Button>() : null;
+
+                var pausePanelTf = hudGo.transform.Find("PauseMenu_Panel");
+                pausePanelGo = pausePanelTf != null ? pausePanelTf.gameObject : null;
+                var pauseModalTf = pausePanelTf != null ? (pausePanelTf.Find("Pause_Modal") ?? pausePanelTf) : null;
+                pauseResumeBtn = pauseModalTf != null ? pauseModalTf.Find("Pause_Resume_Button")?.GetComponent<Button>() : null;
+                pauseRestartBtn = pauseModalTf != null ? pauseModalTf.Find("Pause_Restart_Button")?.GetComponent<Button>() : null;
+                pauseLobbyBtn = pauseModalTf != null ? pauseModalTf.Find("Pause_Lobby_Button")?.GetComponent<Button>() : null;
+                pauseToggleControlsBtn = pauseModalTf != null ? pauseModalTf.Find("Pause_ToggleControls_Button")?.GetComponent<Button>() : null;
+                controlsHudStripGo = hudGo.transform.Find("Controls_HUD_Strip")?.gameObject;
+
                 tutUi = CreateTutorialUi(hudGo.transform);
             }
 
@@ -1704,7 +1792,15 @@ namespace ProjectRimba.Editor
             if (resultPanel != null) soFlow.FindProperty("resultPanel").objectReferenceValue = resultPanel;
             if (resultText != null) soFlow.FindProperty("resultTitleText").objectReferenceValue = resultText;
             if (retryBtn != null) soFlow.FindProperty("retryButton").objectReferenceValue = retryBtn;
+            if (menuBtn != null) soFlow.FindProperty("menuButton").objectReferenceValue = menuBtn;
+            if (pausePanelGo != null) soFlow.FindProperty("pausePanel").objectReferenceValue = pausePanelGo;
+            if (pauseResumeBtn != null) soFlow.FindProperty("pauseResumeButton").objectReferenceValue = pauseResumeBtn;
+            if (pauseRestartBtn != null) soFlow.FindProperty("pauseRestartButton").objectReferenceValue = pauseRestartBtn;
+            if (pauseLobbyBtn != null) soFlow.FindProperty("pauseLobbyButton").objectReferenceValue = pauseLobbyBtn;
+            if (pauseToggleControlsBtn != null) soFlow.FindProperty("pauseToggleControlsButton").objectReferenceValue = pauseToggleControlsBtn;
+            if (controlsHudStripGo != null) soFlow.FindProperty("controlsHudStrip").objectReferenceValue = controlsHudStripGo;
             soFlow.FindProperty("nextSceneName").stringValue = nextSceneName ?? string.Empty;
+            soFlow.FindProperty("nextButtonLabel").stringValue = nextButtonLabel ?? string.Empty;
             soFlow.ApplyModifiedPropertiesWithoutUndo();
 
             return tutUi;
@@ -1875,7 +1971,8 @@ namespace ProjectRimba.Editor
             bool useFocus = false, Vector2 focusPoint = default, float focusOrtho = 6.6f, float focusBlend = 0.45f,
             string afterPyBadge = "", string afterPyMsg = "",
             bool useAfterPyFocus = false, Vector2 afterPyFocusPoint = default, float afterPyOrtho = 7.3f,
-            bool useHighlight = false, Vector2 highlightPos = default, Vector2 highlightSize = default, Color? highlightColor = null)
+            bool useHighlight = false, Vector2 highlightPos = default, Vector2 highlightSize = default, Color? highlightColor = null,
+            bool requireHornbill = false, Transform highlightTarget = null, Vector2 highlightTargetOffset = default)
         {
             var go = new GameObject(name);
             go.transform.position = new Vector3(center.x, center.y, 0f);
@@ -1903,6 +2000,9 @@ namespace ProjectRimba.Editor
             so.FindProperty("highlightWorldPos").vector2Value = highlightPos;
             so.FindProperty("highlightSize").vector2Value = highlightSize == default ? new Vector2(2.2f, 2.2f) : highlightSize;
             so.FindProperty("highlightColor").colorValue = highlightColor ?? new Color(1f, 0.847f, 0.459f, 1f);
+            so.FindProperty("requireHornbillUnlocked").boolValue = requireHornbill;
+            if (highlightTarget != null) so.FindProperty("highlightTarget").objectReferenceValue = highlightTarget;
+            so.FindProperty("highlightTargetOffset").vector2Value = highlightTargetOffset;
             if (ui.BannerGroup != null) so.FindProperty("bannerGroup").objectReferenceValue = ui.BannerGroup;
             if (ui.BannerBadge != null) so.FindProperty("badgeText").objectReferenceValue = ui.BannerBadge;
             if (ui.BannerBody != null) so.FindProperty("bodyText").objectReferenceValue = ui.BannerBody;
@@ -1935,6 +2035,56 @@ namespace ProjectRimba.Editor
             var defaultMat = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
             if (defaultMat != null) tr.sharedMaterial = defaultMat;
             return go;
+        }
+
+        internal static void PaintCrumblePilings(Tilemap structBack, Dictionary<string, Tile> t, int[] postXs, int topY, int bottomY, bool groundedBase)
+        {
+            foreach (int px in postXs)
+            {
+                if (groundedBase)
+                {
+                    structBack.SetTile(new Vector3Int(px, bottomY, 0), t["stilt_post_base"]);
+                    for (int y = bottomY + 1; y <= topY; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
+                }
+                else
+                {
+                    for (int y = bottomY; y <= topY; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
+                }
+            }
+            if (postXs.Length >= 2)
+            {
+                int leftBraceX = postXs[0] + 1;
+                int rightBraceX = postXs[postXs.Length - 1] - 1;
+                if (leftBraceX <= rightBraceX)
+                {
+                    structBack.SetTile(new Vector3Int(leftBraceX, topY, 0), t["stilt_brace_l"]);
+                    if (rightBraceX > leftBraceX) structBack.SetTile(new Vector3Int(rightBraceX, topY, 0), t["stilt_brace_r"]);
+                }
+            }
+        }
+
+        internal static void PlaceMapBoundaries(float leftEdgeX, float rightEdgeX, int groundLayer)
+        {
+            var parent = new GameObject("Map_Boundaries");
+            var lowFriction = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>("Assets/Project/Art/Physics/LowFriction.physicsMaterial2D");
+            foreach (var (name, x) in new[] { ("WorldBoundary_Left", leftEdgeX - 0.5f), ("WorldBoundary_Right", rightEdgeX + 0.5f) })
+            {
+                var wall = new GameObject(name) { layer = groundLayer };
+                wall.transform.SetParent(parent.transform, false);
+                wall.transform.position = new Vector3(x, 25f, 0f);
+                var col = wall.AddComponent<BoxCollider2D>();
+                col.size = new Vector2(1.0f, 110f);
+                if (lowFriction != null) col.sharedMaterial = lowFriction;
+            }
+
+            // Full-map continuous pitfall safety net so falling anywhere never leaves player stuck out-of-bounds
+            var pitFloor = new GameObject("Pitfall_WorldFloor");
+            pitFloor.transform.SetParent(parent.transform, false);
+            pitFloor.transform.position = new Vector3((leftEdgeX + rightEdgeX) * 0.5f, -10.5f, 0f);
+            var pitCol = pitFloor.AddComponent<BoxCollider2D>();
+            pitCol.isTrigger = true;
+            pitCol.size = new Vector2((rightEdgeX - leftEdgeX) + 60f, 10f);
+            pitFloor.AddComponent<PitfallZone>();
         }
 
         internal static void SyncTilemapCollider(TilemapCollider2D tc, CompositeCollider2D cc, bool useEffector)
@@ -2035,7 +2185,7 @@ namespace ProjectRimba.Editor
             }
         }
 
-        private static Font LoadPixelFont(string assetPath)
+        internal static Font LoadPixelFont(string assetPath)
         {
             var font = AssetDatabase.LoadAssetAtPath<Font>(assetPath);
             if (font != null && font.material != null && font.material.mainTexture != null)
@@ -2066,6 +2216,7 @@ namespace ProjectRimba.Editor
             Sprite pythonIconSpr = LoadSprite(ArtRoot + "/UI/ui_icon_python.png");
             Sprite hornbillIconSpr = LoadSprite(ArtRoot + "/UI/ui_icon_hornbill.png");
             Sprite modalSpr = LoadSprite(ArtRoot + "/UI/ui_panel_modal.png");
+            Sprite plaqueSpr = LoadSprite(ArtRoot + "/UI/ui_panel_plaque.png");
             Sprite pillSpr = LoadSprite(ArtRoot + "/UI/ui_keycap_pill.png");
             Sprite buttonSpr = LoadSprite(ArtRoot + "/UI/ui_button_wood.png");
             Sprite reticleSpr = LoadSprite(ArtRoot + "/UI/ui_reticle.png");
@@ -2091,6 +2242,33 @@ namespace ProjectRimba.Editor
                 img.color = Color.white;
                 img.raycastTarget = raycast;
                 return img;
+            }
+
+            Button MakeHudWoodButton(string btnName, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size, string label, int fontSize)
+            {
+                var bRt = MakeRectGo(btnName, parent, anchor, anchor, pivot, pos, size);
+                var bImg = AddImg(bRt, buttonSpr, UnityEngine.UI.Image.Type.Sliced, raycast: true);
+                var bComp = bRt.gameObject.AddComponent<Button>();
+                bComp.targetGraphic = bImg;
+                var bCols = bComp.colors;
+                bCols.normalColor = Color.white;
+                bCols.highlightedColor = new Color(1f, 0.92f, 0.78f, 1f);
+                bCols.selectedColor = new Color(1f, 0.92f, 0.78f, 1f);
+                bCols.pressedColor = new Color(0.78f, 0.72f, 0.65f, 1f);
+                bComp.colors = bCols;
+
+                var bTxtRt = MakeRectGo("Text", bRt, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+                var bTxt = bTxtRt.gameObject.AddComponent<Text>();
+                bTxt.font = fontBold;
+                bTxt.fontSize = fontSize;
+                bTxt.text = label;
+                bTxt.alignment = TextAnchor.MiddleCenter;
+                bTxt.color = new Color(1f, 0.847f, 0.459f, 1f);
+                bTxt.raycastTarget = false;
+                var bSh = bTxtRt.gameObject.AddComponent<Shadow>();
+                bSh.effectColor = new Color(0.161f, 0.110f, 0.102f, 0.95f);
+                bSh.effectDistance = new Vector2(2f, -2f);
+                return bComp;
             }
 
             var root = new GameObject("HUD_Canvas");
@@ -2207,6 +2385,77 @@ namespace ProjectRimba.Editor
             pySubTxt.raycastTarget = false;
             pyPopRt.gameObject.SetActive(false);
 
+            // Top-Right Menu Button
+            MakeHudWoodButton("Menu_Button", root.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-32f, -28f), new Vector2(248f, 60f), "MENU [ESC]", 24);
+
+            // Bottom-Left Compact Vertical Controls HUD Card
+            var ctrlStripRt = MakeRectGo("Controls_HUD_Strip", root.transform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(32f, 24f), new Vector2(252f, 306f));
+            var ctrlStripBg = AddImg(ctrlStripRt, plaqueSpr, UnityEngine.UI.Image.Type.Sliced, raycast: false);
+            ctrlStripBg.color = new Color(1f, 1f, 1f, 0.86f);
+            var ctrlStripVlg = ctrlStripRt.gameObject.AddComponent<VerticalLayoutGroup>();
+            ctrlStripVlg.padding = new RectOffset(14, 14, 12, 12);
+            ctrlStripVlg.spacing = 6f;
+            ctrlStripVlg.childAlignment = TextAnchor.MiddleLeft;
+            ctrlStripVlg.childControlWidth = true;
+            ctrlStripVlg.childControlHeight = false;
+            ctrlStripVlg.childForceExpandWidth = true;
+            ctrlStripVlg.childForceExpandHeight = false;
+
+            var controlHints = new (string key, string action)[]
+            {
+                ("A/D", "GERAK"),
+                ("SPACE", "LOMPAT"),
+                ("SHIFT", "DASH"),
+                ("W/S", "PANJAT"),
+                ("LMB", "SERANG"),
+                ("RMB", "AYUN"),
+                ("Q", "AUMAN"),
+                ("E", "HEAL")
+            };
+            for (int cIdx = 0; cIdx < controlHints.Length; cIdx++)
+            {
+                var (keyLabel, actionLabel) = controlHints[cIdx];
+                var itemRt = MakeRectGo($"Ctrl_{cIdx}", ctrlStripRt, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(224f, 30f));
+                var itemHlg = itemRt.gameObject.AddComponent<HorizontalLayoutGroup>();
+                itemHlg.spacing = 10f;
+                itemHlg.childAlignment = TextAnchor.MiddleLeft;
+                itemHlg.childControlWidth = false;
+                itemHlg.childControlHeight = false;
+                itemHlg.childForceExpandWidth = false;
+                itemHlg.childForceExpandHeight = false;
+
+                var keyPillRt = MakeRectGo("KeyPill", itemRt, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(96f, 28f));
+                var keyPillImg = keyPillRt.gameObject.AddComponent<UnityEngine.UI.Image>();
+                keyPillImg.sprite = pillSpr;
+                keyPillImg.type = UnityEngine.UI.Image.Type.Sliced;
+                keyPillImg.color = Color.white;
+                keyPillImg.raycastTarget = false;
+
+                var keyTxtRt = MakeRectGo("Key_Text", keyPillRt, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+                var keyTxt = keyTxtRt.gameObject.AddComponent<Text>();
+                keyTxt.font = fontBold;
+                keyTxt.fontSize = 16;
+                keyTxt.text = keyLabel;
+                keyTxt.alignment = TextAnchor.MiddleCenter;
+                keyTxt.color = new Color(1f, 0.847f, 0.459f, 1f);
+                keyTxt.raycastTarget = false;
+                var keySh = keyTxtRt.gameObject.AddComponent<Shadow>();
+                keySh.effectColor = new Color(0.161f, 0.110f, 0.102f, 0.95f);
+                keySh.effectDistance = new Vector2(2f, -2f);
+
+                var actRt = MakeRectGo("Action_Text", itemRt, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(114f, 28f));
+                var actTxt = actRt.gameObject.AddComponent<Text>();
+                actTxt.font = fontReg;
+                actTxt.fontSize = 16;
+                actTxt.text = actionLabel;
+                actTxt.alignment = TextAnchor.MiddleLeft;
+                actTxt.color = new Color(0.992f, 0.878f, 0.749f, 1f);
+                actTxt.raycastTarget = false;
+                var actSh = actRt.gameObject.AddComponent<Shadow>();
+                actSh.effectColor = new Color(0.102f, 0.149f, 0.169f, 0.95f);
+                actSh.effectDistance = new Vector2(2f, -2f);
+            }
+
             // Pixel Crosshair Reticle
             var retRt = MakeRectGo("Cursor_Reticle", root.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(52f, 52f));
             AddImg(retRt, reticleSpr);
@@ -2256,6 +2505,44 @@ namespace ProjectRimba.Editor
             btnShadow.effectColor = new Color(0.161f, 0.110f, 0.102f, 0.95f);
             btnShadow.effectDistance = new Vector2(2f, -2f);
             resPanelRt.gameObject.SetActive(false);
+
+            // Center Modal Pause Panel
+            var pausePanelRt = MakeRectGo("PauseMenu_Panel", root.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var pauseScrimImg = pausePanelRt.gameObject.AddComponent<UnityEngine.UI.Image>();
+            pauseScrimImg.color = new Color(0.102f, 0.149f, 0.169f, 0.72f);
+
+            var pauseModalRt = MakeRectGo("Pause_Modal", pausePanelRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620f, 512f));
+            AddImg(pauseModalRt, modalSpr, UnityEngine.UI.Image.Type.Sliced, raycast: true);
+
+            var pauseTitleRt = MakeRectGo("Pause_Title", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 194f), new Vector2(540f, 46f));
+            var pauseTitleTxt = pauseTitleRt.gameObject.AddComponent<Text>();
+            pauseTitleTxt.font = fontBold;
+            pauseTitleTxt.fontSize = 32;
+            pauseTitleTxt.text = "MENU JEDA";
+            pauseTitleTxt.alignment = TextAnchor.MiddleCenter;
+            pauseTitleTxt.color = new Color(1f, 0.847f, 0.459f, 1f);
+            pauseTitleTxt.raycastTarget = false;
+            var pauseTitleSh = pauseTitleRt.gameObject.AddComponent<Shadow>();
+            pauseTitleSh.effectColor = new Color(0.161f, 0.110f, 0.102f, 0.95f);
+            pauseTitleSh.effectDistance = new Vector2(2f, -2f);
+
+            var pauseSubRt = MakeRectGo("Pause_Subtitle", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 148f), new Vector2(540f, 34f));
+            var pauseSubTxt = pauseSubRt.gameObject.AddComponent<Text>();
+            pauseSubTxt.font = fontReg;
+            pauseSubTxt.fontSize = 20;
+            pauseSubTxt.text = "TEKAN [ESC] UNTUK LANJUT";
+            pauseSubTxt.alignment = TextAnchor.MiddleCenter;
+            pauseSubTxt.color = new Color(0.635f, 0.800f, 0.447f, 1f);
+            pauseSubTxt.raycastTarget = false;
+            var pauseSubSh = pauseSubRt.gameObject.AddComponent<Shadow>();
+            pauseSubSh.effectColor = new Color(0.102f, 0.149f, 0.169f, 0.95f);
+            pauseSubSh.effectDistance = new Vector2(2f, -2f);
+
+            MakeHudWoodButton("Pause_Resume_Button", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 76f), new Vector2(440f, 60f), "LANJUTKAN", 24);
+            MakeHudWoodButton("Pause_ToggleControls_Button", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(440f, 60f), "INFO KONTROL: ON", 20);
+            MakeHudWoodButton("Pause_Restart_Button", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -76f), new Vector2(440f, 60f), "ULANG STAGE", 24);
+            MakeHudWoodButton("Pause_Lobby_Button", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -152f), new Vector2(440f, 60f), "KEMBALI KE LOBBY", 24);
+            pausePanelRt.gameObject.SetActive(false);
 
             // Wire HudController references
             var so = new SerializedObject(hudCtrl);

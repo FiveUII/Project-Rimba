@@ -106,9 +106,13 @@ namespace ProjectRimba.Systems
                 health.ApplyBurn();
             }
 
-            if (col.TryGetComponent(out Rigidbody2D rb))
+            if (col.TryGetComponent(out OrangutanController playerCtrl))
             {
-                rb.linearVelocity = Vector2.up * knockbackForce;
+                playerCtrl.RefreshAirJump();
+            }
+            if (col.TryGetComponent(out Rigidbody2D rb) && rb.linearVelocity.y < knockbackForce)
+            {
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, knockbackForce);
             }
         }
 

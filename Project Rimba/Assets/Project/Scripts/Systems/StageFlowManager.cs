@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using ProjectRimba.Enemy;
 using ProjectRimba.Player;
 
 namespace ProjectRimba.Systems
@@ -16,6 +17,30 @@ namespace ProjectRimba.Systems
         [SerializeField] private Text resultTitleText;
         [SerializeField] private Button retryButton;
         [SerializeField] private string nextSceneName = "";
+        [SerializeField] private string nextButtonLabel = "";
+
+        [Header("Pause Menu")]
+        [SerializeField] private Button menuButton;
+        [SerializeField] private GameObject pausePanel;
+        [SerializeField] private Button pauseResumeButton;
+        [SerializeField] private Button pauseRestartButton;
+        [SerializeField] private Button pauseLobbyButton;
+        [SerializeField] private GameObject controlsHudStrip;
+        [SerializeField] private Button pauseToggleControlsButton;
+
+        private const string ShowControlsPrefKey = "ProjectRimba_ShowControlsHud";
+        public static bool PendingStageWalkIn { get; set; }
+        public static bool IsPaused { get; private set; }
+        private static int _lastResumeFrame = -10;
+        public static bool IsPauseBlockingInput => IsPaused || Time.frameCount <= _lastResumeFrame + 1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            PendingStageWalkIn = false;
+            IsPaused = false;
+            _lastResumeFrame = -10;
+        }
 
         [Header("Death Slow-Mo")]
         [SerializeField] private float deathSlowMoScale = 0.18f;
@@ -25,15 +50,38 @@ namespace ProjectRimba.Systems
         private bool _resultShown;
         private bool _deathSequenceRunning;
         private bool _stageCleared;
+        private bool _transitionSequenceRunning;
+        private float _prePauseTimeScale = 1f;
+        private Text _pauseToggleControlsText;
 
         private void Awake()
         {
+            IsPaused = false;
+            _lastResumeFrame = -10;
+            CheckpointTotem.ClearCheckpoint();
             StyleTracker.ResetRun();
             Time.timeScale = 1f;
             Time.fixedDeltaTime = 0.02f;
             if (resultPanel != null)
             {
                 resultPanel.SetActive(false);
+            }
+            if (pausePanel != null)
+            {
+                pausePanel.SetActive(false);
+            }
+            _pauseToggleControlsText = pauseToggleControlsButton != null
+                ? pauseToggleControlsButton.GetComponentInChildren<Text>(true)
+                : null;
+            ApplyControlsHudVisibility(PlayerPrefs.GetInt(ShowControlsPrefKey, 1) == 1);
+        }
+
+        private void Start()
+        {
+            if (PendingStageWalkIn)
+            {
+                PendingStageWalkIn = false;
+                StartCoroutine(WalkInEntranceRoutine());
             }
         }
 
@@ -42,6 +90,11 @@ namespace ProjectRimba.Systems
             if (playerHealth != null) playerHealth.OnDied += HandlePlayerDied;
             if (goalZone != null) goalZone.OnGoalReached += HandleGoalReached;
             if (retryButton != null) retryButton.onClick.AddListener(RetryStage);
+            if (menuButton != null) menuButton.onClick.AddListener(TogglePause);
+            if (pauseResumeButton != null) pauseResumeButton.onClick.AddListener(ResumeGame);
+            if (pauseRestartButton != null) pauseRestartButton.onClick.AddListener(RestartStageFromStart);
+            if (pauseLobbyButton != null) pauseLobbyButton.onClick.AddListener(ReturnToLobby);
+            if (pauseToggleControlsButton != null) pauseToggleControlsButton.onClick.AddListener(ToggleControlsHud);
         }
 
         private void OnDisable()
@@ -49,11 +102,18 @@ namespace ProjectRimba.Systems
             if (playerHealth != null) playerHealth.OnDied -= HandlePlayerDied;
             if (goalZone != null) goalZone.OnGoalReached -= HandleGoalReached;
             if (retryButton != null) retryButton.onClick.RemoveListener(RetryStage);
+            if (menuButton != null) menuButton.onClick.RemoveListener(TogglePause);
+            if (pauseResumeButton != null) pauseResumeButton.onClick.RemoveListener(ResumeGame);
+            if (pauseRestartButton != null) pauseRestartButton.onClick.RemoveListener(RestartStageFromStart);
+            if (pauseLobbyButton != null) pauseLobbyButton.onClick.RemoveListener(ReturnToLobby);
+            if (pauseToggleControlsButton != null) pauseToggleControlsButton.onClick.RemoveListener(ToggleControlsHud);
             Time.fixedDeltaTime = 0.02f;
         }
 
         private void OnDestroy()
         {
+            IsPaused = false;
+            _lastResumeFrame = -10;
             Time.timeScale = 1f;
             Time.fixedDeltaTime = 0.02f;
         }
@@ -64,12 +124,125 @@ namespace ProjectRimba.Systems
                 (Keyboard.current.rKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame))
             {
                 RetryStage();
+                return;
             }
+
+            if (!_resultShown && !_deathSequenceRunning && !_transitionSequenceRunning
+                && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame
+                && !TutorialZone.IsModalBlockingInput)
+            {
+                TogglePause();
+            }
+        }
+
+        public void TogglePause()
+        {
+            if (IsPaused)
+            {
+                ResumeGame();
+            }
+            else
+            {
+                PauseGame();
+            }
+        }
+
+        public void PauseGame()
+        {
+            if (IsPaused || _resultShown || _deathSequenceRunning || _transitionSequenceRunning || TutorialZone.IsModalBlockingInput)
+            {
+                return;
+            }
+
+            IsPaused = true;
+            _prePauseTimeScale = Time.timeScale > 0.001f ? Time.timeScale : 1f;
+            Time.timeScale = 0f;
+            Time.fixedDeltaTime = 0.02f;
+
+            if (pausePanel != null)
+            {
+                pausePanel.transform.SetAsLastSibling();
+                pausePanel.SetActive(true);
+            }
+            if (pauseResumeButton != null && EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(pauseResumeButton.gameObject);
+            }
+            GameJuice.Play(SfxId.Chime, 0.5f, 0.02f);
+        }
+
+        public void ResumeGame()
+        {
+            if (!IsPaused) return;
+
+            IsPaused = false;
+            _lastResumeFrame = Time.frameCount;
+            if (pausePanel != null)
+            {
+                pausePanel.SetActive(false);
+            }
+            Time.timeScale = _prePauseTimeScale;
+            Time.fixedDeltaTime = 0.02f * _prePauseTimeScale;
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+        }
+
+        public void RestartStageFromStart()
+        {
+            IsPaused = false;
+            _lastResumeFrame = Time.frameCount;
+            Time.timeScale = 1f;
+            Time.fixedDeltaTime = 0.02f;
+            PendingStageWalkIn = false;
+            CheckpointTotem.ClearCheckpoint();
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        public void ReturnToLobby()
+        {
+            IsPaused = false;
+            _lastResumeFrame = Time.frameCount;
+            Time.timeScale = 1f;
+            Time.fixedDeltaTime = 0.02f;
+            PendingStageWalkIn = false;
+            CheckpointTotem.ClearCheckpoint();
+            SceneManager.LoadScene("MainMenu");
+        }
+
+        public void ToggleControlsHud()
+        {
+            bool next = !(PlayerPrefs.GetInt(ShowControlsPrefKey, 1) == 1);
+            PlayerPrefs.SetInt(ShowControlsPrefKey, next ? 1 : 0);
+            PlayerPrefs.Save();
+            ApplyControlsHudVisibility(next);
+            GameJuice.Play(SfxId.Chime, 0.45f, 0.04f);
+        }
+
+        private void ApplyControlsHudVisibility(bool visible)
+        {
+            if (controlsHudStrip != null) controlsHudStrip.SetActive(visible);
+            if (_pauseToggleControlsText != null)
+            {
+                _pauseToggleControlsText.text = visible ? "INFO KONTROL: ON" : "INFO KONTROL: OFF";
+            }
+        }
+
+        private void ClearPauseForStateTransition()
+        {
+            if (!IsPaused) return;
+            IsPaused = false;
+            _lastResumeFrame = Time.frameCount;
+            if (pausePanel != null) pausePanel.SetActive(false);
+            Time.timeScale = 1f;
+            Time.fixedDeltaTime = 0.02f;
         }
 
         private void HandlePlayerDied()
         {
             if (_resultShown || _deathSequenceRunning) return;
+            ClearPauseForStateTransition();
             TutorialZone.CloseModalImmediate();
             _deathSequenceRunning = true;
             StartCoroutine(DeathSlowMoRoutine());
@@ -103,10 +276,74 @@ namespace ProjectRimba.Systems
 
         private void HandleGoalReached()
         {
-            if (_resultShown || _deathSequenceRunning) return;
+            if (_resultShown || _deathSequenceRunning || _transitionSequenceRunning) return;
+            ClearPauseForStateTransition();
+            StartCoroutine(WalkOutAndShowClearRoutine());
+        }
+
+        public void TriggerBossVictory()
+        {
+            if (_resultShown || _deathSequenceRunning || _transitionSequenceRunning) return;
+            ClearPauseForStateTransition();
+            StartCoroutine(WalkOutAndShowClearRoutine());
+        }
+
+        private IEnumerator WalkInEntranceRoutine()
+        {
+            if (playerHealth == null || !playerHealth.TryGetComponent(out OrangutanController ctrl)) yield break;
+
+            var leftBnd = GameObject.Find("WorldBoundary_Left")?.GetComponent<Collider2D>();
+            bool hadLeftBnd = leftBnd != null && leftBnd.enabled;
+            if (leftBnd != null) leftBnd.enabled = false;
+
+            float targetX = ctrl.transform.position.x;
+            float y = ctrl.transform.position.y;
+            Vector3 entryPos = new Vector3(-3.0f, y, 0f);
+            ctrl.transform.position = entryPos;
+            if (ctrl.TryGetComponent(out Rigidbody2D rb))
+            {
+                rb.position = entryPos;
+                rb.linearVelocity = Vector2.zero;
+            }
+
+            yield return null;
+            ctrl.StartAutoWalk(1f, 6.2f);
+            float elapsed = 0f;
+            while (ctrl.transform.position.x < targetX && elapsed < 2.5f)
+            {
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+            ctrl.StopAutoWalk();
+            if (hadLeftBnd) leftBnd.enabled = true;
+        }
+
+        private IEnumerator WalkOutAndShowClearRoutine()
+        {
+            _transitionSequenceRunning = true;
             TutorialZone.CloseModalImmediate();
             _stageCleared = true;
             GameJuice.Play(SfxId.Chime, 0.85f, 0.02f);
+
+            if (playerHealth != null && playerHealth.TryGetComponent(out OrangutanController ctrl))
+            {
+                var rightBnd = GameObject.Find("WorldBoundary_Right")?.GetComponent<Collider2D>();
+                if (rightBnd != null) rightBnd.enabled = false;
+
+                float exitX = (Camera.main != null
+                    ? Camera.main.transform.position.x + Camera.main.orthographicSize * Camera.main.aspect
+                    : ctrl.transform.position.x + 12f) + 2.5f;
+
+                ctrl.StartAutoWalk(1f, 6.5f);
+                float elapsed = 0f;
+                while (ctrl.transform.position.x < exitX && elapsed < 2.5f)
+                {
+                    elapsed += Time.deltaTime;
+                    yield return null;
+                }
+                ctrl.StopAutoWalk();
+            }
+
             int curHp = playerHealth != null ? playerHealth.CurrentSegments : 5;
             int maxHp = playerHealth != null ? playerHealth.MaxSegments : 5;
             ShowResult(StyleTracker.BuildStageClearSummary(curHp, maxHp));
@@ -123,7 +360,7 @@ namespace ProjectRimba.Systems
                 {
                     if (_stageCleared && !string.IsNullOrEmpty(nextSceneName))
                     {
-                        btnText.text = "LANJUT STAGE 1-2";
+                        btnText.text = !string.IsNullOrEmpty(nextButtonLabel) ? nextButtonLabel : "NEXT STAGE";
                     }
                     else
                     {
@@ -165,12 +402,15 @@ namespace ProjectRimba.Systems
                     ctrl.ReviveAt(CheckpointTotem.ActiveCheckpointPos);
                 }
                 SummitAmbushArena.ResetEntryBarricadeIfNotCleared();
+                ArsonistBoss.ResetActiveEncounterIfNotDefeated();
                 GameJuice.Play(SfxId.Chime, 0.65f, 0.04f);
                 return;
             }
 
             if (_stageCleared && !string.IsNullOrEmpty(nextSceneName))
             {
+                PendingStageWalkIn = nextSceneName != "MainMenu";
+                CheckpointTotem.ClearCheckpoint();
                 SceneManager.LoadScene(nextSceneName);
                 return;
             }

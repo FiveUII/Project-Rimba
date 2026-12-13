@@ -8,7 +8,7 @@ namespace ProjectRimba.Enemy
     /// Ranged arson logger enemy that telegraphs a glowing arc and throws parabolic FireProjectiles.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
-    public class TorchLogger : MonoBehaviour, IDamageable
+    public class TorchLogger : MonoBehaviour, IDamageable, IKnockbackable
     {
         private enum State { Patrol, Windup, Cooldown, Defeated }
 
@@ -51,10 +51,15 @@ namespace ProjectRimba.Enemy
         private LineRenderer _arcLine;
         private Vector2 _aimedVelocity;
         private float _koSlideVelX;
+        private float _dominoTimer;
         private Coroutine _hitFlashRoutine;
         private int _groundLayer;
+        private int _enemyLayer;
         private ContactFilter2D _groundFilter;
         private readonly RaycastHit2D[] _losHits = new RaycastHit2D[4];
+        private readonly Collider2D[] _dominoHits = new Collider2D[8];
+        private readonly GameObject[] _dominoHitObjs = new GameObject[4];
+        private int _dominoHitIdCount;
 
         private void Awake()
         {
@@ -65,6 +70,7 @@ namespace ProjectRimba.Enemy
             if (_sprite != null) _baseColor = _sprite.color;
 
             _groundLayer = LayerMask.NameToLayer("Ground");
+            _enemyLayer = LayerMask.NameToLayer("Enemy");
             _groundFilter = new ContactFilter2D
             {
                 useLayerMask = _groundLayer >= 0,
@@ -92,6 +98,29 @@ namespace ProjectRimba.Enemy
         private void Update()
         {
             _currentMoveSpeed = 0f;
+            if (_dominoTimer > 0f && Mathf.Abs(_koSlideVelX) > 0.1f)
+            {
+                EnemyCombatHelper.StepDominoSlide(
+                    this,
+                    _enemyLayer,
+                    _groundFilter,
+                    _losHits,
+                    _dominoHits,
+                    _dominoHitObjs,
+                    ref _dominoHitIdCount,
+                    ref _koSlideVelX,
+                    ref _dominoTimer,
+                    _state != State.Defeated,
+                    65f,
+                    15f,
+                    (dmg, norm) => TakeDamage(dmg, norm));
+                if (_state == State.Defeated)
+                {
+                    UpdateAnimator();
+                    return;
+                }
+            }
+
             switch (_state)
             {
                 case State.Patrol:
@@ -230,6 +259,24 @@ namespace ProjectRimba.Enemy
             _stateTimer = attackCooldown;
         }
 
+        public void ApplyHeavyKnockback(Vector2 velocity, float dominoDuration, bool interruptHeavy = false)
+        {
+            if (_state == State.Defeated)
+            {
+                if (Mathf.Abs(velocity.x) > Mathf.Abs(_koSlideVelX)) _koSlideVelX = velocity.x;
+                _dominoTimer = Mathf.Max(_dominoTimer, dominoDuration);
+                _dominoHitIdCount = 0;
+                return;
+            }
+
+            if (_state == State.Windup && _arcLine != null) _arcLine.enabled = false;
+            _state = State.Cooldown;
+            _stateTimer = Mathf.Max(_stateTimer, 0.75f);
+            _koSlideVelX = velocity.x;
+            _dominoTimer = Mathf.Max(_dominoTimer, dominoDuration);
+            _dominoHitIdCount = 0;
+        }
+
         public void TakeDamage(float amount, Vector2 hitNormal)
         {
             if (_state == State.Defeated) return;
@@ -257,7 +304,11 @@ namespace ProjectRimba.Enemy
                         _sprite.transform.localPosition = new Vector3(0f, 0.55f, 0f);
                     }
                 }
-                _koSlideVelX = (Mathf.Abs(hitNormal.x) > 0.1f ? Mathf.Sign(hitNormal.x) : -_facingDir) * 3.5f;
+                float knockSpeed = (Mathf.Abs(hitNormal.x) > 0.1f ? Mathf.Sign(hitNormal.x) : -_facingDir) * 3.5f;
+                if (_dominoTimer <= 0f || Mathf.Abs(knockSpeed) > Mathf.Abs(_koSlideVelX))
+                {
+                    _koSlideVelX = knockSpeed;
+                }
                 GameJuice.Play(SfxId.KoBoom, 0.8f);
                 GameJuice.Burst(transform.position + Vector3.up * 1.2f, new Color(1f, 0.45f, 0.2f, 1f), 16, 6.5f, 0.18f);
                 StyleTracker.RecordEnemyDefeated();

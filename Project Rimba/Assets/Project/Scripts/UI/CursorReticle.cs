@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using ProjectRimba.Player;
+using ProjectRimba.Systems;
 
 namespace ProjectRimba.UI
 {
@@ -15,6 +16,7 @@ namespace ProjectRimba.UI
 
         private Image _image;
         private RectTransform _rectTransform;
+        private bool _lastShowSystemCursor = true;
 
         private void Awake()
         {
@@ -23,8 +25,42 @@ namespace ProjectRimba.UI
             _image.raycastTarget = false;
         }
 
+        private void OnEnable()
+        {
+            ApplyCursorState(force: true);
+        }
+
+        private void OnDisable()
+        {
+            Cursor.visible = true;
+            _lastShowSystemCursor = true;
+        }
+
+        private void OnDestroy()
+        {
+            Cursor.visible = true;
+        }
+
+        private void ApplyCursorState(bool force = false)
+        {
+            bool showSystemCursor = Time.timeScale <= 0.001f || StageFlowManager.IsPaused || TutorialZone.IsModalBlockingInput;
+            if (force || showSystemCursor != _lastShowSystemCursor)
+            {
+                Cursor.visible = showSystemCursor;
+                _lastShowSystemCursor = showSystemCursor;
+            }
+            if (_image != null)
+            {
+                _image.enabled = !showSystemCursor;
+            }
+        }
+
         private void Update()
         {
+            ApplyCursorState();
+
+            if (!_image.enabled) return;
+
             if (Mouse.current != null)
             {
                 _rectTransform.position = Mouse.current.position.ReadValue();

@@ -102,7 +102,8 @@ namespace ProjectRimba.Player
         {
             if (CurrentSegments <= 0 || Time.time < _invincibleUntil) return;
 
-            CurrentSegments = Mathf.Max(0, CurrentSegments - 1);
+            int damageSegments = Mathf.Max(1, Mathf.RoundToInt(amount));
+            CurrentSegments = Mathf.Max(0, CurrentSegments - damageSegments);
             _invincibleUntil = Time.time + invincibilityDuration;
 
             Debug.Log($"[PlayerHealth] Kena serangan! Sisa Daun: {CurrentSegments}/{maxSegments}");
@@ -148,6 +149,12 @@ namespace ProjectRimba.Player
             }
             if (_sprite != null) _sprite.color = IsBurning ? BurnTintColor : Color.white;
             _blinkRoutine = null;
+        }
+
+        public void GrantBriefInvincibility(float duration)
+        {
+            if (duration <= 0f) return;
+            _invincibleUntil = Mathf.Max(_invincibleUntil, Time.time + duration);
         }
 
         public void Heal(int segments = 1)

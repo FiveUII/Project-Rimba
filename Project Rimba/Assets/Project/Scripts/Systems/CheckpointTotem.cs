@@ -21,6 +21,11 @@ namespace ProjectRimba.Systems
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
+            ClearCheckpoint();
+        }
+
+        public static void ClearCheckpoint()
+        {
             HasActiveCheckpoint = false;
             ActiveCheckpointPos = Vector2.zero;
         }

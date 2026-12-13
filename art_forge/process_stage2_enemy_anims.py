@@ -19,19 +19,22 @@ ENEMIES_OUT = ROOT / "Project Rimba" / "Assets" / "Project" / "Art" / "Character
 RAW_SOURCES = {
     "torch_walk": (BRAIN / "sheet_walk_v2_1796568392414.jpg", ART_FORGE / "torch_logger-anim-raw" / "sheet_walk.jpg"),
     "torch_throw": (BRAIN / "sheet_throw_1796568430654.jpg", ART_FORGE / "torch_logger-anim-raw" / "sheet_throw.jpg"),
+    "torch_ko": (BRAIN / "torch_logger_ko_sheet_v2_1796882527940.jpg", ART_FORGE / "torch_logger-anim-raw" / "sheet_ko.jpg"),
     "chainsaw_walk": (BRAIN / "sheet_walk_v2_1796568328992.jpg", ART_FORGE / "chainsaw_logger-anim-raw" / "sheet_walk.jpg"),
     "chainsaw_action": (BRAIN / "chainsaw_logger_sheet_action_v3_1796568550494.jpg", ART_FORGE / "chainsaw_logger-anim-raw" / "sheet_action.jpg"),
     "chainsaw_stall": (BRAIN / "sheet_stall_final_1796568215509.jpg", ART_FORGE / "chainsaw_logger-anim-raw" / "sheet_stall.jpg"),
+    "chainsaw_ko": (BRAIN / "chainsaw_logger_ko_sheet_v3_1796882647334.jpg", ART_FORGE / "chainsaw_logger-anim-raw" / "sheet_ko.jpg"),
 }
 
 
 def copy_raw_sheets() -> dict[str, Path]:
     paths: dict[str, Path] = {}
     for key, (src, dst) in RAW_SOURCES.items():
-        if not src.exists():
+        if src.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+        elif not dst.exists():
             raise FileNotFoundError(f"Missing generated artifact image: {src}")
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dst)
         paths[key] = dst
     return paths
 
@@ -175,36 +178,27 @@ def keep_largest_component(img: Image.Image) -> Image.Image:
     return Image.fromarray(arr, "RGBA")
 
 
-def build_ko_lying_frame(
-    pose_rgba: Image.Image,
-    master_body_h: float,
+def place_ko_ground_frame(
+    sprite_rgba: Image.Image,
+    target_width_px: float,
     feet_y: float,
     stance_x: float,
-    phase: int,
-    max_width_px: float = 470.0,
 ) -> Image.Image:
-    """Create grounded lying-flat KO_Unconscious frame rotated -86 deg so chest faces UP and fits 64x64 cell."""
-    pose_rgba = keep_largest_component(pose_rgba)
-    bb = tight_bbox(pose_rgba)
-    cropped = pose_rgba.crop(bb)
-    # Rotate clockwise (-86 deg): back touches ground, chest/face upward
-    rot = cropped.rotate(-86.0, resample=Image.Resampling.BICUBIC, expand=True)
-    rbb = tight_bbox(rot)
-    rot = rot.crop(rbb)
-    rw, rh = rot.size
-
-    # Keep total lying length ~460px so after ~0.108x hibit scale it fits in ~50px width cleanly inside 64x64 cell
-    scale = min(max_width_px / max(1, rw), (master_body_h * 0.94) / max(1, rw))
-    nw = max(1, int(round(rw * scale)))
-    nh = max(1, int(round(rh * scale)))
-    scaled = rot.resize((nw, nh), Image.Resampling.BICUBIC)
+    """Scale generated flat-on-back KO frame (with dizzy stars) so its back & boots sit flush at feet_y."""
+    bb = tight_bbox(sprite_rgba)
+    cropped = sprite_rgba.crop(bb)
+    cw, ch = cropped.size
+    scale = target_width_px / max(1, cw)
+    nw = max(1, int(round(cw * scale)))
+    nh = max(1, int(round(ch * scale)))
+    scaled = cropped.resize((nw, nh), Image.Resampling.LANCZOS)
 
     canvas = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-    px = int(round(stance_x - nw * 0.52))
+    px = int(round(stance_x - nw * 0.50))
     py = int(round(feet_y - nh))
+    px = max(24, min(1024 - nw - 24, px))
+    py = max(24, min(1024 - nh - 24, py))
     canvas.paste(scaled, (px, py), scaled)
-    # Place dizzy stars comfortably inside upper cell bounds above the head
-    canvas = draw_dizzy_stars(canvas, head_x=px + int(nw * 0.72), head_y=max(410, py - 12), phase=phase)
     return canvas
 
 
@@ -223,9 +217,9 @@ def build_torch_clean_frames(raw_paths: dict[str, Path]) -> list[Path]:
 
     walk_q = slice_2x2(raw_paths["torch_walk"])      # TL, TR, BL, BR
     throw_q = slice_2x2(raw_paths["torch_throw"])    # TL, TR, BL(right), BR(right)
+    ko_q = slice_2x2(raw_paths["torch_ko"])          # TL Hurt, TR KO_Fall, BL KO_Unconscious_0, BR KO_Unconscious_1
     throw_bl = throw_q[2].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     throw_br = keep_largest_component(throw_q[3].transpose(Image.Transpose.FLIP_LEFT_RIGHT))
-    ko_base = keep_largest_component(throw_q[0])  # Compact tucked torso/arms pose without straight-up stretched arm
 
     # Idle_1: subtle 2.5% vertical knee dip keeping boots planted at feetY
     m_bb = tight_bbox(master_rgba)
@@ -245,10 +239,10 @@ def build_torch_clean_frames(raw_paths: dict[str, Path]) -> list[Path]:
         place_standing_frame(throw_q[1], body_h, feet_y, stance_x, x_shift=12.0),                      # 07 Windup 1
         place_standing_frame(throw_bl, body_h * 0.95, feet_y, stance_x, x_shift=-22.0),                # 08 Throw 0
         place_standing_frame(throw_br, body_h * 0.97, feet_y, stance_x, x_shift=-16.0),                # 09 Throw 1
-        place_standing_frame(master_rgba, body_h * 0.96, feet_y, stance_x, x_shift=20.0, rotate_deg=-15.0),  # 10 Hurt (derived)
-        place_standing_frame(ko_base, body_h * 0.90, feet_y - 24.0, stance_x + 12.0, rotate_deg=-44.0),      # 11 KO_Fall (derived)
-        build_ko_lying_frame(ko_base, body_h, feet_y, stance_x, phase=0, max_width_px=455.0),                # 12 KO_Unconscious 0 (derived)
-        build_ko_lying_frame(ko_base, body_h, feet_y, stance_x, phase=1, max_width_px=455.0),                # 13 KO_Unconscious 1 (derived)
+        place_standing_frame(ko_q[0], body_h * 0.96, feet_y, stance_x),                                # 10 Hurt (image-generator)
+        place_standing_frame(ko_q[1], body_h * 0.78, feet_y - 10.0, stance_x + 10.0),                  # 11 KO_Fall (image-generator)
+        place_ko_ground_frame(ko_q[2], target_width_px=465.0, feet_y=feet_y, stance_x=stance_x),       # 12 KO_Unconscious 0 (image-generator)
+        place_ko_ground_frame(ko_q[3], target_width_px=465.0, feet_y=feet_y, stance_x=stance_x),       # 13 KO_Unconscious 1 (image-generator)
     ]
 
     saved: list[Path] = []
@@ -275,9 +269,11 @@ def build_chainsaw_clean_frames(raw_paths: dict[str, Path]) -> list[Path]:
     walk_q = slice_2x2(raw_paths["chainsaw_walk"])      # TL, TR, BL, BR
     action_q = slice_2x2(raw_paths["chainsaw_action"])  # TL RevUp1, TR RevUp2, BL Rush1, BR Rush2
     stall_q = slice_2x2(raw_paths["chainsaw_stall"])    # TL Idle1, TR Stall1, BL Stall2(right!), BR Hurt
+    ko_q = slice_2x2(raw_paths["chainsaw_ko"])          # TL KO_Fall(right), TR KO_Unconscious_0(Phase A), BL Phase B, BR Phase C
 
     stall_2 = stall_q[2].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     hurt_pose = stall_q[3]
+    ko_fall = ko_q[0].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
 
     frames = [
         master_rgba,                                                                                   # 00 Idle 0 (exact master)
@@ -293,9 +289,9 @@ def build_chainsaw_clean_frames(raw_paths: dict[str, Path]) -> list[Path]:
         place_standing_frame(stall_q[1], body_h * 0.94, feet_y, stance_x),                             # 10 Stall 0
         place_standing_frame(stall_2, body_h * 0.92, feet_y, stance_x),                                # 11 Stall 1
         place_standing_frame(hurt_pose, body_h * 0.95, feet_y, stance_x + 12.0),                       # 12 Hurt
-        place_standing_frame(hurt_pose, body_h * 0.90, feet_y - 26.0, stance_x + 16.0, rotate_deg=-42.0),  # 13 KO_Fall (derived)
-        build_ko_lying_frame(hurt_pose, body_h, feet_y, stance_x, phase=0, max_width_px=470.0),       # 14 KO_Unconscious 0 (derived)
-        build_ko_lying_frame(hurt_pose, body_h, feet_y, stance_x, phase=1, max_width_px=470.0),       # 15 KO_Unconscious 1 (derived)
+        place_standing_frame(ko_fall, body_h * 0.78, feet_y - 10.0, stance_x + 10.0),                  # 13 KO_Fall (image-generator)
+        place_ko_ground_frame(ko_q[1], target_width_px=475.0, feet_y=feet_y, stance_x=stance_x),       # 14 KO_Unconscious 0 Phase A (image-generator)
+        place_ko_ground_frame(ko_q[3], target_width_px=475.0, feet_y=feet_y, stance_x=stance_x),       # 15 KO_Unconscious 1 Phase C (image-generator)
     ]
 
     saved: list[Path] = []
@@ -379,6 +375,39 @@ def pack_strip_64x64(hibit_dir: Path, out_strip: Path, unity_dest: Path, expecte
     }
 
 
+def clean_purple_fringe(strip_path: Path, unity_dest: Path) -> int:
+    """Neutralize lingering magenta-bleed pixels on sprite outer edges/sleeves."""
+    im = Image.open(strip_path).convert("RGBA")
+    arr = np.array(im, dtype=np.int16)
+    r, g, b, a = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2], arr[:, :, 3]
+    purplish = (a > 0) & ((r - g) > 18) & ((b - g) > 14) & (b > 75) & (r < 190)
+    fixed = int(purplish.sum())
+    if fixed > 0:
+        arr[purplish, 0] = np.clip(arr[purplish, 0] - 10, 0, 255)
+        arr[purplish, 1] = np.clip(arr[purplish, 1] + 10, 0, 255)
+        arr[purplish, 2] = np.clip(arr[purplish, 2] - 28, 0, 255)
+        cleaned = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
+        cleaned.save(strip_path)
+        shutil.copy2(strip_path, unity_dest)
+    return fixed
+
+
+def render_ko_review_sheet(torch_strip: Path, chainsaw_strip: Path, out_path: Path) -> None:
+    """Render 4x zoomed visual inspection strip of Torch[10..13] & Chainsaw[12..15]."""
+    ts = Image.open(torch_strip).convert("RGBA")
+    cs = Image.open(chainsaw_strip).convert("RGBA")
+    sheet = Image.new("RGBA", (4 * 64 * 4, 2 * 64 * 4), (42, 34, 38, 255))
+    draw = ImageDraw.Draw(sheet)
+    for row_idx, (src, indices) in enumerate([(ts, [10, 11, 12, 13]), (cs, [12, 13, 14, 15])]):
+        for col_idx, fi in enumerate(indices):
+            cell = src.crop((fi * 64, 0, (fi + 1) * 64, 64)).resize((256, 256), Image.Resampling.NEAREST)
+            sheet.paste(cell, (col_idx * 256, row_idx * 256), cell)
+        # Baseline indicator at y = 59 * 4 = 236 inside each row
+        y_line = row_idx * 256 + 59 * 4
+        draw.line([(0, y_line), (4 * 256, y_line)], fill=(110, 96, 86, 255), width=2)
+    sheet.save(out_path)
+
+
 def main() -> None:
     raw_paths = copy_raw_sheets()
 
@@ -390,12 +419,15 @@ def main() -> None:
         palette=ART_FORGE / "torch_logger-hibit-52" / "palette.json",
         character="torch_logger",
     )
+    torch_strip = ART_FORGE / "torch_logger-anim-final" / "torch_logger_anim.png"
+    torch_unity = ENEMIES_OUT / "torch_logger_anim.png"
     torch_pack = pack_strip_64x64(
         hibit_dir=ART_FORGE / "torch_logger-anim-hibit",
-        out_strip=ART_FORGE / "torch_logger-anim-final" / "torch_logger_anim.png",
-        unity_dest=ENEMIES_OUT / "torch_logger_anim.png",
+        out_strip=torch_strip,
+        unity_dest=torch_unity,
         expected_count=14,
     )
+    torch_purple_fixed = clean_purple_fringe(torch_strip, torch_unity)
 
     build_chainsaw_clean_frames(raw_paths)
     chainsaw_qa = run_hibit_finish(
@@ -405,23 +437,31 @@ def main() -> None:
         palette=ART_FORGE / "chainsaw_logger-hibit-54" / "palette.json",
         character="chainsaw_logger",
     )
+    chainsaw_strip = ART_FORGE / "chainsaw_logger-anim-final" / "chainsaw_logger_anim.png"
+    chainsaw_unity = ENEMIES_OUT / "chainsaw_logger_anim.png"
     chainsaw_pack = pack_strip_64x64(
         hibit_dir=ART_FORGE / "chainsaw_logger-anim-hibit",
-        out_strip=ART_FORGE / "chainsaw_logger-anim-final" / "chainsaw_logger_anim.png",
-        unity_dest=ENEMIES_OUT / "chainsaw_logger_anim.png",
+        out_strip=chainsaw_strip,
+        unity_dest=chainsaw_unity,
         expected_count=16,
     )
+    chainsaw_purple_fixed = clean_purple_fringe(chainsaw_strip, chainsaw_unity)
+
+    review_path = ART_FORGE / "ko_animations_review_x4.png"
+    render_ko_review_sheet(torch_strip, chainsaw_strip, review_path)
 
     meta = {
         "torch": {
             "qa": torch_qa.get("qa", torch_qa),
             "pack": torch_pack,
-            "provenance": "master + Walk/Throw 2x2 sheets via image-generator (host_image), Idle_1/Hurt/KO_Fall/KO_Unconscious code-derived due to generate_image 429 quota, finished via finish_frames.py hibit",
+            "purpleFixed": torch_purple_fixed,
+            "provenance": "master + Walk/Throw/KO 2x2 sheets via image-generator (host_image), Idle_1 derived breath, finished via finish_frames.py hibit",
         },
         "chainsaw": {
             "qa": chainsaw_qa.get("qa", chainsaw_qa),
             "pack": chainsaw_pack,
-            "provenance": "master + Walk/Action/Stall 2x2 sheets via image-generator (host_image), KO_Fall/KO_Unconscious code-derived due to generate_image 429 quota, finished via finish_frames.py hibit",
+            "purpleFixed": chainsaw_purple_fixed,
+            "provenance": "master + Walk/Action/Stall/KO 2x2 sheets via image-generator (host_image), finished via finish_frames.py hibit",
         },
     }
     print(json.dumps(meta, indent=2))

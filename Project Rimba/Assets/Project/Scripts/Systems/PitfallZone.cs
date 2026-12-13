@@ -9,6 +9,8 @@ namespace ProjectRimba.Systems
     [RequireComponent(typeof(Collider2D))]
     public class PitfallZone : MonoBehaviour
     {
+        private float _nextTriggerTime;
+
         private void Awake()
         {
             var col = GetComponent<Collider2D>();
@@ -17,7 +19,20 @@ namespace ProjectRimba.Systems
 
         private void OnTriggerEnter2D(Collider2D other)
         {
+            HandlePitfall(other);
+        }
+
+        private void OnTriggerStay2D(Collider2D other)
+        {
+            HandlePitfall(other);
+        }
+
+        private void HandlePitfall(Collider2D other)
+        {
+            if (Time.time < _nextTriggerTime) return;
             if (other.gameObject.layer != LayerMask.NameToLayer("PlayerBody")) return;
+
+            _nextTriggerTime = Time.time + 0.25f;
 
             if (other.TryGetComponent(out PlayerHealth health))
             {
@@ -28,16 +43,15 @@ namespace ProjectRimba.Systems
             if (other.TryGetComponent(out OrangutanController ctrl))
             {
                 ctrl.ResetMovementState();
-                Vector2 safePos = ctrl.LastSafePosition + Vector2.up * 0.15f;
+                ctrl.RefreshAirJump();
+                Vector2 safePos = ctrl.GetSafeRespawnPosition() + Vector2.up * 0.2f;
                 if (other.TryGetComponent(out Rigidbody2D rb))
                 {
                     rb.linearVelocity = Vector2.zero;
                     rb.position = safePos;
                 }
-                else
-                {
-                    other.transform.position = safePos;
-                }
+                other.transform.position = safePos;
+                Physics2D.SyncTransforms();
             }
         }
     }

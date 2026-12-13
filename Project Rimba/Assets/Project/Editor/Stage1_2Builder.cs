@@ -16,8 +16,10 @@ namespace ProjectRimba.Editor
     public static class Stage1_2Builder
     {
         private const string ArtRoot = Stage1_1Builder.ArtRoot;
-        private const string Stage2TilesDir = ArtRoot + "/Tiles/Generated_S2";
+        internal const string Stage2TilesDir = ArtRoot + "/Tiles/Generated_S2";
         private const string ScenePath = "Assets/Project/Scenes/Stage_1_2.unity";
+        private const int HighY = 8;
+        private const float HighYf = 8f;
 
         [MenuItem("Project Rimba/Build Stage 1-2")]
         public static void BuildStage1_2()
@@ -105,6 +107,9 @@ namespace ProjectRimba.Editor
             var structBackGo = Stage1_1Builder.CreateTilemapLayer("Structure_Back_Tilemap", gridGo.transform, 0, -3);
             var structBackTm = structBackGo.GetComponent<Tilemap>();
             structBackTm.color = new Color(0.92f, 0.84f, 0.80f, 1f);
+            var caveBackGo = Stage1_1Builder.CreateTilemapLayer("Cave_Back_Tilemap", gridGo.transform, 0, -5);
+            var caveBackTm = caveBackGo.GetComponent<Tilemap>();
+            caveBackTm.color = new Color(0.30f, 0.24f, 0.25f, 1f);
             var foliageBackGo = Stage1_1Builder.CreateTilemapLayer("Foliage_Back_Tilemap", gridGo.transform, 0, -1);
             foliageBackGo.transform.localPosition = new Vector3(0f, -0.0625f, 0f);
             var foliageBackTm = foliageBackGo.GetComponent<Tilemap>();
@@ -133,8 +138,8 @@ namespace ProjectRimba.Editor
             pe.useOneWay = true;
             pe.surfaceArc = 160f;
 
-            PaintStage2Geometry(groundTm, oneWayTm, structBackTm, foliageBackTm, tiles);
-            foreach (var tm in new[] { groundTm, oneWayTm, structBackTm, foliageBackTm })
+            PaintStage2Geometry(groundTm, oneWayTm, structBackTm, caveBackTm, foliageBackTm, tiles);
+            foreach (var tm in new[] { groundTm, oneWayTm, structBackTm, caveBackTm, foliageBackTm })
             {
                 tm.CompressBounds();
                 tm.RefreshAllTiles();
@@ -161,7 +166,7 @@ namespace ProjectRimba.Editor
             ppc.gridSnapping = PixelPerfectCamera.GridSnapping.UpscaleRenderTexture;
 
             var camFollow = camGo.AddComponent<CameraFollow2D>();
-            camFollow.SetBounds(15f, 431f, 3.5f, 41f);
+            camFollow.SetBounds(15f, 431f, 3.5f, 41f + HighYf);
 
             var bgSprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Backgrounds/bg_stage2_plate.png");
             for (int i = -1; i <= 1; i++)
@@ -189,55 +194,56 @@ namespace ProjectRimba.Editor
 
             Stage1_1Builder.PlaceTree("Tree_S2_A1_Charred", new Vector3(32.5f, 2f, 0f), treeSprite, grabLayer, withBranch: true, flipX: false);
             Stage1_1Builder.PlaceTree("Tree_S2_B0_Escape", new Vector3(96.5f, 3f, 0f), treeSprite, grabLayer, withBranch: true, flipX: true);
-            Stage1_1Builder.PlaceTree("Tree_S2_PostKiln", new Vector3(205.5f, 3f, 0f), treeSprite, grabLayer, withBranch: true, flipX: true);
 
-            // Charred BurningBranch trees over Zona C1 & C2 Peat Fires
-            PlaceBurningBranchTree("Tree_Burn_C1", new Vector3(231.5f, -12.1f, 0f), tallTreeAbyssSprite, grabLayer,
+            // Charred BurningBranch trees over Zona C1 & C2 Peat Fires (elevated +HighYf after hill climb)
+            PlaceBurningBranchTree("Tree_Burn_C1", new Vector3(231.5f, -12.1f + HighYf, 0f), tallTreeAbyssSprite, grabLayer,
                 new Vector3[] { new Vector3(-2.65f, 21.305f, 0f) }, emberGlowSprite, flipX: false);
-            PlaceBurningBranchTree("Tree_Burn_C2", new Vector3(235.5f, -12.1f, 0f), tallTreeAbyssSprite, grabLayer,
+            PlaceBurningBranchTree("Tree_Burn_C2", new Vector3(235.5f, -12.1f + HighYf, 0f), tallTreeAbyssSprite, grabLayer,
                 new Vector3[] { new Vector3(-2.65f, 21.305f, 0f) }, emberGlowSprite, flipX: true);
-            PlaceBurningBranchTree("Tree_Burn_C3_Giant", new Vector3(270.5f, -12.1f, 0f), giantTreeAbyssSprite, grabLayer,
+            PlaceBurningBranchTree("Tree_Burn_C3_Giant", new Vector3(270.5f, -12.1f + HighYf, 0f), giantTreeAbyssSprite, grabLayer,
                 new Vector3[] { new Vector3(-4.372f, 20.183f, 0f), new Vector3(1.275f, 21.367f, 0f), new Vector3(4.434f, 20.308f, 0f) },
                 emberGlowSprite, flipX: false);
-            PlaceBurningBranchTree("Tree_Burn_C4", new Vector3(309.5f, -12.1f, 0f), tallTreeAbyssSprite, grabLayer,
+            PlaceBurningBranchTree("Tree_Burn_C4", new Vector3(309.5f, -12.1f + HighYf, 0f), tallTreeAbyssSprite, grabLayer,
                 new Vector3[] { new Vector3(-2.65f, 21.305f, 0f) }, emberGlowSprite, flipX: false);
 
-            Stage1_1Builder.PlaceTree("Tree_S2_Gate", new Vector3(437.0f, 3f, 0f), treeSprite, grabLayer, withBranch: true, flipX: false);
-            Stage1_1Builder.PlaceTree("Tree_S2_End", new Vector3(441.5f, 3f, 0f), treeV2Sprite, grabLayer, withBranch: false, treeV2Branch, trunkOffsetX: 0f);
+            Stage1_1Builder.PlaceTree("Tree_S2_Gate", new Vector3(437.0f, 3f + HighYf, 0f), treeSprite, grabLayer, withBranch: true, flipX: false);
+            Stage1_1Builder.PlaceTree("Tree_S2_End", new Vector3(441.5f, 3f + HighYf, 0f), treeV2Sprite, grabLayer, withBranch: false, treeV2Branch, trunkOffsetX: 0f);
 
             Stage1_1Builder.PlaceClimbableCliffRoots("CliffRoot_S2_B0", new Vector2(86.55f, 2.0f), new Vector2(1.1f, 2.2f), 1);
             Stage1_1Builder.PlaceClimbableCliffRoots("CliffRoot_S2_RuinPier", new Vector2(161.55f, 1.35f), new Vector2(1.1f, 4.7f), 1);
             Stage1_1Builder.PlaceClimbableCliffRoots("CliffRoot_S2_DryingEntry", new Vector2(175.55f, 1.35f), new Vector2(1.1f, 4.7f), 1);
-            Stage1_1Builder.PlaceClimbableCliffRoots("CliffRoot_S2_PeatMid", new Vector2(243.55f, 1.35f), new Vector2(1.1f, 4.7f), 1);
-            Stage1_1Builder.PlaceClimbableCliffRoots("CliffRoot_S2_C2Ridge", new Vector2(282.55f, 1.35f), new Vector2(1.1f, 4.7f), 1);
-            Stage1_1Builder.PlaceClimbableCliffRoots("CliffRoot_S2_C2Exit", new Vector2(322.55f, 1.35f), new Vector2(1.1f, 4.7f), 1);
-            Stage1_1Builder.PlaceClimbableCliffRoots("CliffRoot_GateRest", new Vector2(380.55f, 1.35f), new Vector2(1.1f, 4.7f), 1);
+            Stage1_1Builder.PlaceClimbableCliffRoots("CliffRoot_S2_CaveChimney", new Vector2(216.55f, 7.6f), new Vector2(1.1f, 9.2f), 1);
+            Stage1_1Builder.PlaceClimbableCliffRoots("CliffRoot_S2_PeatMid", new Vector2(243.55f, 1.35f + HighYf), new Vector2(1.1f, 4.7f), 1);
+            Stage1_1Builder.PlaceClimbableCliffRoots("CliffRoot_S2_C2Ridge", new Vector2(282.55f, 1.35f + HighYf), new Vector2(1.1f, 4.7f), 1);
+            Stage1_1Builder.PlaceClimbableCliffRoots("CliffRoot_S2_C2Exit", new Vector2(322.55f, 1.35f + HighYf), new Vector2(1.1f, 4.7f), 1);
+            Stage1_1Builder.PlaceClimbableCliffRoots("CliffRoot_GateRest", new Vector2(380.55f, 1.35f + HighYf), new Vector2(1.1f, 4.7f), 1);
 
             // --- Stilt Huts (True Side-View 160x104), Checkpoints, Hornbill Cage & Crates ---
             var hutSprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Environment/stilt_hut.png");
             Stage1_1Builder.PlaceStiltHut("StiltHut_S2_A1", new Vector3(18.5f, 1.92f, 0f), hutSprite, groundLayer, flipX: false, scale: 1.0f, roofOffsetY: 5.70f, roofWidth: 8.6f);
             Stage1_1Builder.PlaceStiltHut("StiltHut_S2_A2", new Vector3(40.5f, 1.92f, 0f), hutSprite, groundLayer, flipX: true, scale: 1.0f, roofOffsetY: 5.70f, roofWidth: 8.6f);
-            Stage1_1Builder.PlaceStiltHut("StiltHut_S2_C1", new Vector3(251.0f, 2.92f, 0f), hutSprite, groundLayer, flipX: false, scale: 1.0f, roofOffsetY: 5.70f, roofWidth: 8.6f);
+            Stage1_1Builder.PlaceStiltHut("StiltHut_S2_C1", new Vector3(251.0f, 2.92f + HighYf, 0f), hutSprite, groundLayer, flipX: false, scale: 1.0f, roofOffsetY: 5.70f, roofWidth: 8.6f);
 
-            PlaceHornbillCage(new Vector3(353.5f, 32.875f, 0f), enemyLayer);
+            PlaceHornbillCage(new Vector3(351.5f, 32.875f + HighYf, 0f), enemyLayer);
 
             Stage1_1Builder.PlaceCheckpointTotem("Checkpoint_S2_Workshop", new Vector3(89.5f, 2.94f, 0f), protoSprites);
-            Stage1_1Builder.PlaceCheckpointTotem("Checkpoint_S2_Peat", new Vector3(210.5f, 2.94f, 0f), protoSprites);
-            Stage1_1Builder.PlaceCheckpointTotem("Checkpoint_S2_Ridge", new Vector3(286.5f, 2.94f, 0f), protoSprites);
-            Stage1_1Builder.PlaceCheckpointTotem("Checkpoint_S2_Gate", new Vector3(385.5f, 2.94f, 0f), protoSprites);
+            Stage1_1Builder.PlaceCheckpointTotem("Checkpoint_S2_Peat", new Vector3(202.5f, 2.94f, 0f), protoSprites);
+            Stage1_1Builder.PlaceCheckpointTotem("Checkpoint_S2_Ridge", new Vector3(286.5f, 2.94f + HighYf, 0f), protoSprites);
+            Stage1_1Builder.PlaceCheckpointTotem("Checkpoint_S2_Gate", new Vector3(385.5f, 2.94f + HighYf, 0f), protoSprites);
 
             Stage1_1Builder.PlaceBreakableCrate("Crate_S2_A2Roof", new Vector3(40.5f, 7.80f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 40f, heal: true);
             Stage1_1Builder.PlaceBreakableCrate("Crate_S2_B0", new Vector3(92.5f, 2.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
             Stage1_1Builder.PlaceBreakableCrate("Crate_S2_KilnRoof", new Vector3(136.5f, 10.82f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
             Stage1_1Builder.PlaceBreakableCrate("Crate_S2_WS2F", new Vector3(185.0f, 8.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 50f, heal: true);
             Stage1_1Builder.PlaceBreakableCrate("Crate_S2_WS1F_Stash", new Vector3(196.0f, 2.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
-            Stage1_1Builder.PlaceBreakableCrate("Crate_S2_PeatEntry", new Vector3(214.0f, 2.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 50f, heal: true);
-            Stage1_1Builder.PlaceBreakableCrate("Crate_S2_C1Roof", new Vector3(251.0f, 8.80f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 60f, heal: true);
-            Stage1_1Builder.PlaceBreakableCrate("Crate_S2_C2Entry", new Vector3(290.0f, 2.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 50f, heal: true);
-            Stage1_1Builder.PlaceBreakableCrate("Crate_Tower_T3", new Vector3(359.2f, 17.82f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
-            Stage1_1Builder.PlaceBreakableCrate("Crate_Tower_Summit", new Vector3(346.0f, 32.82f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 50f, heal: true);
-            Stage1_1Builder.PlaceBreakableCrate("Crate_S2_PreGate1", new Vector3(388.0f, 2.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 60f, heal: true);
-            Stage1_1Builder.PlaceBreakableCrate("Crate_S2_PreGate2", new Vector3(390.0f, 2.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 60f, heal: true);
+            Stage1_1Builder.PlaceBreakableCrate("Crate_S2_HillSummit", new Vector3(211.5f, 10.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
+            Stage1_1Builder.PlaceBreakableCrate("Crate_S2_PeatEntry", new Vector3(214.8f, 2.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 50f, heal: true);
+            Stage1_1Builder.PlaceBreakableCrate("Crate_S2_C1Roof", new Vector3(251.0f, 8.80f + HighYf, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 60f, heal: true);
+            Stage1_1Builder.PlaceBreakableCrate("Crate_S2_C2Entry", new Vector3(290.0f, 2.94f + HighYf, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 50f, heal: true);
+            Stage1_1Builder.PlaceBreakableCrate("Crate_Tower_T3", new Vector3(359.2f, 17.82f + HighYf, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
+            Stage1_1Builder.PlaceBreakableCrate("Crate_Tower_Summit", new Vector3(346.0f, 32.82f + HighYf, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 50f, heal: true);
+            Stage1_1Builder.PlaceBreakableCrate("Crate_S2_PreGate1", new Vector3(388.0f, 2.94f + HighYf, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 60f, heal: true);
+            Stage1_1Builder.PlaceBreakableCrate("Crate_S2_PreGate2", new Vector3(390.0f, 2.94f + HighYf, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 60f, heal: true);
 
             // --- Building Doors (Side-Profile), Chained Rafters, Cranes & Buzzsaws ---
             var doorSprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Environment/breakable_door.png");
@@ -247,7 +253,7 @@ namespace ProjectRimba.Editor
                 enemyLayer, groundLayer, maxHp: 50f, breakOnDash: true, new Vector2(1.3f, 3.0f), new Vector2(0.85f, 3.0f));
             Stage1_1Builder.PlaceBreakableBarrier("Breakable_Part_Workshop", new Vector3(151.5f, 4.5f, 0f), protoSprites["breakable_partition"],
                 enemyLayer, groundLayer, maxHp: 50f, breakOnDash: false, new Vector2(1.4f, 3.0f), new Vector2(0.85f, 3.0f));
-            Stage1_1Builder.PlaceBreakableBarrier("Breakable_Door_Fortress", new Vector3(392.5f, 4.5f, 0f), doorSprite,
+            Stage1_1Builder.PlaceBreakableBarrier("Breakable_Door_Fortress", new Vector3(392.5f, 4.5f + HighYf, 0f), doorSprite,
                 enemyLayer, groundLayer, maxHp: 50f, breakOnDash: true, new Vector2(1.3f, 3.0f), new Vector2(0.85f, 3.0f));
 
             // Rafters & BurningRafters inside Buildings 1, 2 (Kiln & Collapsed Ruin), Menara Pantau Api (3A), Benteng (3B)
@@ -256,12 +262,12 @@ namespace ProjectRimba.Editor
             PlaceBurningRafterGrapple("BurningRafter_Ruin_1", new Vector3(157.5f, 11.2f, 0f), grabLayer, protoSprites, emberGlowSprite, roofY: 14.0f);
             PlaceBurningRafterGrapple("BurningRafter_Ruin_2", new Vector3(171.5f, 11.2f, 0f), grabLayer, protoSprites, emberGlowSprite, roofY: 14.0f);
 
-            Stage1_1Builder.PlaceWarehouseRafterGrapple("Rafter_Tower_Low", new Vector3(347.5f, 11.0f, 0f), grabLayer, protoSprites, Vector3.zero, roofY: 12.6f);
-            Stage1_1Builder.PlaceWarehouseRafterGrapple("Rafter_Tower_Mid", new Vector3(359.5f, 25.8f, 0f), grabLayer, protoSprites, Vector3.zero, roofY: 27.2f);
-            PlaceBurningRafterGrapple("BurningRafter_Tower_Top", new Vector3(347.5f, 30.8f, 0f), grabLayer, protoSprites, emberGlowSprite, roofY: 32.6f);
+            Stage1_1Builder.PlaceWarehouseRafterGrapple("Rafter_Tower_Low", new Vector3(347.5f, 11.0f + HighYf, 0f), grabLayer, protoSprites, Vector3.zero, roofY: 12.6f + HighYf);
+            Stage1_1Builder.PlaceWarehouseRafterGrapple("Rafter_Tower_Mid", new Vector3(359.5f, 25.8f + HighYf, 0f), grabLayer, protoSprites, Vector3.zero, roofY: 27.2f + HighYf);
+            PlaceBurningRafterGrapple("BurningRafter_Tower_Top", new Vector3(347.5f, 30.8f + HighYf, 0f), grabLayer, protoSprites, emberGlowSprite, roofY: 32.6f + HighYf);
 
-            PlaceBurningRafterGrapple("BurningRafter_D1", new Vector3(402.5f, 9.6f, 0f), grabLayer, protoSprites, emberGlowSprite, roofY: 14.0f);
-            PlaceBurningRafterGrapple("BurningRafter_D2", new Vector3(410.5f, 9.8f, 0f), grabLayer, protoSprites, emberGlowSprite, roofY: 14.0f);
+            PlaceBurningRafterGrapple("BurningRafter_D1", new Vector3(402.5f, 9.6f + HighYf, 0f), grabLayer, protoSprites, emberGlowSprite, roofY: 14.0f + HighYf);
+            PlaceBurningRafterGrapple("BurningRafter_D2", new Vector3(410.5f, 9.8f + HighYf, 0f), grabLayer, protoSprites, emberGlowSprite, roofY: 14.0f + HighYf);
 
             PlaceStage2BuildingDecor(protoSprites, groundLayer);
 
@@ -271,8 +277,8 @@ namespace ProjectRimba.Editor
                 useTargetLandingY: true, targetLandingY: 3.5f, enemyLayer, groundLayer, protoSprites);
 
             Stage1_1Builder.PlacePushableLogBarrier("PushLog_S2_WS2F_Exit", new Vector3(196.0f, 10.0f, 0f), protoSprites["proto_roll_log"],
-                enemyLayer, groundLayer, allowMeleeHits: true, rollDir: 1, maxRollDistance: 16f, dropOnEdge: true);
-            Stage1_1Builder.PlacePushableLogBarrier("PushLog_S2_Gate", new Vector3(397.0f, 4.0f, 0f), protoSprites["proto_roll_log"],
+                enemyLayer, groundLayer, allowMeleeHits: true, rollDir: 1, maxRollDistance: 4.5f, dropOnEdge: true);
+            Stage1_1Builder.PlacePushableLogBarrier("PushLog_S2_Gate", new Vector3(397.0f, 4.0f + HighYf, 0f), protoSprites["proto_roll_log"],
                 enemyLayer, groundLayer, allowMeleeHits: true, rollDir: 1, maxRollDistance: 16f, dropOnEdge: false);
 
             // --- Crumbling Platforms, Chasm Shadows & Peat Fires ---
@@ -284,20 +290,21 @@ namespace ProjectRimba.Editor
             Stage1_1Builder.PlaceCrumblingPlatform("Crumble_S2_Ruin1", new Vector3(157.5f, 2.79f, 0f), 3, plankSprite, groundLayer);
             Stage1_1Builder.PlaceCrumblingPlatform("Crumble_S2_Ruin2", new Vector3(171.0f, 2.79f, 0f), 3, plankSprite, groundLayer);
 
-            Stage1_1Builder.PlaceCrumblingPlatform("Crumble_S2_C2_1", new Vector3(297.5f, 2.79f, 0f), 3, plankSprite, groundLayer);
-            Stage1_1Builder.PlaceCrumblingPlatform("Crumble_S2_C2_2", new Vector3(305.5f, 3.29f, 0f), 3, plankSprite, groundLayer);
-            Stage1_1Builder.PlaceCrumblingPlatform("Crumble_S2_C2_3", new Vector3(314.5f, 2.79f, 0f), 3, plankSprite, groundLayer);
+            Stage1_1Builder.PlaceCrumblingPlatform("Crumble_S2_C2_1", new Vector3(297.5f, 2.79f + HighYf, 0f), 3, plankSprite, groundLayer);
+            Stage1_1Builder.PlaceCrumblingPlatform("Crumble_S2_C2_2", new Vector3(305.5f, 3.79f + HighYf, 0f), 3, plankSprite, groundLayer);
+            Stage1_1Builder.PlaceCrumblingPlatform("Crumble_S2_C2_3", new Vector3(314.5f, 2.79f + HighYf, 0f), 3, plankSprite, groundLayer);
 
             var peatFireSprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Environment/peat_fire.png");
             PlacePeatFireCluster("PeatFire_Bldg2_Collapse_L", 154, 161, 0f, peatFireSprite);
             PlacePeatFireCluster("PeatFire_Bldg2_Collapse_R", 167, 175, 0f, peatFireSprite);
-            PlacePeatFireCluster("PeatFire_C1", 223, 243, 0f, peatFireSprite);
-            PlacePeatFireCluster("PeatFire_C2", 259, 282, 0f, peatFireSprite);
-            PlacePeatFireCluster("PeatFire_C3", 293, 322, 0f, peatFireSprite);
-            PlacePeatFireCluster("PeatFire_D0_TowerMoat", 370, 380, 0f, peatFireSprite);
+            PlacePeatFireCluster("PeatFire_S2_Cave", 207, 209, 2f, peatFireSprite);
+            PlacePeatFireCluster("PeatFire_C1", 223, 243, HighYf, peatFireSprite);
+            PlacePeatFireCluster("PeatFire_C2", 259, 282, HighYf, peatFireSprite);
+            PlacePeatFireCluster("PeatFire_C3", 293, 322, HighYf, peatFireSprite);
+            PlacePeatFireCluster("PeatFire_D0_TowerMoat", 370, 380, HighYf, peatFireSprite);
 
             // --- Enemies (Pelempar Kayu Bakar, ChainsawLogger, AxeLogger) ---
-            PlaceTorchLogger("TorchLogger_S2_A1", new Vector3(18.5f, 7.80f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.6f, torchFrames[0], torchCtrl);
+            var torchA1 = PlaceTorchLogger("TorchLogger_S2_A1", new Vector3(18.5f, 7.80f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.6f, torchFrames[0], torchCtrl);
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_A1", new Vector3(28.5f, 2f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_A2", new Vector3(49.5f, 2f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
 
@@ -306,91 +313,97 @@ namespace ProjectRimba.Editor
             PlaceTorchLogger("TorchLogger_S2_Bldg1", new Vector3(67.0f, 6.875f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.6f, torchFrames[0], torchCtrl);
 
             // Zona B0 & Bangunan 2: Kompleks Tungku Arang & Gudang Setengah Ambruk
-            PlaceChainsawLogger("ChainsawLogger_S2_B1", new Vector3(107.0f, 3f, 0f), enemyLayer, heroGo.transform, patrolRange: 3.0f, chainsawFrames[0], chainsawCtrl);
-            PlaceChainsawLogger("ChainsawLogger_S2_B2", new Vector3(139.0f, 3f, 0f), enemyLayer, heroGo.transform, patrolRange: 2.8f, chainsawFrames[0], chainsawCtrl);
+            var chainsawB1 = PlaceChainsawLogger("ChainsawLogger_S2_B1", new Vector3(107.0f, 3f, 0f), enemyLayer, heroGo.transform, patrolRange: 3.0f, chainsawFrames[0], chainsawCtrl);
+            var chainsawB2 = PlaceChainsawLogger("ChainsawLogger_S2_B2", new Vector3(139.0f, 3f, 0f), enemyLayer, heroGo.transform, patrolRange: 2.8f, chainsawFrames[0], chainsawCtrl);
             PlaceTorchLogger("TorchLogger_S2_KilnRoof", new Vector3(143.0f, 10.875f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.8f, torchFrames[0], torchCtrl);
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_RuinGuard", new Vector3(164.5f, 3f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 0f);
             PlaceTorchLogger("TorchLogger_S2_Workshop2F", new Vector3(189.0f, 9f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.8f, torchFrames[0], torchCtrl);
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_WS1F", new Vector3(188.5f, 3f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_CaveGuard", new Vector3(212.0f, 3f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 1.5f);
 
-            // Zona C1 & C2: Gambut Membara Islands
-            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_Peat1", new Vector3(246.5f, 3f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 0.6f);
-            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_Peat2", new Vector3(255.5f, 3f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 0.6f);
-            PlaceTorchLogger("TorchLogger_S2_C2", new Vector3(332.0f, 6.875f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.6f, torchFrames[0], torchCtrl);
-            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_C2", new Vector3(331.5f, 3f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
+            // Zona C1 & C2: Gambut Membara Islands (elevated +HighYf)
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_Peat1", new Vector3(246.5f, 3f + HighYf, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 0.6f);
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_Peat2", new Vector3(255.5f, 3f + HighYf, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 0.6f);
+            PlaceTorchLogger("TorchLogger_S2_C2", new Vector3(332.0f, 6.875f + HighYf, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.6f, torchFrames[0], torchCtrl);
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_C2", new Vector3(331.5f, 3f + HighYf, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
 
             // Zona D0: Tall 6-Tier Open-Lattice Menara Pantau Api Enemies
-            PlaceChainsawLogger("ChainsawLogger_S2_Tower", new Vector3(353.5f, 3f, 0f), enemyLayer, heroGo.transform, patrolRange: 2.5f, chainsawFrames[0], chainsawCtrl);
-            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_TowerT2", new Vector3(350.5f, 12.875f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
-            PlaceTorchLogger("TorchLogger_S2_TowerT3", new Vector3(355.5f, 17.875f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.8f, torchFrames[0], torchCtrl);
-            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_TowerT4", new Vector3(351.0f, 22.875f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
-            PlaceTorchLogger("TorchLogger_S2_TowerT5", new Vector3(355.5f, 27.875f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.6f, torchFrames[0], torchCtrl);
+            PlaceChainsawLogger("ChainsawLogger_S2_Tower", new Vector3(353.5f, 3f + HighYf, 0f), enemyLayer, heroGo.transform, patrolRange: 2.5f, chainsawFrames[0], chainsawCtrl);
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_TowerT2", new Vector3(350.5f, 12.875f + HighYf, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
+            PlaceTorchLogger("TorchLogger_S2_TowerT3", new Vector3(355.5f, 17.875f + HighYf, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.8f, torchFrames[0], torchCtrl);
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_TowerT4", new Vector3(351.0f, 22.875f + HighYf, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
+            PlaceTorchLogger("TorchLogger_S2_TowerT5", new Vector3(355.5f, 27.875f + HighYf, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.6f, torchFrames[0], torchCtrl);
 
             // Zona D1: Benteng Gerbang Kamp Akhir
-            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_Gate", new Vector3(403.5f, 3f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 1.5f);
-            PlaceChainsawLogger("ChainsawLogger_S2_Gate", new Vector3(419.5f, 3f, 0f), enemyLayer, heroGo.transform, patrolRange: 3.0f, chainsawFrames[0], chainsawCtrl);
-            PlaceTorchLogger("TorchLogger_S2_Gate", new Vector3(421.0f, 6.875f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.8f, torchFrames[0], torchCtrl);
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_Gate", new Vector3(403.5f, 3f + HighYf, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 1.5f);
+            PlaceChainsawLogger("ChainsawLogger_S2_Gate", new Vector3(419.5f, 3f + HighYf, 0f), enemyLayer, heroGo.transform, patrolRange: 3.0f, chainsawFrames[0], chainsawCtrl);
+            PlaceTorchLogger("TorchLogger_S2_Gate", new Vector3(421.0f, 6.875f + HighYf, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.8f, torchFrames[0], torchCtrl);
 
             // --- Goal Zone & HUD / StageFlow ---
             var goalGo = new GameObject("Goal_Zone");
-            goalGo.transform.position = new Vector3(443.5f, 4.5f, 0f);
+            goalGo.transform.position = new Vector3(443.5f, 4.5f + HighYf, 0f);
             var goalCol = goalGo.AddComponent<BoxCollider2D>();
             goalCol.isTrigger = true;
             goalCol.size = new Vector2(3f, 5f);
             var goalZone = goalGo.AddComponent<GoalZone>();
 
-            var tutUi = Stage1_1Builder.WireHudAndFlow(heroGo, goalZone, nextSceneName: "");
+            var tutUi = Stage1_1Builder.WireHudAndFlow(heroGo, goalZone, nextSceneName: "Stage_1_3_Boss", nextButtonLabel: "NEXT: STAGE BOSS");
+            Stage1_1Builder.PlaceMapBoundaries(0.0f, 446.0f, groundLayer);
 
             // --- Stage 1-2 Tutorials (Strictly 1 Mechanic Per Card) ---
             Color emberHl = new Color(1f, 0.42f, 0.17f, 1f);
             Color goldHl = new Color(1f, 0.847f, 0.459f, 1f);
 
             Stage1_1Builder.PlaceTutorialZone("Tut_S2_01a_FireThrower", "MUSUH BARU - PELEMPAR KAYU BAKAR", true,
-                new Vector2(10.5f, 3.5f), new Vector2(6f, 5f),
-                "KLIK KIRI (PARRY)", "Pelempar Kayu Bakar melempar kayu menyala! Pukul kayunya di udara untuk memantulkannya balik.",
+                new Vector2(12.5f, 3.5f), new Vector2(4.0f, 5.0f),
+                "KLIK KIRI (PARRY)", "Pelempar Kayu Bakar melempar kayu api dari jarak jauh! Pukul kayunya di udara dengan [KLIK KIRI] untuk memantulkannya balik.",
                 tutUi, useFocus: true, focusPoint: new Vector2(18.5f, 8.8f), focusOrtho: 7.4f,
-                useHighlight: true, highlightPos: new Vector2(18.5f, 9.3f), highlightSize: new Vector2(2.4f, 3.4f), highlightColor: emberHl);
+                useHighlight: true, highlightPos: new Vector2(18.5f, 9.4f), highlightSize: new Vector2(2.4f, 3.4f), highlightColor: emberHl,
+                highlightTarget: torchA1.transform, highlightTargetOffset: new Vector2(0f, 1.6f));
 
             Stage1_1Builder.PlaceTutorialZone("Tut_S2_01b_ExtinguishBurn", "STATUS BARU - TERBAKAR (BURN)", true,
-                new Vector2(33.5f, 3.5f), new Vector2(6f, 5f),
-                "TAHAN E", "Terkena api membuat HP terkikis perlahan (Burn). Tahan [E] saat adrenalin cukup untuk memadamkannya!",
+                new Vector2(23.5f, 3.5f), new Vector2(4.0f, 5.0f),
+                "TAHAN E", "Jika tepi layar berkedip kuning, kamu Terbakar dan HP terkikis perlahan! Kumpulkan Adrenalin lalu tahan [E] untuk Heal & memadamkan api.",
                 tutUi);
 
             Stage1_1Builder.PlaceTutorialZone("Tut_S2_02a_ChainsawDodge", "ELITE - GERGAJI MESIN", true,
-                new Vector2(95.5f, 4.5f), new Vector2(6f, 6f),
-                "LOMPAT / AYUN", "Saat ia menarik starter dan menerjang cepat, hindari serangannya ke atas!",
+                new Vector2(99.5f, 4.5f), new Vector2(4.0f, 5.5f),
+                "LOMPAT / PANJAT", "Terjangan Gergaji Mesin mengurangi 2 HP! Saat ia menyalakan mesin untuk menerjang, segera lompat atau panjat pohon ke atas.",
                 tutUi, useFocus: true, focusPoint: new Vector2(106.5f, 5.2f), focusOrtho: 7.8f,
-                useHighlight: true, highlightPos: new Vector2(107.0f, 4.6f), highlightSize: new Vector2(2.8f, 3.4f), highlightColor: goldHl);
+                useHighlight: true, highlightPos: new Vector2(107.0f, 4.65f), highlightSize: new Vector2(2.8f, 3.4f), highlightColor: goldHl,
+                highlightTarget: chainsawB1.transform, highlightTargetOffset: new Vector2(0f, 1.65f));
 
             Stage1_1Builder.PlaceTutorialZone("Tut_S2_02b_ChainsawStall", "CELAH SERANG - MESIN MATI", true,
-                new Vector2(130.5f, 4.5f), new Vector2(6f, 6f),
-                "KLIK KIRI", "Setelah menerjang, gergajinya akan tersendat (Stall). Hajar saat itu untuk damage lebih besar!",
+                new Vector2(132.5f, 4.5f), new Vector2(4.0f, 5.5f),
+                "KLIK KIRI", "Setelah selesai menerjang, gergajinya tersendat (Stall) dan diam sejenak. Hajar dengan [KLIK KIRI] saat itu untuk damage ekstra!",
                 tutUi, useFocus: true, focusPoint: new Vector2(139.0f, 5.2f), focusOrtho: 7.8f,
-                useHighlight: true, highlightPos: new Vector2(139.0f, 4.6f), highlightSize: new Vector2(2.8f, 3.4f), highlightColor: goldHl);
+                useHighlight: true, highlightPos: new Vector2(139.0f, 4.65f), highlightSize: new Vector2(2.8f, 3.4f), highlightColor: goldHl,
+                highlightTarget: chainsawB2.transform, highlightTargetOffset: new Vector2(0f, 1.65f));
 
             Stage1_1Builder.PlaceTutorialZone("Tut_S2_03a_PeatFire", "BAHAYA - GAMBUT MEMBARA", true,
-                new Vector2(216.0f, 4.5f), new Vector2(4.5f, 6f),
-                "HINDARI LANTAI API", "Lahan gambut membara tidak bisa dipogo dan memicu Burn — lintasi lewat dahan di atas!",
-                tutUi, useFocus: true, focusPoint: new Vector2(227.0f, 2.5f), focusOrtho: 7.4f,
-                useHighlight: true, highlightPos: new Vector2(227.5f, 0.5f), highlightSize: new Vector2(6.0f, 1.2f), highlightColor: emberHl);
+                new Vector2(153.0f, 8.0f), new Vector2(2.0f, 10.0f),
+                "HINDARI LANTAI API", "Api gambut tidak bisa dipogo dan langsung memicu status Terbakar (Burn). Lintasi lewat papan atau dahan di atasnya!",
+                tutUi, useFocus: true, focusPoint: new Vector2(158.0f, 3.0f), focusOrtho: 7.4f,
+                useHighlight: true, highlightPos: new Vector2(158.0f, 0.45f), highlightSize: new Vector2(8.2f, 1.3f), highlightColor: emberHl);
 
             Stage1_1Builder.PlaceTutorialZone("Tut_S2_03b_BurningBranch", "DAHAN TERBAKAR (1.5 DETIK)", true,
-                new Vector2(221.0f, 4.5f), new Vector2(4.5f, 6f),
-                "TAHAN KLIK KANAN", "Dahan membara hanya tahan 1.5 detik! Lepas dan ayun cepat ke dahan berikutnya.",
-                tutUi, useFocus: true, focusPoint: new Vector2(230.0f, 6.8f), focusOrtho: 8.2f,
-                useHighlight: true, highlightPos: new Vector2(228.85f, 9.2f), highlightSize: new Vector2(2.8f, 2.4f), highlightColor: emberHl);
+                new Vector2(220.5f, 4.5f + HighYf), new Vector2(3.6f, 6.0f),
+                "KLIK KANAN (CEPAT)", "Dahan membara hanya kuat ditahan 1.5 detik sebelum meledak & membakar! Segera lepas dan ayun cepat ke dahan berikutnya.",
+                tutUi, useFocus: true, focusPoint: new Vector2(228.5f, 6.8f + HighYf), focusOrtho: 8.2f,
+                useHighlight: true, highlightPos: new Vector2(228.85f, 9.2f + HighYf), highlightSize: new Vector2(2.8f, 2.4f), highlightColor: emberHl);
 
             Stage1_1Builder.PlaceTutorialZone("Tut_S2_04_FreeHornbill", "PUNCAK MENARA - BEBASKAN ENGGANG", true,
-                new Vector2(358.0f, 34.5f), new Vector2(6f, 4.5f),
-                "KLIK KIRI", "Hancurkan sangkar di puncak Menara Pantau Api untuk membebaskan Burung Enggang!",
-                tutUi, useFocus: true, focusPoint: new Vector2(353.5f, 34.5f), focusOrtho: 7.4f,
-                useHighlight: true, highlightPos: new Vector2(353.5f, 34.4f), highlightSize: new Vector2(3.8f, 3.2f), highlightColor: goldHl);
+                new Vector2(354.5f, 35.1f + HighYf), new Vector2(4.2f, 4.0f),
+                "KLIK KIRI", "Hancurkan sangkar di puncak menara dengan [KLIK KIRI] untuk membebaskan Burung Enggang dan membuka skill Double Jump!",
+                tutUi, useFocus: true, focusPoint: new Vector2(351.5f, 34.5f + HighYf), focusOrtho: 7.4f,
+                useHighlight: true, highlightPos: new Vector2(351.5f, 34.4f + HighYf), highlightSize: new Vector2(3.8f, 3.2f), highlightColor: goldHl);
 
-            Stage1_1Builder.PlaceTutorialZone("Tut_S2_05_DoubleJump", "KEPAK ENGGANG - DOUBLE JUMP", true,
-                new Vector2(366.0f, 17.0f), new Vector2(8.5f, 6.0f),
-                "SPACE (DI UDARA)", "Burung Enggang memberimu Double Jump! Dari atas tumpukan gelondongan, tekan [SPACE] lagi di udara untuk melompati lautan api.",
-                tutUi, useFocus: true, focusPoint: new Vector2(375.0f, 8.5f), focusOrtho: 9.5f,
-                useHighlight: true, highlightPos: new Vector2(375.5f, 1.2f), highlightSize: new Vector2(11.0f, 2.4f), highlightColor: goldHl);
+            Stage1_1Builder.PlaceTutorialZone("Tut_S2_05_DoubleJump", "SKILL BARU - DOUBLE JUMP", true,
+                new Vector2(366.5f, 15.8f + HighYf), new Vector2(5.4f, 3.6f),
+                "SPACE (DI UDARA)", "Kepak Enggang aktif! Dari atas tumpukan kayu ini, lompat lalu tekan [SPACE] sekali lagi di udara untuk melompati lautan api.",
+                tutUi, useFocus: true, focusPoint: new Vector2(375.0f, 8.5f + HighYf), focusOrtho: 9.5f,
+                useHighlight: true, highlightPos: new Vector2(375.5f, 0.45f + HighYf), highlightSize: new Vector2(11.2f, 1.3f), highlightColor: goldHl,
+                requireHornbill: true);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Stage1_1Builder.AddSceneToBuildSettings(ScenePath);
@@ -398,7 +411,7 @@ namespace ProjectRimba.Editor
             Debug.Log("[Stage1_2Builder] Built and saved Stage_1_2.unity (446 tiles, 36-tile open-lattice fire lookout tower + giant log barricade + Hornbill Double Jump) successfully.");
         }
 
-        private static void PaintStage2Geometry(Tilemap ground, Tilemap oneWay, Tilemap structBack, Tilemap foliageBack, Dictionary<string, Tile> t)
+        private static void PaintStage2Geometry(Tilemap ground, Tilemap oneWay, Tilemap structBack, Tilemap caveBack, Tilemap foliageBack, Dictionary<string, Tile> t)
         {
             static bool SkipFloorFoliage(int x)
             {
@@ -448,7 +461,8 @@ namespace ProjectRimba.Editor
                 }
             }
 
-            // 1. Start Cliff (0..4, surface 3.0) & Zona A1 Camp Glade (5..86, surface 2.0)
+            // 1. Seamless Left Entry Runway (-6..-1), Start Cliff (0..4, surface 3.0) & Zona A1 Camp Glade (5..86, surface 2.0)
+            for (int x = -6; x <= -1; x++) FillColumn(x, 2, null);
             for (int x = 0; x <= 4; x++) FillColumn(x, 2, x == 4 ? "top_right_corner" : null);
             ground.SetTile(new Vector3Int(4, 1, 0), t["wall_right"]);
             for (int x = 5; x <= 86; x++) FillColumn(x, 1, null);
@@ -462,8 +476,12 @@ namespace ProjectRimba.Editor
             }
             for (int x = 62; x <= 72; x++) oneWay.SetTile(new Vector3Int(x, 6, 0), t["wood_stair_plank"]);
             for (int x = 60; x <= 61; x++) oneWay.SetTile(new Vector3Int(x, 4, 0), t["wood_stair_plank"]);
-            structBack.SetTile(new Vector3Int(60, 2, 0), t["stilt_post_base"]);
-            for (int y = 3; y <= 4; y++) structBack.SetTile(new Vector3Int(60, y, 0), t["stilt_post"]);
+            foreach (int px in new[] { 60, 62, 72 })
+            {
+                structBack.SetTile(new Vector3Int(px, 2, 0), t["stilt_post_base"]);
+                int topP = px == 60 ? 4 : 6;
+                for (int y = 3; y <= topP; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
+            }
             structBack.SetTile(new Vector3Int(77, 2, 0), t["stilt_post_base"]);
             for (int y = 3; y <= 11; y++) structBack.SetTile(new Vector3Int(77, y, 0), t["stilt_post"]);
             PaintOpenTrussFramework(12, 2, new[] { 59, 64, 70, 76 }, 58, 77);
@@ -473,6 +491,7 @@ namespace ProjectRimba.Editor
             for (int x = 87; x <= 115; x++) FillColumn(x, 2, x == 87 ? "top_left_corner" : x == 115 ? "top_right_corner" : null);
             for (int y = -14; y <= 1; y++) ground.SetTile(new Vector3Int(115, y, 0), t["wall_right"]);
             foliageBack.SetTile(new Vector3Int(86, 2, 0), t["cliff_root_top_l"]);
+            Stage1_1Builder.PaintCrumblePilings(structBack, t, new[] { 117, 119 }, 2, -14, groundedBase: false);
 
             // 4. Bangunan 2: Kompleks Tungku Arang & Gudang Setengah Ambruk (x = 122..222)
             // Seksi 1: Kubah Tungku Arang (solid landing porch 122..125 + kiln yard 126..153, ground topY = 2)
@@ -522,16 +541,56 @@ namespace ProjectRimba.Editor
                 structBack.SetTile(new Vector3Int(px, 3, 0), t["stilt_post_base"]);
                 for (int y = 4; y <= 13; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
             }
+            Stage1_1Builder.PaintCrumblePilings(structBack, t, new[] { 156, 158 }, 2, 0, groundedBase: true);
+            Stage1_1Builder.PaintCrumblePilings(structBack, t, new[] { 170, 172 }, 2, 0, groundedBase: true);
 
-            // Seksi 3: Rumah Pengeringan 2 Tingkat (ground 176..222, building x = 177..200, roof y = 14)
-            for (int x = 176; x <= 222; x++) FillColumn(x, 2, x == 176 ? "top_left_corner" : x == 222 ? "top_right_corner" : null);
-            for (int y = -14; y <= 1; y++)
-            {
-                ground.SetTile(new Vector3Int(176, y, 0), t["wall_left"]);
-                ground.SetTile(new Vector3Int(222, y, 0), t["wall_right"]);
-            }
+            // Seksi 3: Rumah Pengeringan 2 Tingkat (176..203) + Bukit Gambut & Gua Bara (Pattern A: 204..216 -> Permanent High Plateau x=217..454 at +HighY!)
+            for (int x = 176; x <= 203; x++) FillColumn(x, 2, x == 176 ? "top_left_corner" : null);
+            for (int y = -14; y <= 1; y++) ground.SetTile(new Vector3Int(176, y, 0), t["wall_left"]);
             for (int y = -1; y <= 1; y++) foliageBack.SetTile(new Vector3Int(175, y, 0), t["cliff_root_l"]);
             foliageBack.SetTile(new Vector3Int(175, 2, 0), t["cliff_root_top_l"]);
+
+            for (int x = 204; x <= 206; x++) FillColumn(x, 2, null);
+            for (int x = 207; x <= 209; x++) FillColumn(x, 1, null);
+            for (int x = 210; x <= 216; x++) FillColumn(x, 2, null);
+
+            for (int x = 204; x <= 216; x++)
+                for (int y = 3; y <= 7; y++)
+                    caveBack.SetTile(new Vector3Int(x, y, 0), t["deep_earth"]);
+            for (int x = 214; x <= 216; x++)
+                for (int y = 8; y <= 2 + HighY; y++)
+                    caveBack.SetTile(new Vector3Int(x, y, 0), t["deep_earth"]);
+
+            // Organic sloped hill roof (204..205 flat brow y=8 -> 206..207 slope45_up y=9..10 -> 208..213 crest y=10)
+            for (int x = 204; x <= 205; x++)
+            {
+                ground.SetTile(new Vector3Int(x, 7, 0), t[x == 204 ? "wall_left" : "bottom_ceiling"]);
+                ground.SetTile(new Vector3Int(x, 8, 0), t[x == 204 ? "top_left_corner" : "top_0"]);
+            }
+            for (int x = 206; x <= 207; x++)
+            {
+                int slopeY = 8 + (x - 205);
+                ground.SetTile(new Vector3Int(x, 7, 0), t["bottom_ceiling"]);
+                for (int y = 8; y < slopeY; y++) ground.SetTile(new Vector3Int(x, y, 0), t["deep_earth"]);
+                ground.SetTile(new Vector3Int(x, slopeY, 0), t["slope45_up"]);
+            }
+            for (int x = 208; x <= 213; x++)
+            {
+                ground.SetTile(new Vector3Int(x, 7, 0), t[x == 213 ? "wall_right" : "bottom_ceiling"]);
+                for (int y = 8; y <= 9; y++) ground.SetTile(new Vector3Int(x, y, 0), t[x == 213 ? "wall_right" : "deep_earth"]);
+                string crestKey = x == 213 ? "top_right_corner" : (Mathf.Abs(x) % 3 == 0 ? "top_0" : Mathf.Abs(x) % 3 == 1 ? "top_1" : "top_2");
+                ground.SetTile(new Vector3Int(x, 10, 0), t[crestKey]);
+                if (x >= 208 && x <= 212 && x != 209 && x != 211 && (x % 2 == 0))
+                    foliageBack.SetTile(new Vector3Int(x, 11, 0), t["grass_0"]);
+            }
+
+            // Chimney right wall & Permanent Elevated Launch Ledge (217..222, topY = 2 + HighY = 10 -> surface 11.0, NO DROP!)
+            for (int x = 217; x <= 222; x++)
+                FillColumn(x, 2 + HighY, x == 217 ? "top_left_corner" : x == 222 ? "top_right_corner" : null);
+            for (int y = 3; y <= 9; y++) ground.SetTile(new Vector3Int(217, y, 0), t["wall_left"]);
+            for (int y = -14; y <= 9; y++) ground.SetTile(new Vector3Int(222, y, 0), t["wall_right"]);
+            for (int y = 3; y <= 9; y++) foliageBack.SetTile(new Vector3Int(216, y, 0), t["cliff_root_l"]);
+            foliageBack.SetTile(new Vector3Int(216, 10, 0), t["cliff_root_top_l"]);
 
             for (int x = 177; x <= 200; x++) ground.SetTile(new Vector3Int(x, 14, 0), t["wood_deck"]);
             for (int y = 3; y <= 8; y++) ground.SetTile(new Vector3Int(200, y, 0), t["wood_wall_mid"]);
@@ -547,52 +606,54 @@ namespace ProjectRimba.Editor
             PaintOpenTrussFramework(14, 3, new[] { 178, 185, 192, 199 }, 177, 200);
             PaintEnclosedWindows(185, 199, 9, 13, 11, 188, 193, 197);
 
-            // 5. Zona C1 Peat Pit 1 (223..243), Mid-Island (244..258), Peat Pit 2 (259..282)
-            for (int x = 223; x <= 243; x++) FillColumn(x, -1, null);
-            for (int x = 244; x <= 258; x++) FillColumn(x, 2, x == 244 ? "top_left_corner" : x == 258 ? "top_right_corner" : null);
-            for (int y = -14; y <= 1; y++)
+            // 5. Zona C1 Peat Pit 1 (223..243), Mid-Island (244..258), Peat Pit 2 (259..282) [elevated +HighY]
+            for (int x = 223; x <= 243; x++) FillColumn(x, -1 + HighY, null);
+            for (int x = 244; x <= 258; x++) FillColumn(x, 2 + HighY, x == 244 ? "top_left_corner" : x == 258 ? "top_right_corner" : null);
+            for (int y = -14; y <= 1 + HighY; y++)
             {
                 ground.SetTile(new Vector3Int(244, y, 0), t["wall_left"]);
                 ground.SetTile(new Vector3Int(258, y, 0), t["wall_right"]);
             }
-            for (int y = -1; y <= 1; y++) foliageBack.SetTile(new Vector3Int(243, y, 0), t["cliff_root_l"]);
-            foliageBack.SetTile(new Vector3Int(243, 2, 0), t["cliff_root_top_l"]);
-            for (int x = 259; x <= 282; x++) FillColumn(x, -1, null);
+            for (int y = -1 + HighY; y <= 1 + HighY; y++) foliageBack.SetTile(new Vector3Int(243, y, 0), t["cliff_root_l"]);
+            foliageBack.SetTile(new Vector3Int(243, 2 + HighY, 0), t["cliff_root_top_l"]);
+            for (int x = 259; x <= 282; x++) FillColumn(x, -1 + HighY, null);
 
-            // 6. Zona C2 Ridge (283..292), Peat Pit 3 Bridge Span (293..322), Stilt Lookout & Tower Plateau (323..369)
-            for (int x = 283; x <= 292; x++) FillColumn(x, 2, x == 283 ? "top_left_corner" : x == 292 ? "top_right_corner" : null);
-            for (int y = -14; y <= 1; y++)
+            // 6. Zona C2 Ridge (283..292), Peat Pit 3 Bridge Span (293..322), Stilt Lookout & Tower Plateau (323..369) [elevated +HighY]
+            for (int x = 283; x <= 292; x++) FillColumn(x, 2 + HighY, x == 283 ? "top_left_corner" : x == 292 ? "top_right_corner" : null);
+            for (int y = -14; y <= 1 + HighY; y++)
             {
                 ground.SetTile(new Vector3Int(283, y, 0), t["wall_left"]);
                 ground.SetTile(new Vector3Int(292, y, 0), t["wall_right"]);
             }
-            for (int y = -1; y <= 1; y++) foliageBack.SetTile(new Vector3Int(282, y, 0), t["cliff_root_l"]);
-            foliageBack.SetTile(new Vector3Int(282, 2, 0), t["cliff_root_top_l"]);
+            for (int y = -1 + HighY; y <= 1 + HighY; y++) foliageBack.SetTile(new Vector3Int(282, y, 0), t["cliff_root_l"]);
+            foliageBack.SetTile(new Vector3Int(282, 2 + HighY, 0), t["cliff_root_top_l"]);
 
-            for (int x = 293; x <= 322; x++) FillColumn(x, -1, null);
+            for (int x = 293; x <= 322; x++) FillColumn(x, -1 + HighY, null);
+            Stage1_1Builder.PaintCrumblePilings(structBack, t, new[] { 296, 298 }, 2 + HighY, 0 + HighY, groundedBase: true);
+            Stage1_1Builder.PaintCrumblePilings(structBack, t, new[] { 304, 306 }, 3 + HighY, 0 + HighY, groundedBase: true);
+            Stage1_1Builder.PaintCrumblePilings(structBack, t, new[] { 313, 315 }, 2 + HighY, 0 + HighY, groundedBase: true);
 
-            for (int x = 323; x <= 369; x++) FillColumn(x, 2, x == 323 ? "top_left_corner" : x == 369 ? "top_right_corner" : null);
-            for (int y = -14; y <= 1; y++)
+            for (int x = 323; x <= 369; x++) FillColumn(x, 2 + HighY, x == 323 ? "top_left_corner" : x == 369 ? "top_right_corner" : null);
+            for (int y = -14; y <= 1 + HighY; y++)
             {
                 ground.SetTile(new Vector3Int(323, y, 0), t["wall_left"]);
                 ground.SetTile(new Vector3Int(369, y, 0), t["wall_right"]);
             }
-            for (int y = -1; y <= 1; y++) foliageBack.SetTile(new Vector3Int(322, y, 0), t["cliff_root_l"]);
-            foliageBack.SetTile(new Vector3Int(322, 2, 0), t["cliff_root_top_l"]);
+            for (int y = -1 + HighY; y <= 1 + HighY; y++) foliageBack.SetTile(new Vector3Int(322, y, 0), t["cliff_root_l"]);
+            foliageBack.SetTile(new Vector3Int(322, 2 + HighY, 0), t["cliff_root_top_l"]);
 
-            for (int x = 328; x <= 336; x++) oneWay.SetTile(new Vector3Int(x, 6, 0), t["wood_stair_plank"]);
+            for (int x = 328; x <= 336; x++) oneWay.SetTile(new Vector3Int(x, 6 + HighY, 0), t["wood_stair_plank"]);
             foreach (int px in new[] { 328, 332, 336 })
             {
-                structBack.SetTile(new Vector3Int(px, 3, 0), t["stilt_post_base"]);
-                for (int y = 4; y <= 6; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
+                structBack.SetTile(new Vector3Int(px, 3 + HighY, 0), t["stilt_post_base"]);
+                for (int y = 4 + HighY; y <= 6 + HighY; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
             }
 
-            // 7. Bangunan 3A: Tall Real-World Open-Lattice Menara Pantau Api (x = 343..363, height y = 3..39)
-            // Main open-lattice structural columns (NO solid side walls or blocking ceilings!)
+            // 7. Bangunan 3A: Tall Real-World Open-Lattice Menara Pantau Api (x = 343..363, height y = 3..39 + HighY)
             foreach (int px in new[] { 345, 353, 361 })
             {
-                structBack.SetTile(new Vector3Int(px, 3, 0), t["stilt_post_base"]);
-                for (int y = 4; y <= 32; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
+                structBack.SetTile(new Vector3Int(px, 3 + HighY, 0), t["stilt_post_base"]);
+                for (int y = 4 + HighY; y <= 32 + HighY; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
             }
 
             // Helper for OneWay switchback landings + timber under-beams
@@ -605,68 +666,84 @@ namespace ProjectRimba.Editor
                 }
             }
 
-            // 6 Switchback Tiers (each vertical step <= 3.0 tiles -> 100% climbable without Double Jump)
-            for (int x = 347; x <= 349; x++) oneWay.SetTile(new Vector3Int(x, 5, 0), t["wood_stair_plank"]);
-            PaintTowerDeck(351, 360, 7);   // Tier 1 (walkable y=7.875)
-            for (int x = 357; x <= 359; x++) oneWay.SetTile(new Vector3Int(x, 10, 0), t["wood_stair_plank"]);
-            PaintTowerDeck(346, 356, 12);  // Tier 2 (walkable y=12.875)
-            for (int x = 347; x <= 349; x++) oneWay.SetTile(new Vector3Int(x, 15, 0), t["wood_stair_plank"]);
-            PaintTowerDeck(350, 360, 17);  // Tier 3 (walkable y=17.875)
-            for (int x = 357; x <= 359; x++) oneWay.SetTile(new Vector3Int(x, 20, 0), t["wood_stair_plank"]);
-            PaintTowerDeck(346, 356, 22);  // Tier 4 (walkable y=22.875)
-            for (int x = 347; x <= 349; x++) oneWay.SetTile(new Vector3Int(x, 25, 0), t["wood_stair_plank"]);
-            PaintTowerDeck(350, 360, 27);  // Tier 5 (walkable y=27.875)
-            for (int x = 357; x <= 359; x++) oneWay.SetTile(new Vector3Int(x, 30, 0), t["wood_stair_plank"]);
+            void PaintTowerStep(int xStart, int xEnd, int y)
+            {
+                for (int x = xStart; x <= xEnd; x++)
+                {
+                    oneWay.SetTile(new Vector3Int(x, y, 0), t["wood_stair_plank"]);
+                    structBack.SetTile(new Vector3Int(x, y - 1, 0), t["deck_under_beam"]);
+                }
+            }
 
-            // Summit Observation Cab (Pos Pantau Puncak: OneWay overhanging balcony at y=32 -> zero floor soft-lock!)
+            // 6 Switchback Tiers (each vertical step <= 3.0 tiles -> 100% climbable without Double Jump)
+            PaintTowerStep(347, 349, 5 + HighY);
+            PaintTowerDeck(351, 360, 7 + HighY);
+            PaintTowerStep(357, 359, 10 + HighY);
+            PaintTowerDeck(346, 355, 12 + HighY);
+            PaintTowerStep(347, 349, 15 + HighY);
+            PaintTowerDeck(351, 360, 17 + HighY);
+            PaintTowerStep(357, 359, 20 + HighY);
+            PaintTowerDeck(346, 355, 22 + HighY);
+            PaintTowerStep(347, 349, 25 + HighY);
+            PaintTowerDeck(351, 360, 27 + HighY);
+            PaintTowerStep(357, 359, 30 + HighY);
+
+            // Summit Observation Cab (Pos Pantau Puncak: open 4-tile stairwell hatch at x=356..359 above Step 6)
             for (int x = 343; x <= 363; x++)
             {
-                oneWay.SetTile(new Vector3Int(x, 32, 0), t["wood_stair_plank"]);
-                if ((x >= 345 && x <= 356) || (x >= 360 && x <= 361))
-                    structBack.SetTile(new Vector3Int(x, 31, 0), t["deck_under_beam"]);
+                if (x >= 356 && x <= 359) continue;
+                oneWay.SetTile(new Vector3Int(x, 32 + HighY, 0), t["wood_stair_plank"]);
+                if ((x >= 345 && x <= 355) || (x >= 360 && x <= 361))
+                    structBack.SetTile(new Vector3Int(x, 31 + HighY, 0), t["deck_under_beam"]);
             }
-            structBack.SetTile(new Vector3Int(344, 31, 0), t["stilt_brace_l"]);
-            structBack.SetTile(new Vector3Int(362, 31, 0), t["stilt_brace_r"]);
+            structBack.SetTile(new Vector3Int(344, 31 + HighY, 0), t["stilt_brace_l"]);
+            structBack.SetTile(new Vector3Int(362, 31 + HighY, 0), t["stilt_brace_r"]);
 
             // Panoramic Lookout Cabin backdrop (pure structBack — left/right balcony exits 100% open!)
             foreach (int px in new[] { 346, 360 })
             {
-                for (int y = 33; y <= 37; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
+                for (int y = 33 + HighY; y <= 37 + HighY; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
             }
             for (int x = 347; x <= 359; x++)
             {
-                for (int y = 33; y <= 37; y++)
+                for (int y = 33 + HighY; y <= 37 + HighY; y++)
                 {
-                    bool isPanoramicWindow = (y == 35 || y == 36) && x >= 348 && x <= 358;
+                    bool isPanoramicWindow = (y == 35 + HighY || y == 36 + HighY) && x >= 348 && x <= 358;
                     structBack.SetTile(new Vector3Int(x, y, 0), t[isPanoramicWindow ? "house_bg_window" : "house_bg_wall"]);
                 }
             }
-            for (int x = 344; x <= 363; x++) ground.SetTile(new Vector3Int(x, 38, 0), t["wood_deck"]); // Overhanging Summit Roof
-            for (int x = 345; x <= 362; x++) structBack.SetTile(new Vector3Int(x, 37, 0), t["deck_under_beam"]);
+            for (int x = 344; x <= 363; x++) ground.SetTile(new Vector3Int(x, 38 + HighY, 0), t["wood_deck"]); // Overhanging Summit Roof
+            for (int x = 345; x <= 362; x++) structBack.SetTile(new Vector3Int(x, 37 + HighY, 0), t["deck_under_beam"]);
 
             // 8. Summit Descent onto Giant Log Barricade -> Double-Jump Leap over Peat Fire Moat (370..380) -> Pre-Climax Rest (381..391)
-            for (int x = 370; x <= 380; x++) FillColumn(x, -1, null);
+            for (int x = 370; x <= 380; x++) FillColumn(x, -1 + HighY, null);
 
-            for (int x = 381; x <= 446; x++) FillColumn(x, 2, x == 381 ? "top_left_corner" : null);
-            for (int y = -14; y <= 1; y++) ground.SetTile(new Vector3Int(381, y, 0), t["wall_left"]);
-            for (int y = -1; y <= 1; y++) foliageBack.SetTile(new Vector3Int(380, y, 0), t["cliff_root_l"]);
-            foliageBack.SetTile(new Vector3Int(380, 2, 0), t["cliff_root_top_l"]);
+            for (int x = 381; x <= 446; x++) FillColumn(x, 2 + HighY, x == 381 ? "top_left_corner" : null);
+            for (int x = 447; x <= 454; x++) FillColumn(x, 2 + HighY, null);
+            for (int y = -14; y <= 1 + HighY; y++) ground.SetTile(new Vector3Int(381, y, 0), t["wall_left"]);
+            for (int y = -1 + HighY; y <= 1 + HighY; y++) foliageBack.SetTile(new Vector3Int(380, y, 0), t["cliff_root_l"]);
+            foliageBack.SetTile(new Vector3Int(380, 2 + HighY, 0), t["cliff_root_top_l"]);
 
-            // 9. Bangunan 3B: Benteng Gerbang Kamp Akhir (x = 392..431, roof y = 14, doorways 392 & 431)
-            for (int x = 392; x <= 431; x++) ground.SetTile(new Vector3Int(x, 14, 0), t["wood_deck"]);
-            for (int y = 6; y <= 13; y++)
+            // 9. Bangunan 3B: Benteng Gerbang Kamp Akhir (x = 392..431, roof y = 14 + HighY, doorways 392 & 431)
+            for (int x = 392; x <= 431; x++) ground.SetTile(new Vector3Int(x, 14 + HighY, 0), t["wood_deck"]);
+            for (int y = 6 + HighY; y <= 13 + HighY; y++)
             {
                 ground.SetTile(new Vector3Int(392, y, 0), t["wood_wall_mid"]);
                 ground.SetTile(new Vector3Int(431, y, 0), t["wood_wall_mid"]);
             }
-            for (int x = 414; x <= 428; x++) oneWay.SetTile(new Vector3Int(x, 6, 0), t["wood_stair_plank"]);
-            for (int x = 411; x <= 412; x++) oneWay.SetTile(new Vector3Int(x, 4, 0), t["wood_stair_plank"]);
-            structBack.SetTile(new Vector3Int(412, 3, 0), t["stilt_post_base"]);
-            structBack.SetTile(new Vector3Int(412, 4, 0), t["stilt_post"]);
-            structBack.SetTile(new Vector3Int(431, 3, 0), t["stilt_post_base"]);
-            for (int y = 4; y <= 13; y++) structBack.SetTile(new Vector3Int(431, y, 0), t["stilt_post"]);
-            PaintOpenTrussFramework(14, 3, new[] { 393, 401, 410, 419, 430 }, 392, 431);
-            PaintEnclosedWindows(415, 428, 7, 12, 9, 418, 422, 426);
+            for (int x = 414; x <= 428; x++) oneWay.SetTile(new Vector3Int(x, 6 + HighY, 0), t["wood_stair_plank"]);
+            for (int x = 411; x <= 412; x++) oneWay.SetTile(new Vector3Int(x, 4 + HighY, 0), t["wood_stair_plank"]);
+            structBack.SetTile(new Vector3Int(412, 3 + HighY, 0), t["stilt_post_base"]);
+            structBack.SetTile(new Vector3Int(412, 4 + HighY, 0), t["stilt_post"]);
+            foreach (int px in new[] { 414, 428 })
+            {
+                structBack.SetTile(new Vector3Int(px, 3 + HighY, 0), t["stilt_post_base"]);
+                for (int y = 4 + HighY; y <= 6 + HighY; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
+            }
+            structBack.SetTile(new Vector3Int(431, 3 + HighY, 0), t["stilt_post_base"]);
+            for (int y = 4 + HighY; y <= 13 + HighY; y++) structBack.SetTile(new Vector3Int(431, y, 0), t["stilt_post"]);
+            PaintOpenTrussFramework(14 + HighY, 3 + HighY, new[] { 393, 401, 410, 419, 430 }, 392, 431);
+            PaintEnclosedWindows(415, 428, 7 + HighY, 12 + HighY, 9 + HighY, 418, 422, 426);
         }
 
         private static void PlaceStage2BuildingDecor(Dictionary<string, Sprite> sprites, int groundLayer)
@@ -681,9 +758,9 @@ namespace ProjectRimba.Editor
                 ("prop_timber_pile", new Vector3(81.5f, 1.94f, 0f), false),
                 ("warehouse_lumber_rack", new Vector3(181.0f, 2.94f, 0f), false),
                 ("warehouse_lumber_rack", new Vector3(191.5f, 2.94f, 0f), true),
-                ("prop_fallen_log", new Vector3(202.5f, 2.94f, 0f), false),
-                ("prop_stump", new Vector3(217.5f, 2.94f, 0f), true),
-                ("warehouse_lumber_rack", new Vector3(425.5f, 2.94f, 0f), true),
+                ("prop_fallen_log", new Vector3(201.5f, 2.94f, 0f), false),
+                ("prop_stump", new Vector3(209.5f, 10.94f, 0f), true),
+                ("warehouse_lumber_rack", new Vector3(425.5f, 2.94f + HighYf, 0f), true),
             };
             for (int i = 0; i < groundProps.Length; i++)
             {
@@ -713,8 +790,8 @@ namespace ProjectRimba.Editor
 
             AddRoofTrussSpan(60, 76, 12.0f);
             AddRoofTrussSpan(179, 199, 14.0f);
-            AddRoofTrussSpan(346, 362, 38.0f);
-            AddRoofTrussSpan(394, 430, 14.0f);
+            AddRoofTrussSpan(346, 362, 38.0f + HighYf);
+            AddRoofTrussSpan(394, 430, 14.0f + HighYf);
 
             // Kompleks Tungku Arang & Runtuhan Atap Ambruk (Seksi 1-3)
             void AddBuildingPiece(string goName, string spriteKey, Vector3 pos, int order, bool flip = false)
@@ -737,7 +814,7 @@ namespace ProjectRimba.Editor
             towerDecor.transform.SetParent(parent.transform, false);
             for (int tier = 0; tier < 6; tier++)
             {
-                float tierY = 3.0f + tier * 5.0f;
+                float tierY = 3.0f + HighYf + tier * 5.0f;
                 foreach (float bx in new[] { 349.5f, 357.5f })
                 {
                     var brace = new GameObject($"Tower_XBrace_{tier}_{bx:F1}");
@@ -764,7 +841,7 @@ namespace ProjectRimba.Editor
             {
                 var rail = new GameObject($"Tower_BalconyRail_{rx:F1}");
                 rail.transform.SetParent(towerDecor.transform, false);
-                rail.transform.position = new Vector3(rx, 32.875f, 0f);
+                rail.transform.position = new Vector3(rx, 32.875f + HighYf, 0f);
                 var rsr = rail.AddComponent<SpriteRenderer>();
                 rsr.sprite = sprites["tower_railing"];
                 rsr.color = new Color(0.92f, 0.80f, 0.72f, 1f);
@@ -773,7 +850,7 @@ namespace ProjectRimba.Editor
 
             // Massive impassable stacked-log ground barricade forcing upward climb through the lookout tower
             var barricade = new GameObject("Giant_Log_Barricade") { layer = groundLayer };
-            barricade.transform.position = new Vector3(366.0f, 2.94f, 0f);
+            barricade.transform.position = new Vector3(366.0f, 2.94f + HighYf, 0f);
             var barSr = barricade.AddComponent<SpriteRenderer>();
             barSr.sprite = sprites["giant_log_barricade"];
             barSr.color = new Color(0.90f, 0.78f, 0.70f, 1f);
@@ -810,8 +887,8 @@ namespace ProjectRimba.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void PlaceBurningRafterGrapple(string name, Vector3 worldPos, int grabLayer,
-            Dictionary<string, Sprite> protoSprites, Sprite emberGlowSprite, float roofY = 14.0f)
+        internal static BurningBranch PlaceBurningRafterGrapple(string name, Vector3 worldPos, int grabLayer,
+            Dictionary<string, Sprite> protoSprites, Sprite emberGlowSprite, float roofY = 14.0f, bool alwaysBurning = true)
         {
             var node = new GameObject(name) { layer = grabLayer };
             node.transform.position = worldPos;
@@ -849,11 +926,13 @@ namespace ProjectRimba.Editor
             var bb = node.AddComponent<BurningBranch>();
             var so = new SerializedObject(bb);
             so.FindProperty("maxHoldDuration").floatValue = 1.5f;
+            so.FindProperty("alwaysBurning").boolValue = alwaysBurning;
             so.FindProperty("emberGlowRenderer").objectReferenceValue = gSr;
             so.ApplyModifiedPropertiesWithoutUndo();
+            return bb;
         }
 
-        private static void PlaceBurningBranchTree(string name, Vector3 pos, Sprite treeSprite, int grabLayer,
+        internal static void PlaceBurningBranchTree(string name, Vector3 pos, Sprite treeSprite, int grabLayer,
             Vector3[] branchOffsets, Sprite emberGlowSprite, bool flipX)
         {
             var tree = new GameObject(name);
@@ -891,7 +970,7 @@ namespace ProjectRimba.Editor
             }
         }
 
-        private static void PlacePeatFireCluster(string name, int xStart, int xEnd, float y, Sprite fireSprite)
+        internal static void PlacePeatFireCluster(string name, int xStart, int xEnd, float y, Sprite fireSprite)
         {
             var parent = new GameObject(name);
             parent.transform.position = new Vector3(xStart, y, 0f);
