@@ -110,7 +110,7 @@ namespace ProjectRimba.Player
             OnHealthChanged?.Invoke(CurrentSegments, maxSegments);
             OnDamaged?.Invoke();
 
-            GameJuice.Play(SfxId.Hurt, 0.75f);
+            GameJuice.Play(CurrentSegments == 0 ? SfxId.OuDeath : SfxId.OuHurt, CurrentSegments == 0 ? 0.92f : 0.85f, 0.02f);
             GameJuice.Burst(transform.position, new Color(1f, 0.3f, 0.25f, 1f), 12, 6f, 0.16f);
             if (Camera.main != null && Camera.main.TryGetComponent(out CameraFollow2D camFollow))
             {

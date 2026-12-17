@@ -121,7 +121,7 @@ namespace ProjectRimba.Enemy
             {
                 camFollow.Shake(0.22f, 0.14f);
             }
-            GameJuice.Play(SfxId.Pogo, 0.88f, 0.03f);
+            GameJuice.Play(SfxId.EnParryMetal, 0.90f, 0.02f);
             GameJuice.Burst(transform.position, ParryColor, 14, 6.5f, 0.16f);
             StyleTracker.RecordStyle("CAN PARRY!", 200, "parry");
         }
@@ -174,7 +174,7 @@ namespace ProjectRimba.Enemy
 
         private void DetonateToFirePool()
         {
-            GameJuice.Play(SfxId.KoBoom, 0.55f, 0.06f);
+            GameJuice.Play(SfxId.BossCanExplode, 0.84f, 0.02f);
             GameJuice.Burst(transform.position, FuseColor, 16, 6.0f, 0.18f);
             SpawnFirePool(transform.position);
             Destroy(gameObject);

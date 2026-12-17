@@ -77,7 +77,7 @@ namespace ProjectRimba.Systems
                 camFollow.Shake(shakeIntensity, shakeDuration);
             }
 
-            GameJuice.Play(SfxId.WoodBreak, 0.72f);
+            GameJuice.Play(SfxId.EnvWoodBreak, 0.82f, 0.02f);
             GameJuice.Burst(transform.position, new Color(0.65f, 0.42f, 0.22f, 1f), 14, 6f, 0.17f);
             Debug.Log($"[BreakableBarrier] {gameObject.name} hancur!");
             Destroy(gameObject);

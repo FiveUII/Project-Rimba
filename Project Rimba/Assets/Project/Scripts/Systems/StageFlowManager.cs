@@ -27,8 +27,9 @@ namespace ProjectRimba.Systems
         [SerializeField] private Button pauseLobbyButton;
         [SerializeField] private GameObject controlsHudStrip;
         [SerializeField] private Button pauseToggleControlsButton;
+        [SerializeField] private Button pauseToggleMusicButton;
 
-        private const string ShowControlsPrefKey = "ProjectRimba_ShowControlsHud";
+        public const string ShowControlsPrefKey = "ProjectRimba_ShowControlsHud";
         public static bool PendingStageWalkIn { get; set; }
         public static bool IsPaused { get; private set; }
         private static int _lastResumeFrame = -10;
@@ -53,6 +54,7 @@ namespace ProjectRimba.Systems
         private bool _transitionSequenceRunning;
         private float _prePauseTimeScale = 1f;
         private Text _pauseToggleControlsText;
+        private Text _pauseToggleMusicText;
 
         private void Awake()
         {
@@ -73,7 +75,11 @@ namespace ProjectRimba.Systems
             _pauseToggleControlsText = pauseToggleControlsButton != null
                 ? pauseToggleControlsButton.GetComponentInChildren<Text>(true)
                 : null;
+            _pauseToggleMusicText = pauseToggleMusicButton != null
+                ? pauseToggleMusicButton.GetComponentInChildren<Text>(true)
+                : null;
             ApplyControlsHudVisibility(PlayerPrefs.GetInt(ShowControlsPrefKey, 1) == 1);
+            UpdateMusicButtonLabel(BgmManager.IsMusicEnabled);
         }
 
         private void Start()
@@ -95,6 +101,8 @@ namespace ProjectRimba.Systems
             if (pauseRestartButton != null) pauseRestartButton.onClick.AddListener(RestartStageFromStart);
             if (pauseLobbyButton != null) pauseLobbyButton.onClick.AddListener(ReturnToLobby);
             if (pauseToggleControlsButton != null) pauseToggleControlsButton.onClick.AddListener(ToggleControlsHud);
+            if (pauseToggleMusicButton != null) pauseToggleMusicButton.onClick.AddListener(ToggleMusic);
+            BgmManager.OnMusicEnabledChanged += UpdateMusicButtonLabel;
         }
 
         private void OnDisable()
@@ -107,6 +115,8 @@ namespace ProjectRimba.Systems
             if (pauseRestartButton != null) pauseRestartButton.onClick.RemoveListener(RestartStageFromStart);
             if (pauseLobbyButton != null) pauseLobbyButton.onClick.RemoveListener(ReturnToLobby);
             if (pauseToggleControlsButton != null) pauseToggleControlsButton.onClick.RemoveListener(ToggleControlsHud);
+            if (pauseToggleMusicButton != null) pauseToggleMusicButton.onClick.RemoveListener(ToggleMusic);
+            BgmManager.OnMusicEnabledChanged -= UpdateMusicButtonLabel;
             Time.fixedDeltaTime = 0.02f;
         }
 
@@ -164,11 +174,13 @@ namespace ProjectRimba.Systems
                 pausePanel.transform.SetAsLastSibling();
                 pausePanel.SetActive(true);
             }
+            ApplyControlsHudVisibility(PlayerPrefs.GetInt(ShowControlsPrefKey, 1) == 1);
+            UpdateMusicButtonLabel(BgmManager.IsMusicEnabled);
             if (pauseResumeButton != null && EventSystem.current != null)
             {
                 EventSystem.current.SetSelectedGameObject(pauseResumeButton.gameObject);
             }
-            GameJuice.Play(SfxId.Chime, 0.5f, 0.02f);
+            GameJuice.Play(SfxId.UiClick, 0.65f, 0.02f);
         }
 
         public void ResumeGame()
@@ -211,13 +223,28 @@ namespace ProjectRimba.Systems
             SceneManager.LoadScene("MainMenu");
         }
 
+        public void ToggleMusic()
+        {
+            bool enabled = BgmManager.ToggleMusic();
+            UpdateMusicButtonLabel(enabled);
+            GameJuice.Play(SfxId.UiClick, 0.65f, 0.02f);
+        }
+
+        private void UpdateMusicButtonLabel(bool enabled)
+        {
+            if (_pauseToggleMusicText != null)
+            {
+                _pauseToggleMusicText.text = enabled ? "MUSIK: ON" : "MUSIK: OFF";
+            }
+        }
+
         public void ToggleControlsHud()
         {
             bool next = !(PlayerPrefs.GetInt(ShowControlsPrefKey, 1) == 1);
             PlayerPrefs.SetInt(ShowControlsPrefKey, next ? 1 : 0);
             PlayerPrefs.Save();
             ApplyControlsHudVisibility(next);
-            GameJuice.Play(SfxId.Chime, 0.45f, 0.04f);
+            GameJuice.Play(SfxId.UiClick, 0.65f, 0.02f);
         }
 
         private void ApplyControlsHudVisibility(bool visible)
@@ -323,7 +350,7 @@ namespace ProjectRimba.Systems
             _transitionSequenceRunning = true;
             TutorialZone.CloseModalImmediate();
             _stageCleared = true;
-            GameJuice.Play(SfxId.Chime, 0.85f, 0.02f);
+            GameJuice.Play(SfxId.UiStageClear, 0.88f, 0.0f);
 
             if (playerHealth != null && playerHealth.TryGetComponent(out OrangutanController ctrl))
             {
@@ -403,7 +430,7 @@ namespace ProjectRimba.Systems
                 }
                 SummitAmbushArena.ResetEntryBarricadeIfNotCleared();
                 ArsonistBoss.ResetActiveEncounterIfNotDefeated();
-                GameJuice.Play(SfxId.Chime, 0.65f, 0.04f);
+                GameJuice.Play(SfxId.EnvCheckpoint, 0.78f, 0.0f);
                 return;
             }
 

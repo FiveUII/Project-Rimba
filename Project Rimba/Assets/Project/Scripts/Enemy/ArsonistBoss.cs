@@ -131,6 +131,7 @@ namespace ProjectRimba.Enemy
             if (entryGate != null) entryGate.SetActive(false);
             if (bossHudRoot != null) bossHudRoot.SetActive(false);
             if (bossNameText != null) bossNameText.text = "MANDOR KALENG API";
+            BgmManager.StopBossThemeToChase();
         }
 
         private void OnDestroy()
@@ -191,6 +192,7 @@ namespace ProjectRimba.Enemy
             if (entryGate != null) entryGate.SetActive(false);
             if (bossHudRoot != null) bossHudRoot.SetActive(false);
             if (bossNameText != null) bossNameText.text = "MANDOR KALENG API";
+            BgmManager.StopBossThemeToChase();
             if (_animator != null)
             {
                 _animator.SetBool("IsDefeated", false);
@@ -275,11 +277,13 @@ namespace ProjectRimba.Enemy
             _phase = 1;
             _staggerDamageAccum = 0f;
             if (bossNameText != null) bossNameText.text = "MANDOR KALENG API";
+            BgmManager.StopBossThemeToChase();
             if (entryGate != null) entryGate.SetActive(true);
             if (bossHudRoot != null) bossHudRoot.SetActive(true);
             SyncBossHpBar();
             OnEncounterStarted?.Invoke();
-            GameJuice.Play(SfxId.Charge, 0.85f, 0.02f);
+            BgmManager.PlayBossTheme();
+            GameJuice.Play(SfxId.BossIntro, 0.90f, 0.01f);
         }
 
         private void UpdateIdleMove()
@@ -332,7 +336,7 @@ namespace ProjectRimba.Enemy
                 escapeDir = spaceRight >= spaceLeft ? 1f : -1f;
             }
             _backstepVelX = escapeDir * 15.5f;
-            GameJuice.Play(SfxId.Jump, 0.65f, 0.08f);
+            GameJuice.Play(SfxId.BossBackstep, 0.80f, 0.02f);
             GameJuice.Burst(transform.position + Vector3.up * 0.6f, CanopyMagenta, 10, 4.5f, 0.14f);
         }
 
@@ -425,7 +429,7 @@ namespace ProjectRimba.Enemy
         {
             _state = isWalkSweep ? State.WalkJetSweepTelegraph : State.AerosolJetTelegraph;
             _stateTimer = durationTelegraph;
-            GameJuice.Play(SfxId.Charge, 0.78f, 0.05f);
+            GameJuice.Play(SfxId.BossJetCharge, 0.85f, 0.02f);
         }
 
         private void StartBombAttack(bool isTripleVolley, float durationTelegraph)
@@ -433,7 +437,7 @@ namespace ProjectRimba.Enemy
             _isTripleVolley = isTripleVolley;
             _state = State.AerosolBombTelegraph;
             _stateTimer = durationTelegraph;
-            GameJuice.Play(SfxId.Chime, 0.62f, 0.14f);
+            GameJuice.Play(SfxId.BossCanAlert, 0.84f, 0.02f);
         }
 
         private void StartCanopySweep(int igniteCount, float durationTelegraph)
@@ -446,7 +450,7 @@ namespace ProjectRimba.Enemy
             _canopyIgniteCount = igniteCount;
             _state = State.CanopySweepTelegraph;
             _stateTimer = durationTelegraph;
-            GameJuice.Play(SfxId.Charge, 0.85f, 0.08f);
+            GameJuice.Play(SfxId.BossJetCharge, 0.85f, 0.02f);
         }
 
         private void UpdateJetTelegraph(bool isWalkSweep)
@@ -472,7 +476,7 @@ namespace ProjectRimba.Enemy
                     _jetRig.transform.localScale = new Vector3(_facingDir, 1f, 1f);
                     _jetRig.SetActive(true);
                 }
-                GameJuice.Play(SfxId.KoBoom, 0.56f, 0.05f);
+                GameJuice.Play(SfxId.BossJetBlast, 0.88f, 0.02f);
             }
         }
 
@@ -589,7 +593,7 @@ namespace ProjectRimba.Enemy
             bool isShiny = _bombsRemainingInVolley == 0;
             SpawnBombTowardOffset(offset, isShiny);
             if (_animator != null) _animator.SetTrigger("Throw");
-            GameJuice.Play(SfxId.Swing, 0.72f, 0.06f);
+            GameJuice.Play(SfxId.EnTorchThrow, 0.72f, 0.03f);
 
             if (_bombsRemainingInVolley <= 0)
             {
@@ -605,7 +609,7 @@ namespace ProjectRimba.Enemy
                 float offsetX = i == 0 ? 0f : (_facingDir * -4.0f);
                 SpawnBombTowardOffset(offsetX, isShinyParryCan: false);
             }
-            GameJuice.Play(SfxId.Swing, 0.72f, 0.06f);
+            GameJuice.Play(SfxId.EnTorchThrow, 0.72f, 0.03f);
         }
 
         private void SpawnBombTowardOffset(float offsetX, bool isShinyParryCan)
@@ -681,7 +685,7 @@ namespace ProjectRimba.Enemy
                     if (_hitFlashRoutine == null) _sprite.color = _baseColor;
                 }
                 IgniteBestBranches(_canopyIgniteCount);
-                GameJuice.Play(SfxId.KoBoom, 0.58f, 0.08f);
+                GameJuice.Play(SfxId.BossJetBlast, 0.88f, 0.02f);
                 _state = State.IdleMove;
                 _stateTimer = _phase >= 3 ? 0.36f : 0.55f;
             }
@@ -724,7 +728,7 @@ namespace ProjectRimba.Enemy
             _state = State.Staggered;
             _stateTimer = duration;
             _puffTimer = 0f;
-            GameJuice.Play(SfxId.KoBoom, 0.72f, 0.05f);
+            GameJuice.Play(SfxId.BossStagger, 0.92f, 0.01f);
             if (Camera.main != null && Camera.main.TryGetComponent(out CameraFollow2D cam))
             {
                 cam.Shake(0.28f, 0.16f);
@@ -838,6 +842,7 @@ namespace ProjectRimba.Enemy
                 EnsurePhase3EdgeFires();
                 if (_phase3EdgeFiresRoot != null) _phase3EdgeFiresRoot.SetActive(true);
             }
+            BgmManager.SetBossPhaseIntensity(newPhase);
 
             if (playerTransform != null)
             {
@@ -853,8 +858,7 @@ namespace ProjectRimba.Enemy
             ringGo.transform.position = transform.position + Vector3.up * 2.4f;
             ringGo.AddComponent<AumanRingVfx>().Initialize(1.0f, 8.5f, 0.38f, CanopyMagenta);
 
-            GameJuice.Play(SfxId.KoBoom, 0.92f, 0.02f);
-            GameJuice.Play(SfxId.Charge, 0.90f, 0.06f);
+            GameJuice.Play(SfxId.BossPhaseRoar, 0.95f, 0.01f);
             GameJuice.Burst(transform.position + Vector3.up * 2.4f, CanopyMagenta, 24, 8.5f, 0.24f);
             if (Camera.main != null && Camera.main.TryGetComponent(out CameraFollow2D cam))
             {
@@ -967,7 +971,7 @@ namespace ProjectRimba.Enemy
             if (entryGate != null) entryGate.SetActive(false);
             if (bossHudRoot != null) bossHudRoot.SetActive(false);
 
-            GameJuice.Play(SfxId.KoBoom, 0.95f);
+            GameJuice.Play(SfxId.BossDefeat, 0.95f, 0.01f);
             GameJuice.Burst(transform.position + Vector3.up * 2.5f, TelegraphAmber, 22, 8f, 0.22f);
             if (Camera.main != null && Camera.main.TryGetComponent(out CameraFollow2D cam))
             {
@@ -976,6 +980,7 @@ namespace ProjectRimba.Enemy
             StyleTracker.RecordEnemyDefeated();
             StyleTracker.RecordStyle("BOSS KALAH!", 1000, "boss");
             OnDefeated?.Invoke();
+            BgmManager.FadeOutForVictory();
             _victoryRoutine = StartCoroutine(BossVictoryDelayRoutine());
         }
 

@@ -355,6 +355,7 @@ namespace ProjectRimba.Enemy
                 if (!wasThrowWindup && dist <= attackRange * 1.2f)
                 {
                     OnAttack?.Invoke();
+                    GameJuice.Play(SfxId.EnAxeSwing, 0.78f, 0.02f);
                     if (!HasSolidObstacleBetween(GetThrowOrigin(_patrolDir), playerTorso.position, out _)
                         && playerTorso.TryGetComponent(out IDamageable target))
                     {
@@ -370,15 +371,18 @@ namespace ProjectRimba.Enemy
                         proj.Initialize(_lockedThrowDir);
                     }
                     OnThrow?.Invoke();
+                    GameJuice.Play(SfxId.EnAxeThrow, 0.78f, 0.02f);
                 }
                 else
                 {
                     OnAttack?.Invoke();
+                    GameJuice.Play(SfxId.EnAxeSwing, 0.78f, 0.02f);
                 }
             }
             else
             {
                 OnAttack?.Invoke();
+                GameJuice.Play(SfxId.EnAxeSwing, 0.78f, 0.02f);
             }
 
             _state = State.Cooldown;
@@ -410,7 +414,7 @@ namespace ProjectRimba.Enemy
                     _koSlideVelX = knockSpeed;
                 }
                 if (_hitFlashRoutine != null) { StopCoroutine(_hitFlashRoutine); _hitFlashRoutine = null; }
-                GameJuice.Play(SfxId.KoBoom, 0.8f);
+                GameJuice.Play(SfxId.EnKo, 0.85f, 0.02f);
                 GameJuice.Burst(transform.position + Vector3.up * 1.2f, new Color(1f, 0.68f, 0.25f, 1f), 16, 6.5f, 0.18f);
                 if (Camera.main != null && Camera.main.TryGetComponent(out CameraFollow2D camFollow))
                 {
@@ -597,7 +601,7 @@ namespace ProjectRimba.Enemy
                 slideVelX = 0f;
                 if (alive && wallSlamDmg > 0f)
                 {
-                    GameJuice.Play(SfxId.WoodBreak, 0.72f);
+                    GameJuice.Play(SfxId.EnvWoodBreak, 0.78f, 0.02f);
                     GameJuice.Burst(chest + new Vector2(moveSign * 0.45f, 0f), new Color(1f, 0.85f, 0.45f, 1f), 9, 4.8f, 0.14f);
                     applyDamageToSelf?.Invoke(wallSlamDmg, new Vector2(-moveSign, 0.2f));
                 }
@@ -617,7 +621,7 @@ namespace ProjectRimba.Enemy
                 {
                     dominoTimer = 0f;
                     slideVelX = 0f;
-                    GameJuice.Play(SfxId.KoBoom, 0.74f);
+                    GameJuice.Play(SfxId.EnKo, 0.85f, 0.02f);
                     GameJuice.Burst(chest, new Color(1f, 0.42f, 0.17f, 1f), 14, 6.5f, 0.18f);
                     StyleTracker.RecordStyle("BAKAR BALIK!", 250, "hazard_kill");
                     applyDamageToSelf?.Invoke(hazardKillDmg, new Vector2(-moveSign, 0.4f));
@@ -642,7 +646,7 @@ namespace ProjectRimba.Enemy
                 {
                     otherKb.ApplyHeavyKnockback(new Vector2(moveSign * 10.5f, 0f), 0.35f, interruptHeavy: false);
                 }
-                GameJuice.Play(SfxId.KoBoom, 0.65f);
+                GameJuice.Play(SfxId.EnKo, 0.85f, 0.02f);
                 GameJuice.Burst(col.transform.position + Vector3.up * 1.1f, new Color(1f, 0.85f, 0.35f, 1f), 12, 6f, 0.16f);
                 StyleTracker.RecordStyle("DOMINO!", 200, "domino");
             }

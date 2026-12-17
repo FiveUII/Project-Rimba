@@ -238,7 +238,7 @@ namespace ProjectRimba.Systems
 
             CloseModalImmediate();
             _bannerHoldUntil = Time.unscaledTime + 3.0f;
-            GameJuice.Play(SfxId.Chime, 0.45f, 0.05f);
+            GameJuice.Play(SfxId.UiClick, 0.68f, 0.02f);
         }
 
         private void OnTriggerEnter2D(Collider2D other) => ActivateForPlayer(other);

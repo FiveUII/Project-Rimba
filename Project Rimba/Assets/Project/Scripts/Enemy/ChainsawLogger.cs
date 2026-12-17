@@ -202,7 +202,7 @@ namespace ProjectRimba.Enemy
                 _state = State.RevUp;
                 _stateTimer = revUpDuration;
                 _sparkTimer = 0f;
-                GameJuice.Play(SfxId.Charge, 0.78f, 0.04f);
+                GameJuice.Play(SfxId.EnSawRev, 0.86f, 0.02f);
             }
         }
 
@@ -233,6 +233,7 @@ namespace ProjectRimba.Enemy
                 }
                 _state = State.Rush;
                 _stateTimer = rushDuration;
+                GameJuice.Play(SfxId.EnSawRush, 0.86f, 0.02f);
             }
         }
 
@@ -279,7 +280,7 @@ namespace ProjectRimba.Enemy
             _sparkTimer = 0f;
             if (hitWall)
             {
-                GameJuice.Play(SfxId.WoodBreak, 0.65f);
+                GameJuice.Play(SfxId.EnSawStall, 0.86f, 0.02f);
                 if (Camera.main != null && Camera.main.TryGetComponent(out CameraFollow2D cam))
                 {
                     cam.Shake(0.18f, 0.12f);
@@ -385,7 +386,7 @@ namespace ProjectRimba.Enemy
                 {
                     _koSlideVelX = knockSpeed;
                 }
-                GameJuice.Play(SfxId.KoBoom, 0.85f);
+                GameJuice.Play(SfxId.EnKo, 0.88f, 0.02f);
                 GameJuice.Burst(transform.position + Vector3.up * 1.4f, new Color(1f, 0.68f, 0.25f, 1f), 18, 7f, 0.18f);
                 StyleTracker.RecordEnemyDefeated();
                 OnDefeated?.Invoke();

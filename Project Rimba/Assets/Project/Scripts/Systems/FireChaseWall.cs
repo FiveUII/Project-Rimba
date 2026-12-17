@@ -108,7 +108,7 @@ namespace ProjectRimba.Systems
             hp.TakeDamage(wallDamage, Vector2.right);
             hp.ApplyBurn();
 
-            GameJuice.Play(SfxId.KoBoom, 0.8f);
+            GameJuice.Play(SfxId.EnvFireHit, 0.88f, 0.02f);
             GameJuice.Burst(other.transform.position + Vector3.up * 0.8f, EmberColor, 16, 7f, 0.18f);
             if (_camFollow == null && Camera.main != null) Camera.main.TryGetComponent(out _camFollow);
             if (_camFollow != null) _camFollow.Shake(0.32f, 0.22f);

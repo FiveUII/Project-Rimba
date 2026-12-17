@@ -148,7 +148,7 @@ namespace ProjectRimba.Systems
             {
                 camFollow.Shake(0.28f, 0.18f);
             }
-            GameJuice.Play(SfxId.KoBoom, 0.72f);
+            GameJuice.Play(SfxId.EnvLogCrash, 0.88f, 0.02f);
             GameJuice.Burst(logBundle.position, new Color(0.68f, 0.45f, 0.24f, 1f), 16, 6.2f, 0.17f);
         }
     }

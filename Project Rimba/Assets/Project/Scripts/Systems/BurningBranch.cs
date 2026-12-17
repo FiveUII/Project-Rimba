@@ -89,6 +89,7 @@ namespace ProjectRimba.Systems
         public void TriggerOverheatBurst()
         {
             SetHoldProgress(0f);
+            GameJuice.Play(SfxId.EnvFireHit, 0.72f, 0.02f);
             GameJuice.Burst(transform.position, OverheatBurstColor, 14, 6.2f, 0.18f);
         }
     }

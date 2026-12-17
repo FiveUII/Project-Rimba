@@ -58,8 +58,8 @@ namespace ProjectRimba.Systems
             }
 
             Vector3 center = transform.position + Vector3.up * 0.55f;
-            GameJuice.Play(SfxId.WoodBreak, 0.7f);
-            GameJuice.Play(SfxId.Chime, 0.45f, 0.05f);
+            GameJuice.Play(SfxId.EnvWoodBreak, 0.80f, 0.02f);
+            GameJuice.Play(SfxId.EnvCrateReward, 0.68f, 0.0f);
             GameJuice.Burst(center, new Color(0.68f, 0.44f, 0.24f, 1f), 10, 5.5f, 0.16f);
             GameJuice.Burst(center, new Color(0.45f, 1f, 0.55f, 1f), 8, 6.2f, 0.14f);
 

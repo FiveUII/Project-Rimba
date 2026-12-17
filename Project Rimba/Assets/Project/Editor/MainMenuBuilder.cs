@@ -25,6 +25,7 @@ namespace ProjectRimba.Editor
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/borneo_tree.png", new Vector2(0.5f, 0f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/borneo_tree_v2.png", new Vector2(0.5f, 0f));
             Stage1_1Builder.ConfigureUiAssets();
+            ConfigureBgmAudioAssets();
 
             var heroFrames = Stage1_1Builder.SliceHeroAnimSheet(ArtRoot + "/Characters/Hero/orangutan_anim_sheet.png");
             var heroController = Stage1_1Builder.BuildHeroAnimatorController(heroFrames);
@@ -209,10 +210,11 @@ namespace ProjectRimba.Editor
             var subPlaque = AddSlicedPanel("Subtitle_Plaque", mainRootGo.transform, new Vector2(210f, 168f), new Vector2(560f, 52f), plaqueSpr);
             AddText("Subtitle_Text", subPlaque.transform, Vector2.zero, new Vector2(530f, 40f), "RIMBA KALIMANTAN - EPISODE 1", fontBold, 20, mossText);
 
-            var startBtn = AddWoodButton("Btn_Start", mainRootGo.transform, new Vector2(210f, 56f), new Vector2(460f, 74f), "MULAI PETUALANGAN", 24);
-            var stageSelectBtn = AddWoodButton("Btn_StageSelect", mainRootGo.transform, new Vector2(210f, -34f), new Vector2(460f, 74f), "PILIH STAGE", 24);
-            var controlsBtn = AddWoodButton("Btn_Controls", mainRootGo.transform, new Vector2(210f, -124f), new Vector2(460f, 74f), "KONTROL", 24);
-            var quitBtn = AddWoodButton("Btn_Quit", mainRootGo.transform, new Vector2(210f, -214f), new Vector2(460f, 74f), "KELUAR", 24);
+            var startBtn = AddWoodButton("Btn_Start", mainRootGo.transform, new Vector2(210f, 84f), new Vector2(460f, 64f), "MULAI PETUALANGAN", 22);
+            var stageSelectBtn = AddWoodButton("Btn_StageSelect", mainRootGo.transform, new Vector2(210f, 8f), new Vector2(460f, 64f), "PILIH STAGE", 22);
+            var settingsBtn = AddWoodButton("Btn_Settings", mainRootGo.transform, new Vector2(210f, -68f), new Vector2(460f, 64f), "PENGATURAN", 22);
+            var controlsBtn = AddWoodButton("Btn_Controls", mainRootGo.transform, new Vector2(210f, -144f), new Vector2(460f, 64f), "KONTROL", 22);
+            var quitBtn = AddWoodButton("Btn_Quit", mainRootGo.transform, new Vector2(210f, -220f), new Vector2(460f, 64f), "KELUAR", 22);
 
             // Stage Select Sub-Panel (initially hidden)
             var stagePanelImg = AddSlicedPanel("StageSelect_Panel", canvasGo.transform, new Vector2(0f, 10f), new Vector2(760f, 540f), modalSpr);
@@ -222,6 +224,14 @@ namespace ProjectRimba.Editor
             var s3Btn = AddWoodButton("Btn_Stage_1_3", stagePanelImg.transform, new Vector2(0f, -78f), new Vector2(620f, 74f), "1-3  KEJARAN API & BOSS", 20);
             var stageBackBtn = AddWoodButton("Btn_StageBack", stagePanelImg.transform, new Vector2(0f, -186f), new Vector2(280f, 64f), "KEMBALI", 20);
             stagePanelImg.gameObject.SetActive(false);
+
+            // Settings Sub-Panel (initially hidden)
+            var settingsPanelImg = AddSlicedPanel("Settings_Panel", canvasGo.transform, new Vector2(0f, 10f), new Vector2(760f, 460f), modalSpr);
+            AddText("Settings_Title", settingsPanelImg.transform, new Vector2(0f, 166f), new Vector2(680f, 52f), "PENGATURAN", fontBold, 32, goldText, shadowOffset: 3);
+            var settingsMusicBtn = AddWoodButton("Btn_SettingsMusic", settingsPanelImg.transform, new Vector2(0f, 52f), new Vector2(540f, 68f), "MUSIK: ON", 22);
+            var settingsControlsBtn = AddWoodButton("Btn_SettingsControlsHud", settingsPanelImg.transform, new Vector2(0f, -36f), new Vector2(540f, 68f), "INFO KONTROL: ON", 22);
+            var settingsBackBtn = AddWoodButton("Btn_SettingsBack", settingsPanelImg.transform, new Vector2(0f, -146f), new Vector2(280f, 62f), "KEMBALI", 20);
+            settingsPanelImg.gameObject.SetActive(false);
 
             // Controls Sub-Panel (initially hidden)
             var ctrlPanelImg = AddSlicedPanel("Controls_Panel", canvasGo.transform, new Vector2(0f, 10f), new Vector2(920f, 640f), modalSpr);
@@ -256,15 +266,20 @@ namespace ProjectRimba.Editor
             var soMenu = new SerializedObject(menuCtrl);
             soMenu.FindProperty("mainButtonsRoot").objectReferenceValue = mainRootGo;
             soMenu.FindProperty("stageSelectPanel").objectReferenceValue = stagePanelImg.gameObject;
+            soMenu.FindProperty("settingsPanel").objectReferenceValue = settingsPanelImg.gameObject;
             soMenu.FindProperty("controlsPanel").objectReferenceValue = ctrlPanelImg.gameObject;
             soMenu.FindProperty("startButton").objectReferenceValue = startBtn;
             soMenu.FindProperty("stageSelectButton").objectReferenceValue = stageSelectBtn;
+            soMenu.FindProperty("settingsButton").objectReferenceValue = settingsBtn;
             soMenu.FindProperty("controlsButton").objectReferenceValue = controlsBtn;
             soMenu.FindProperty("quitButton").objectReferenceValue = quitBtn;
             soMenu.FindProperty("stage1Button").objectReferenceValue = s1Btn;
             soMenu.FindProperty("stage2Button").objectReferenceValue = s2Btn;
             soMenu.FindProperty("stage3Button").objectReferenceValue = s3Btn;
             soMenu.FindProperty("stageBackButton").objectReferenceValue = stageBackBtn;
+            soMenu.FindProperty("settingsMusicButton").objectReferenceValue = settingsMusicBtn;
+            soMenu.FindProperty("settingsControlsHudButton").objectReferenceValue = settingsControlsBtn;
+            soMenu.FindProperty("settingsBackButton").objectReferenceValue = settingsBackBtn;
             soMenu.FindProperty("controlsBackButton").objectReferenceValue = controlsBackBtn;
             soMenu.FindProperty("parallaxRoot").objectReferenceValue = parallaxRoot.transform;
             soMenu.FindProperty("heroAnimator").objectReferenceValue = heroAnim;
@@ -275,6 +290,29 @@ namespace ProjectRimba.Editor
             SetOrderedBuildSettings();
             AssetDatabase.SaveAssets();
             Debug.Log("[MainMenuBuilder] Built and saved MainMenu.unity at build index 0.");
+        }
+
+        public static void ConfigureBgmAudioAssets()
+        {
+            const string bgmFolder = "Assets/Project/Resources/Audio/BGM";
+            if (!Directory.Exists(bgmFolder)) return;
+
+            AssetDatabase.Refresh();
+            foreach (string path in Directory.GetFiles(bgmFolder, "*.wav"))
+            {
+                string assetPath = path.Replace("\\", "/");
+                var imp = AssetImporter.GetAtPath(assetPath) as AudioImporter;
+                if (imp == null) continue;
+                var settings = imp.defaultSampleSettings;
+                if (settings.loadType != AudioClipLoadType.CompressedInMemory || settings.compressionFormat != AudioCompressionFormat.Vorbis)
+                {
+                    settings.loadType = AudioClipLoadType.CompressedInMemory;
+                    settings.compressionFormat = AudioCompressionFormat.Vorbis;
+                    settings.quality = 0.78f;
+                    imp.defaultSampleSettings = settings;
+                    imp.SaveAndReimport();
+                }
+            }
         }
 
         private static void PaintLobbyGeometry(Tilemap ground, Tilemap foliageBack, Dictionary<string, Tile> t)

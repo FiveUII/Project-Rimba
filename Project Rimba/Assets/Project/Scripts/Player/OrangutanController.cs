@@ -167,6 +167,8 @@ namespace ProjectRimba.Player
         private float _comboResetTime;
         private float _dashStrikeWindowUntil;
         private float _nextRoarTime;
+        private float _stepSfxTimer;
+        private float _climbSfxTimer;
         private Vector3 _defaultSlashScale = Vector3.one;
         private float _slashTimer;
         private float _hitStopEndTime;
@@ -451,7 +453,8 @@ namespace ProjectRimba.Player
             if (IsGrounded && !_wasGrounded && prevVelY <= -5f)
             {
                 _visualSquash = new Vector3(1.22f, 0.80f, 1f);
-                GameJuice.Play(SfxId.Land, Mathf.Clamp(Mathf.Abs(prevVelY) / 26f, 0.28f, 0.68f), 0.08f);
+                GameJuice.Play(SfxId.OuLand, Mathf.Clamp(Mathf.Abs(prevVelY) / 22f, 0.42f, 0.85f), 0.02f);
+                _stepSfxTimer = 0.14f;
                 GameJuice.Burst(_rb.position + groundCheckOffset, new Color(0.58f, 0.45f, 0.30f, 0.85f), 6, 3.2f, 0.13f);
             }
             _wasGrounded = IsGrounded;
@@ -565,6 +568,7 @@ namespace ProjectRimba.Player
                         _rb.linearVelocity = new Vector2(leapX, leapY);
                         _jumpBufferTicks = 0;
                         _coyoteTicks = 0;
+                        GameJuice.Play(SfxId.OuJump, 0.68f, 0.02f);
                         return;
                     }
 
@@ -594,6 +598,15 @@ namespace ProjectRimba.Player
                         float clampedY = Mathf.Clamp(_rb.position.y + _verticalInput * climbSpeed * Time.fixedDeltaTime, b.min.y + 0.5f, b.max.y - 0.3f);
                         _rb.MovePosition(new Vector2(targetX, clampedY));
                         _rb.linearVelocity = Vector2.zero;
+                        if (Mathf.Abs(_verticalInput) > 0.1f)
+                        {
+                            _climbSfxTimer -= Time.fixedDeltaTime;
+                            if (_climbSfxTimer <= 0f)
+                            {
+                                GameJuice.Play(SfxId.OuClimb, 0.52f, 0.02f);
+                                _climbSfxTimer = 0.25f;
+                            }
+                        }
                         return;
                     }
                 }
@@ -625,7 +638,7 @@ namespace ProjectRimba.Player
                 _coyoteTicks = 0;
                 _rb.linearVelocity = vel;
                 _visualSquash = new Vector3(0.82f, 1.22f, 1f);
-                GameJuice.Play(SfxId.Jump, 0.52f);
+                GameJuice.Play(SfxId.OuJump, 0.72f, 0.02f);
                 GameJuice.Burst(_rb.position + groundCheckOffset, new Color(0.66f, 0.56f, 0.38f, 0.8f), 6, 3.4f, 0.13f);
                 return;
             }
@@ -639,8 +652,7 @@ namespace ProjectRimba.Player
                 vel.y = doubleJumpVelocity;
                 _rb.linearVelocity = vel;
                 _visualSquash = new Vector3(0.80f, 1.24f, 1f);
-                GameJuice.Play(SfxId.Jump, 0.58f, 0.12f);
-                GameJuice.Play(SfxId.Chime, 0.35f, 0.08f);
+                GameJuice.Play(SfxId.OuDoubleJump, 0.78f, 0.0f);
                 GameJuice.Burst(_rb.position + groundCheckOffset, new Color(1f, 0.847f, 0.459f, 0.95f), 10, 4.8f, 0.16f);
                 return;
             }
@@ -665,6 +677,20 @@ namespace ProjectRimba.Player
                 vel.x = Mathf.MoveTowards(vel.x, _moveInput * walkSpeed, accel * Time.fixedDeltaTime);
                 if (!IsGrounded && vel.y < -maxFallSpeed) vel.y = -maxFallSpeed;
                 _rb.linearVelocity = vel;
+            }
+
+            if (IsGrounded && Mathf.Abs(_rb.linearVelocity.x) > 1.2f)
+            {
+                _stepSfxTimer -= Time.fixedDeltaTime;
+                if (_stepSfxTimer <= 0f)
+                {
+                    GameJuice.Play(SfxId.OuStep, 0.56f, 0.02f);
+                    _stepSfxTimer = 0.25f;
+                }
+            }
+            else
+            {
+                _stepSfxTimer = Mathf.Min(_stepSfxTimer, 0.06f);
             }
         }
 
@@ -767,7 +793,7 @@ namespace ProjectRimba.Player
             _rb.gravityScale = _defaultGravity;
             _rb.linearVelocity = new Vector2(_facingDir * dashSpeed, _rb.linearVelocity.y);
             _visualSquash = new Vector3(1.26f, 0.78f, 1f);
-            GameJuice.Play(SfxId.Charge, 0.65f);
+            GameJuice.Play(SfxId.OuDash, 0.78f, 0.02f);
             GameJuice.Burst(_rb.position + groundCheckOffset, new Color(0.75f, 0.58f, 0.35f, 0.9f), 8, 4.5f, 0.14f);
         }
 
@@ -886,7 +912,6 @@ namespace ProjectRimba.Player
             }
 
             OnAttack?.Invoke(attackDir);
-            GameJuice.Play(SfxId.Swing, 0.45f);
 
             bool isDownPogoSwing = attackDir == Vector2.down && !IsGrounded;
             bool isDashStrike = !isDownPogoSwing && (IsDashing || Time.time <= _dashStrikeWindowUntil);
@@ -954,6 +979,11 @@ namespace ProjectRimba.Player
                 hitOrigin = _rb.position + attackDir * attackRange;
             }
 
+            if (isComboFinisher || isDashStrike)
+                GameJuice.Play(SfxId.OuSwipeHeavy, 0.80f, 0.02f);
+            else
+                GameJuice.Play(SfxId.OuSwipe, 0.68f, 0.02f);
+
             ShowSlashVisual(hitOrigin, attackDir, slashScaleMul, slashTint);
 
             _attackFilter.layerMask = enemyLayers | pogoableLayers;
@@ -991,11 +1021,10 @@ namespace ProjectRimba.Player
 
             if (hitEnemy)
             {
-                ApplyAttackHitFeedback(hitOrigin, hitLivingActor, momentumStrike);
+                ApplyAttackHitFeedback(hitOrigin, hitLivingActor, momentumStrike, isComboFinisher);
                 if (isComboFinisher)
                 {
                     TriggerFeedback(0.24f, 0.14f, 0.06f);
-                    GameJuice.Play(SfxId.KoBoom, 0.58f, 0.06f);
                     GameJuice.Burst(hitOrigin, new Color(1f, 0.847f, 0.459f, 1f), 14, 7.2f, 0.18f);
                 }
                 else if (isDashStrike && hitLivingActor)
@@ -1051,8 +1080,7 @@ namespace ProjectRimba.Player
             }
 
             SpawnAumanRing(center, roarRadius);
-            GameJuice.Play(SfxId.KoBoom, 0.85f, 0.03f);
-            GameJuice.Play(SfxId.Charge, 0.72f, 0.08f);
+            GameJuice.Play(SfxId.OuRoar, 0.92f, 0.01f);
             GameJuice.Burst(center, new Color(1f, 0.85f, 0.42f, 1f), 20, 8.0f, 0.22f);
             TriggerFeedback(0.32f, 0.20f, 0.055f);
 
@@ -1074,21 +1102,22 @@ namespace ProjectRimba.Player
             ring.Initialize(0.6f, targetRadius, 0.26f, new Color(1f, 0.85f, 0.42f, 0.95f));
         }
 
-        private void ApplyAttackHitFeedback(Vector2 hitOrigin, bool hitLivingLogger, bool momentumStrike)
+        private void ApplyAttackHitFeedback(Vector2 hitOrigin, bool hitLivingLogger, bool momentumStrike, bool isComboFinisher = false)
         {
             if (_adrenaline != null) _adrenaline.AddAdrenaline(adrenalinePerHit);
+            bool heavyHit = (hitLivingLogger && momentumStrike) || isComboFinisher;
+            GameJuice.Play(heavyHit ? SfxId.OuHitHeavy : SfxId.OuHit, heavyHit ? 0.88f : 0.82f, 0.02f);
+
             if (hitLivingLogger && momentumStrike)
             {
                 _grappleMomentumUntil = 0f;
                 TriggerFeedback(0.28f, 0.16f, 0.075f);
-                GameJuice.Play(SfxId.KoBoom, 0.7f);
                 GameJuice.Burst(hitOrigin, new Color(1f, 0.65f, 0.2f, 1f), 16, 7f, 0.18f);
                 StyleTracker.RecordStyle("MOMENTUM STRIKE!", 200, "momentum");
             }
             else
             {
                 TriggerFeedback(0.18f, 0.1f, 0.04f);
-                GameJuice.Play(SfxId.Hit, 0.72f);
                 GameJuice.Burst(hitOrigin, new Color(1f, 0.85f, 0.35f, 1f), 9, 5.5f, 0.15f);
             }
         }
@@ -1099,7 +1128,7 @@ namespace ProjectRimba.Player
             _airJumpAvailable = true;
             _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, pogoVelocity);
             _visualSquash = new Vector3(0.80f, 1.26f, 1f);
-            GameJuice.Play(SfxId.Pogo, 0.72f);
+            GameJuice.Play(SfxId.OuPogo, 0.82f, 0.02f);
             GameJuice.Burst(fxPos, new Color(0.65f, 1f, 0.45f, 1f), 10, 6f, 0.15f);
             if (triggerFeedback) TriggerFeedback(0.12f, 0.07f, 0.02f);
         }
@@ -1218,7 +1247,7 @@ namespace ProjectRimba.Player
             }
             _grappleJoint.enabled = true;
             _visualSquash = new Vector3(0.85f, 1.18f, 1f);
-            GameJuice.Play(SfxId.Grapple, 0.6f);
+            GameJuice.Play(SfxId.OuGrapple, 0.78f, 0.02f);
             GameJuice.Burst(_grapplePoint, new Color(0.55f, 0.95f, 0.45f, 1f), 7, 4f, 0.14f);
         }
 
@@ -1236,6 +1265,8 @@ namespace ProjectRimba.Player
                     _currentTree = tree;
                     _rb.gravityScale = 0f;
                     _rb.linearVelocity = Vector2.zero;
+                    GameJuice.Play(SfxId.OuClimb, 0.58f, 0.02f);
+                    _climbSfxTimer = 0.24f;
                     return;
                 }
             }

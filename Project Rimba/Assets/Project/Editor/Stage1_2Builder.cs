@@ -476,12 +476,8 @@ namespace ProjectRimba.Editor
             }
             for (int x = 62; x <= 72; x++) oneWay.SetTile(new Vector3Int(x, 6, 0), t["wood_stair_plank"]);
             for (int x = 60; x <= 61; x++) oneWay.SetTile(new Vector3Int(x, 4, 0), t["wood_stair_plank"]);
-            foreach (int px in new[] { 60, 62, 72 })
-            {
-                structBack.SetTile(new Vector3Int(px, 2, 0), t["stilt_post_base"]);
-                int topP = px == 60 ? 4 : 6;
-                for (int y = 3; y <= topP; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
-            }
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 60, 61, 4, 2, groundedBase: true, addVines: false);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 62, 72, 6, 2, groundedBase: true, addVines: false);
             structBack.SetTile(new Vector3Int(77, 2, 0), t["stilt_post_base"]);
             for (int y = 3; y <= 11; y++) structBack.SetTile(new Vector3Int(77, y, 0), t["stilt_post"]);
             PaintOpenTrussFramework(12, 2, new[] { 59, 64, 70, 76 }, 58, 77);
@@ -491,7 +487,7 @@ namespace ProjectRimba.Editor
             for (int x = 87; x <= 115; x++) FillColumn(x, 2, x == 87 ? "top_left_corner" : x == 115 ? "top_right_corner" : null);
             for (int y = -14; y <= 1; y++) ground.SetTile(new Vector3Int(115, y, 0), t["wall_right"]);
             foliageBack.SetTile(new Vector3Int(86, 2, 0), t["cliff_root_top_l"]);
-            Stage1_1Builder.PaintCrumblePilings(structBack, t, new[] { 117, 119 }, 2, -14, groundedBase: false);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 117, 119, 2, -14, groundedBase: false, addVines: true);
 
             // 4. Bangunan 2: Kompleks Tungku Arang & Gudang Setengah Ambruk (x = 122..222)
             // Seksi 1: Kubah Tungku Arang (solid landing porch 122..125 + kiln yard 126..153, ground topY = 2)
@@ -508,10 +504,8 @@ namespace ProjectRimba.Editor
             }
             for (int x = 128; x <= 130; x++) oneWay.SetTile(new Vector3Int(x, 5, 0), t["wood_stair_plank"]);
             for (int x = 131; x <= 133; x++) oneWay.SetTile(new Vector3Int(x, 8, 0), t["wood_stair_plank"]);
-            structBack.SetTile(new Vector3Int(129, 3, 0), t["stilt_post_base"]);
-            for (int y = 4; y <= 5; y++) structBack.SetTile(new Vector3Int(129, y, 0), t["stilt_post"]);
-            structBack.SetTile(new Vector3Int(132, 3, 0), t["stilt_post_base"]);
-            for (int y = 4; y <= 8; y++) structBack.SetTile(new Vector3Int(132, y, 0), t["stilt_post"]);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 128, 130, 5, 3, groundedBase: true, addVines: false);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 131, 133, 8, 3, groundedBase: true, addVines: false);
             for (int x = 134; x <= 150; x++)
             {
                 oneWay.SetTile(new Vector3Int(x, 10, 0), t["wood_stair_plank"]);
@@ -541,8 +535,8 @@ namespace ProjectRimba.Editor
                 structBack.SetTile(new Vector3Int(px, 3, 0), t["stilt_post_base"]);
                 for (int y = 4; y <= 13; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
             }
-            Stage1_1Builder.PaintCrumblePilings(structBack, t, new[] { 156, 158 }, 2, 0, groundedBase: true);
-            Stage1_1Builder.PaintCrumblePilings(structBack, t, new[] { 170, 172 }, 2, 0, groundedBase: true);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 156, 158, 2, 0, groundedBase: true, addVines: true);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 170, 172, 2, 0, groundedBase: true, addVines: true);
 
             // Seksi 3: Rumah Pengeringan 2 Tingkat (176..203) + Bukit Gambut & Gua Bara (Pattern A: 204..216 -> Permanent High Plateau x=217..454 at +HighY!)
             for (int x = 176; x <= 203; x++) FillColumn(x, 2, x == 176 ? "top_left_corner" : null);
@@ -599,10 +593,8 @@ namespace ProjectRimba.Editor
             for (int x = 184; x <= 199; x++) ground.SetTile(new Vector3Int(x, 8, 0), t["wood_deck"]); // 2F Dry-Kiln Loft
             for (int x = 178; x <= 180; x++) oneWay.SetTile(new Vector3Int(x, 5, 0), t["wood_stair_plank"]);
             for (int x = 181; x <= 183; x++) oneWay.SetTile(new Vector3Int(x, 7, 0), t["wood_stair_plank"]);
-            structBack.SetTile(new Vector3Int(179, 3, 0), t["stilt_post_base"]);
-            for (int y = 4; y <= 5; y++) structBack.SetTile(new Vector3Int(179, y, 0), t["stilt_post"]);
-            structBack.SetTile(new Vector3Int(182, 3, 0), t["stilt_post_base"]);
-            for (int y = 4; y <= 7; y++) structBack.SetTile(new Vector3Int(182, y, 0), t["stilt_post"]);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 178, 180, 5, 3, groundedBase: true, addVines: false);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 181, 183, 7, 3, groundedBase: true, addVines: false);
             PaintOpenTrussFramework(14, 3, new[] { 178, 185, 192, 199 }, 177, 200);
             PaintEnclosedWindows(185, 199, 9, 13, 11, 188, 193, 197);
 
@@ -629,9 +621,9 @@ namespace ProjectRimba.Editor
             foliageBack.SetTile(new Vector3Int(282, 2 + HighY, 0), t["cliff_root_top_l"]);
 
             for (int x = 293; x <= 322; x++) FillColumn(x, -1 + HighY, null);
-            Stage1_1Builder.PaintCrumblePilings(structBack, t, new[] { 296, 298 }, 2 + HighY, 0 + HighY, groundedBase: true);
-            Stage1_1Builder.PaintCrumblePilings(structBack, t, new[] { 304, 306 }, 3 + HighY, 0 + HighY, groundedBase: true);
-            Stage1_1Builder.PaintCrumblePilings(structBack, t, new[] { 313, 315 }, 2 + HighY, 0 + HighY, groundedBase: true);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 296, 298, 2 + HighY, 0 + HighY, groundedBase: true, addVines: true);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 304, 306, 3 + HighY, 0 + HighY, groundedBase: true, addVines: true);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 313, 315, 2 + HighY, 0 + HighY, groundedBase: true, addVines: true);
 
             for (int x = 323; x <= 369; x++) FillColumn(x, 2 + HighY, x == 323 ? "top_left_corner" : x == 369 ? "top_right_corner" : null);
             for (int y = -14; y <= 1 + HighY; y++)
@@ -643,11 +635,7 @@ namespace ProjectRimba.Editor
             foliageBack.SetTile(new Vector3Int(322, 2 + HighY, 0), t["cliff_root_top_l"]);
 
             for (int x = 328; x <= 336; x++) oneWay.SetTile(new Vector3Int(x, 6 + HighY, 0), t["wood_stair_plank"]);
-            foreach (int px in new[] { 328, 332, 336 })
-            {
-                structBack.SetTile(new Vector3Int(px, 3 + HighY, 0), t["stilt_post_base"]);
-                for (int y = 4 + HighY; y <= 6 + HighY; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
-            }
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 328, 336, 6 + HighY, 3 + HighY, groundedBase: true, addVines: true);
 
             // 7. Bangunan 3A: Tall Real-World Open-Lattice Menara Pantau Api (x = 343..363, height y = 3..39 + HighY)
             foreach (int px in new[] { 345, 353, 361 })
@@ -733,13 +721,8 @@ namespace ProjectRimba.Editor
             }
             for (int x = 414; x <= 428; x++) oneWay.SetTile(new Vector3Int(x, 6 + HighY, 0), t["wood_stair_plank"]);
             for (int x = 411; x <= 412; x++) oneWay.SetTile(new Vector3Int(x, 4 + HighY, 0), t["wood_stair_plank"]);
-            structBack.SetTile(new Vector3Int(412, 3 + HighY, 0), t["stilt_post_base"]);
-            structBack.SetTile(new Vector3Int(412, 4 + HighY, 0), t["stilt_post"]);
-            foreach (int px in new[] { 414, 428 })
-            {
-                structBack.SetTile(new Vector3Int(px, 3 + HighY, 0), t["stilt_post_base"]);
-                for (int y = 4 + HighY; y <= 6 + HighY; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
-            }
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 411, 412, 4 + HighY, 3 + HighY, groundedBase: true, addVines: false);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 414, 428, 6 + HighY, 3 + HighY, groundedBase: true, addVines: true);
             structBack.SetTile(new Vector3Int(431, 3 + HighY, 0), t["stilt_post_base"]);
             for (int y = 4 + HighY; y <= 13 + HighY; y++) structBack.SetTile(new Vector3Int(431, y, 0), t["stilt_post"]);
             PaintOpenTrussFramework(14 + HighY, 3 + HighY, new[] { 393, 401, 410, 419, 430 }, 392, 431);

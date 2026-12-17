@@ -254,7 +254,7 @@ namespace ProjectRimba.Enemy
                 fire.Initialize(_aimedVelocity);
             }
             if (_animator != null) _animator.SetTrigger(AnimThrow);
-            GameJuice.Play(SfxId.Swing, 0.6f, 0.08f);
+            GameJuice.Play(SfxId.EnTorchThrow, 0.76f, 0.02f);
             _state = State.Cooldown;
             _stateTimer = attackCooldown;
         }
@@ -309,7 +309,7 @@ namespace ProjectRimba.Enemy
                 {
                     _koSlideVelX = knockSpeed;
                 }
-                GameJuice.Play(SfxId.KoBoom, 0.8f);
+                GameJuice.Play(SfxId.EnKo, 0.85f, 0.02f);
                 GameJuice.Burst(transform.position + Vector3.up * 1.2f, new Color(1f, 0.45f, 0.2f, 1f), 16, 6.5f, 0.18f);
                 StyleTracker.RecordEnemyDefeated();
                 OnDefeated?.Invoke();

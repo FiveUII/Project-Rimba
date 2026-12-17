@@ -84,7 +84,7 @@ namespace ProjectRimba.Enemy
             {
                 camFollow.Shake(0.22f, 0.12f);
             }
-            GameJuice.Play(SfxId.Pogo, 0.85f, 0.03f);
+            GameJuice.Play(SfxId.EnParryFire, 0.88f, 0.02f);
             GameJuice.Burst(transform.position, ParryColor, 12, 6.2f, 0.16f);
             StyleTracker.RecordStyle("FIRE PARRY!", 150, "parry");
         }

@@ -607,10 +607,8 @@ namespace ProjectRimba.Editor
             // B2 Clean Unobstructed Stairs (clear of Crane_WH_B2 drop lane at x = 116.8) with grounded supports
             for (int x = 110; x <= 111; x++) oneWay.SetTile(new Vector3Int(x, 4, 0), t["wood_stair_plank"]);
             for (int x = 112; x <= 114; x++) oneWay.SetTile(new Vector3Int(x, 6, 0), t["wood_stair_plank"]);
-            structBack.SetTile(new Vector3Int(110, 2, 0), t["stilt_post_base"]);
-            for (int y = 3; y <= 4; y++) structBack.SetTile(new Vector3Int(110, y, 0), t["stilt_post"]);
-            structBack.SetTile(new Vector3Int(113, 2, 0), t["stilt_post_base"]);
-            for (int y = 3; y <= 6; y++) structBack.SetTile(new Vector3Int(113, y, 0), t["stilt_post"]);
+            PaintAbandonedWoodenBridge(structBack, foliageBack, t, 110, 111, 4, 2, groundedBase: true, addVines: false);
+            PaintAbandonedWoodenBridge(structBack, foliageBack, t, 112, 114, 6, 2, groundedBase: true, addVines: false);
 
             // ZONA C (x = 147..264): Stilt Outpost (147..162), Chasm 1 (163..175), Ridge (176..189), Trench (190..195), Watchtower (196..220), Grand Canyon (221..241), Summit (242..264)
             for (int x = 147; x <= 162; x++)
@@ -646,12 +644,8 @@ namespace ProjectRimba.Editor
                 FillColumn(x, 2, x == 201 ? "top_left_corner" : (x == 220 ? "top_right_corner" : null));
             ground.SetTile(new Vector3Int(201, 1, 0), t["wall_left"]);
             for (int y = -14; y <= 1; y++) ground.SetTile(new Vector3Int(220, y, 0), t["wall_right"]);
-            foreach (int tx in new[] { 202, 210 })
-            {
-                structBack.SetTile(new Vector3Int(tx, 3, 0), t["stilt_post_base"]);
-                for (int y = 4; y <= 5; y++) structBack.SetTile(new Vector3Int(tx, y, 0), t["stilt_post"]);
-            }
             for (int x = 202; x <= 210; x++) oneWay.SetTile(new Vector3Int(x, 5, 0), t["wood_stair_plank"]);
+            PaintAbandonedWoodenBridge(structBack, foliageBack, t, 202, 210, 5, 3, groundedBase: true, addVines: true);
 
             // Chasm 2 Grand Canyon (221..241) with Mid-Canyon Recovery Outcrop (230..232, y = 2)
             FillColumn(230, 2, "top_left_corner", decorate: false);
@@ -680,11 +674,11 @@ namespace ProjectRimba.Editor
             for (int y = -14; y <= 3; y++) ground.SetTile(new Vector3Int(278, y, 0), t["wall_left"]);
             for (int y = -14; y <= 3; y++) ground.SetTile(new Vector3Int(286, y, 0), t["wall_right"]);
 
-            PaintCrumblePilings(structBack, t, new[] { 265, 267 }, 4, -14, groundedBase: false);
-            PaintCrumblePilings(structBack, t, new[] { 270, 272 }, 5, -14, groundedBase: false);
-            PaintCrumblePilings(structBack, t, new[] { 275, 276 }, 4, -14, groundedBase: false);
-            PaintCrumblePilings(structBack, t, new[] { 289, 291 }, 4, -14, groundedBase: false);
-            PaintCrumblePilings(structBack, t, new[] { 295, 297 }, 5, -14, groundedBase: false);
+            PaintAbandonedWoodenBridge(structBack, foliageBack, t, 265, 266, 4, -14, groundedBase: false, addVines: true);
+            PaintAbandonedWoodenBridge(structBack, foliageBack, t, 270, 272, 5, -14, groundedBase: false, addVines: true);
+            PaintAbandonedWoodenBridge(structBack, foliageBack, t, 275, 275, 4, -14, groundedBase: false, addVines: true);
+            PaintAbandonedWoodenBridge(structBack, foliageBack, t, 289, 291, 4, -14, groundedBase: false, addVines: true);
+            PaintAbandonedWoodenBridge(structBack, foliageBack, t, 295, 296, 5, -14, groundedBase: false, addVines: true);
 
             // Segmen C6A Double-Tier Sawmill Outpost (312..346, y = 3 -> surface 4.0) with climbable left roots
             for (int x = 312; x <= 346; x++)
@@ -695,14 +689,9 @@ namespace ProjectRimba.Editor
             foliageBack.SetTile(new Vector3Int(311, 3, 0), t["cliff_root_top_l"]);
 
             for (int x = 314; x <= 316; x++) oneWay.SetTile(new Vector3Int(x, 5, 0), t["wood_stair_plank"]);
-            structBack.SetTile(new Vector3Int(315, 4, 0), t["stilt_post_base"]);
-            structBack.SetTile(new Vector3Int(315, 5, 0), t["stilt_post"]);
+            PaintAbandonedWoodenBridge(structBack, foliageBack, t, 314, 316, 5, 4, groundedBase: true, addVines: false);
             for (int x = 318; x <= 336; x++) oneWay.SetTile(new Vector3Int(x, 7, 0), t["wood_stair_plank"]);
-            foreach (int postX in new[] { 318, 327, 336 })
-            {
-                structBack.SetTile(new Vector3Int(postX, 4, 0), t["stilt_post_base"]);
-                for (int y = 5; y <= 7; y++) structBack.SetTile(new Vector3Int(postX, y, 0), t["stilt_post"]);
-            }
+            PaintAbandonedWoodenBridge(structBack, foliageBack, t, 318, 336, 7, 4, groundedBase: true, addVines: true);
 
             // Segmen C6C Bukit Rimba & Gua Akar (Pattern A: cave mouth 372 -> thorn trough 375..377 -> rooted chimney 384..386 -> sloped organic hill crest up to permanent Summit Plateau x=387..442, y=14!)
             for (int x = 369; x <= 371; x++)
@@ -1723,6 +1712,7 @@ namespace ProjectRimba.Editor
             Button pauseRestartBtn = null;
             Button pauseLobbyBtn = null;
             Button pauseToggleControlsBtn = null;
+            Button pauseToggleMusicBtn = null;
             GameObject controlsHudStripGo = null;
             TutorialUiRefs tutUi = default;
 
@@ -1768,6 +1758,7 @@ namespace ProjectRimba.Editor
                 pauseRestartBtn = pauseModalTf != null ? pauseModalTf.Find("Pause_Restart_Button")?.GetComponent<Button>() : null;
                 pauseLobbyBtn = pauseModalTf != null ? pauseModalTf.Find("Pause_Lobby_Button")?.GetComponent<Button>() : null;
                 pauseToggleControlsBtn = pauseModalTf != null ? pauseModalTf.Find("Pause_ToggleControls_Button")?.GetComponent<Button>() : null;
+                pauseToggleMusicBtn = pauseModalTf != null ? pauseModalTf.Find("Pause_ToggleMusic_Button")?.GetComponent<Button>() : null;
                 controlsHudStripGo = hudGo.transform.Find("Controls_HUD_Strip")?.gameObject;
 
                 tutUi = CreateTutorialUi(hudGo.transform);
@@ -1798,6 +1789,7 @@ namespace ProjectRimba.Editor
             if (pauseRestartBtn != null) soFlow.FindProperty("pauseRestartButton").objectReferenceValue = pauseRestartBtn;
             if (pauseLobbyBtn != null) soFlow.FindProperty("pauseLobbyButton").objectReferenceValue = pauseLobbyBtn;
             if (pauseToggleControlsBtn != null) soFlow.FindProperty("pauseToggleControlsButton").objectReferenceValue = pauseToggleControlsBtn;
+            if (pauseToggleMusicBtn != null) soFlow.FindProperty("pauseToggleMusicButton").objectReferenceValue = pauseToggleMusicBtn;
             if (controlsHudStripGo != null) soFlow.FindProperty("controlsHudStrip").objectReferenceValue = controlsHudStripGo;
             soFlow.FindProperty("nextSceneName").stringValue = nextSceneName ?? string.Empty;
             soFlow.FindProperty("nextButtonLabel").stringValue = nextButtonLabel ?? string.Empty;
@@ -2037,30 +2029,69 @@ namespace ProjectRimba.Editor
             return go;
         }
 
-        internal static void PaintCrumblePilings(Tilemap structBack, Dictionary<string, Tile> t, int[] postXs, int topY, int bottomY, bool groundedBase)
+        internal static void PaintAbandonedWoodenBridge(
+            Tilemap structBack,
+            Tilemap foliageBack,
+            Dictionary<string, Tile> t,
+            int xStart,
+            int xEnd,
+            int deckY,
+            int bottomY,
+            bool groundedBase,
+            bool addVines = true)
         {
-            foreach (int px in postXs)
+            if (xEnd < xStart) (xStart, xEnd) = (xEnd, xStart);
+            int span = xEnd - xStart;
+            int postCount = span == 0 ? 1 : (span <= 6 ? 2 : Mathf.CeilToInt(span / 6f) + 1);
+            var posts = new int[postCount];
+            for (int i = 0; i < postCount; i++)
+            {
+                posts[i] = postCount == 1 ? xStart : Mathf.RoundToInt(Mathf.Lerp(xStart, xEnd, i / (float)(postCount - 1)));
+            }
+
+            foreach (int px in posts)
             {
                 if (groundedBase)
                 {
                     structBack.SetTile(new Vector3Int(px, bottomY, 0), t["stilt_post_base"]);
-                    for (int y = bottomY + 1; y <= topY; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
+                    for (int y = bottomY + 1; y <= deckY; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
                 }
                 else
                 {
-                    for (int y = bottomY; y <= topY; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
+                    for (int y = bottomY; y <= deckY; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
                 }
             }
-            if (postXs.Length >= 2)
+
+            for (int s = 0; s < posts.Length - 1; s++)
             {
-                int leftBraceX = postXs[0] + 1;
-                int rightBraceX = postXs[postXs.Length - 1] - 1;
-                if (leftBraceX <= rightBraceX)
+                int pL = posts[s];
+                int pR = posts[s + 1];
+                int innerWidth = pR - pL - 1;
+                if (innerWidth <= 0) continue;
+
+                if (addVines && foliageBack != null && deckY - 1 > bottomY)
                 {
-                    structBack.SetTile(new Vector3Int(leftBraceX, topY, 0), t["stilt_brace_l"]);
-                    if (rightBraceX > leftBraceX) structBack.SetTile(new Vector3Int(rightBraceX, topY, 0), t["stilt_brace_r"]);
+                    int hash = Mathf.Abs(pL * 17 + deckY * 31);
+                    int vx = (pL + pR) / 2;
+                    foliageBack.SetTile(new Vector3Int(vx, deckY, 0), t["vine_top"]);
+                    int len = 1 + (hash % 2);
+                    if (len >= 2 && deckY - 2 > bottomY)
+                    {
+                        foliageBack.SetTile(new Vector3Int(vx, deckY - 1, 0), t["vine_mid"]);
+                        foliageBack.SetTile(new Vector3Int(vx, deckY - 2, 0), t["vine_tip"]);
+                    }
+                    else
+                    {
+                        foliageBack.SetTile(new Vector3Int(vx, deckY - 1, 0), t["vine_tip"]);
+                    }
                 }
             }
+        }
+
+        internal static void PaintCrumblePilings(Tilemap structBack, Dictionary<string, Tile> t, int[] postXs, int topY, int bottomY, bool groundedBase)
+        {
+            if (postXs == null || postXs.Length == 0) return;
+            PaintAbandonedWoodenBridge(structBack, null, t, postXs[0], postXs[postXs.Length - 1], topY, bottomY, groundedBase, addVines: false);
         }
 
         internal static void PlaceMapBoundaries(float leftEdgeX, float rightEdgeX, int groundLayer)
@@ -2511,10 +2542,10 @@ namespace ProjectRimba.Editor
             var pauseScrimImg = pausePanelRt.gameObject.AddComponent<UnityEngine.UI.Image>();
             pauseScrimImg.color = new Color(0.102f, 0.149f, 0.169f, 0.72f);
 
-            var pauseModalRt = MakeRectGo("Pause_Modal", pausePanelRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620f, 512f));
+            var pauseModalRt = MakeRectGo("Pause_Modal", pausePanelRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620f, 576f));
             AddImg(pauseModalRt, modalSpr, UnityEngine.UI.Image.Type.Sliced, raycast: true);
 
-            var pauseTitleRt = MakeRectGo("Pause_Title", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 194f), new Vector2(540f, 46f));
+            var pauseTitleRt = MakeRectGo("Pause_Title", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 228f), new Vector2(540f, 46f));
             var pauseTitleTxt = pauseTitleRt.gameObject.AddComponent<Text>();
             pauseTitleTxt.font = fontBold;
             pauseTitleTxt.fontSize = 32;
@@ -2526,7 +2557,7 @@ namespace ProjectRimba.Editor
             pauseTitleSh.effectColor = new Color(0.161f, 0.110f, 0.102f, 0.95f);
             pauseTitleSh.effectDistance = new Vector2(2f, -2f);
 
-            var pauseSubRt = MakeRectGo("Pause_Subtitle", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 148f), new Vector2(540f, 34f));
+            var pauseSubRt = MakeRectGo("Pause_Subtitle", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 186f), new Vector2(540f, 34f));
             var pauseSubTxt = pauseSubRt.gameObject.AddComponent<Text>();
             pauseSubTxt.font = fontReg;
             pauseSubTxt.fontSize = 20;
@@ -2538,10 +2569,11 @@ namespace ProjectRimba.Editor
             pauseSubSh.effectColor = new Color(0.102f, 0.149f, 0.169f, 0.95f);
             pauseSubSh.effectDistance = new Vector2(2f, -2f);
 
-            MakeHudWoodButton("Pause_Resume_Button", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 76f), new Vector2(440f, 60f), "LANJUTKAN", 24);
-            MakeHudWoodButton("Pause_ToggleControls_Button", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(440f, 60f), "INFO KONTROL: ON", 20);
-            MakeHudWoodButton("Pause_Restart_Button", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -76f), new Vector2(440f, 60f), "ULANG STAGE", 24);
-            MakeHudWoodButton("Pause_Lobby_Button", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -152f), new Vector2(440f, 60f), "KEMBALI KE LOBBY", 24);
+            MakeHudWoodButton("Pause_Resume_Button", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 112f), new Vector2(440f, 56f), "LANJUTKAN", 22);
+            MakeHudWoodButton("Pause_ToggleMusic_Button", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 44f), new Vector2(440f, 56f), "MUSIK: ON", 20);
+            MakeHudWoodButton("Pause_ToggleControls_Button", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -24f), new Vector2(440f, 56f), "INFO KONTROL: ON", 20);
+            MakeHudWoodButton("Pause_Restart_Button", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -92f), new Vector2(440f, 56f), "ULANG STAGE", 22);
+            MakeHudWoodButton("Pause_Lobby_Button", pauseModalRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -160f), new Vector2(440f, 56f), "KEMBALI KE LOBBY", 22);
             pausePanelRt.gameObject.SetActive(false);
 
             // Wire HudController references

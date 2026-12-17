@@ -35,3 +35,8 @@
 # OS files
 .DS_Store
 Thumbs.db
+
+# SFX Forge intermediate renders & exports (final WAVs live in Project Rimba/Assets/Project/Resources/Audio/)
+sfx_forge/*/render_*/
+sfx_forge/*/export_unity/
+sfx_forge/*/.sfx-trash/

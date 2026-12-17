@@ -66,7 +66,7 @@ namespace ProjectRimba.Player
                 {
                     _health.ExtinguishBurn();
                 }
-                Systems.GameJuice.Play(Systems.SfxId.Chime, 0.7f, 0.05f);
+                Systems.GameJuice.Play(Systems.SfxId.OuHeal, 0.82f, 0.0f);
                 OnAdrenalineChanged?.Invoke(CurrentAdrenaline, maxAdrenaline);
                 OnHealProgress?.Invoke(0f);
             }

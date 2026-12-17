@@ -60,8 +60,8 @@ namespace ProjectRimba.Systems
                     player.UnlockPythonSkill();
                 }
             }
-            GameJuice.Play(SfxId.WoodBreak, 0.7f);
-            GameJuice.Play(SfxId.Chime, 0.8f, 0.03f);
+            GameJuice.Play(SfxId.EnvWoodBreak, 0.80f, 0.02f);
+            GameJuice.Play(SfxId.EnvCageRescue, 0.88f, 0.0f);
             Color burstColor = skillReward == SkillReward.HornbillDoubleJump
                 ? new Color(1f, 0.847f, 0.459f, 1f)
                 : new Color(0.35f, 1f, 0.55f, 1f);

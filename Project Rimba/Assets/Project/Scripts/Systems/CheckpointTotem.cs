@@ -56,7 +56,7 @@ namespace ProjectRimba.Systems
                 adr.AddAdrenaline(25f);
             }
 
-            GameJuice.Play(SfxId.Chime, 0.75f, 0.04f);
+            GameJuice.Play(SfxId.EnvCheckpoint, 0.82f, 0.0f);
             GameJuice.Burst(transform.position + Vector3.up * 0.9f, new Color(0.45f, 1f, 0.55f, 1f), 14, 6f, 0.18f);
             StartCoroutine(ShowActivationBannerRoutine());
         }

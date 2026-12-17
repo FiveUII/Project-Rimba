@@ -61,6 +61,7 @@ namespace ProjectRimba.Systems
             if (col.collider.bounds.min.y < _col.bounds.max.y - 0.22f) return;
 
             _triggered = true;
+            GameJuice.Play(SfxId.EnvBridgeCreak, 0.72f, 0.02f);
             StartCoroutine(CrumbleRoutine());
         }
 
@@ -82,7 +83,7 @@ namespace ProjectRimba.Systems
             _col.enabled = false;
             SetVisualActive(false);
 
-            GameJuice.Play(SfxId.WoodBreak, 0.72f);
+            GameJuice.Play(SfxId.EnvBridgeCollapse, 0.84f, 0.02f);
             GameJuice.Burst(transform.position, WoodDebrisColor, 12, 5.0f, 0.16f);
 
             yield return _respawnWait;

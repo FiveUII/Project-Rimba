@@ -68,7 +68,7 @@ namespace ProjectRimba.Systems
             {
                 camFollow.Shake(0.22f, 0.14f);
             }
-            GameJuice.Play(SfxId.WoodBreak, 0.72f);
+            GameJuice.Play(SfxId.EnvGateSlam, 0.85f, 0.02f);
             ShowBanner("SERGAPAN PUNCAK!", "Kalahkan penebang! Pakai Gelondongan [Shift] atau Katrol di atas!", 2.6f);
         }
 
@@ -100,7 +100,7 @@ namespace ProjectRimba.Systems
             {
                 camFollow.Shake(0.25f, 0.16f);
             }
-            GameJuice.Play(SfxId.Chime, 0.8f, 0.04f);
+            GameJuice.Play(SfxId.UiStageClear, 0.85f, 0.0f);
             ShowBanner("PUNCAK AMAN!", "Lanjut ke kanan menuju Garis Finis!", 2.6f);
         }
 
@@ -117,7 +117,7 @@ namespace ProjectRimba.Systems
             {
                 camFollow.Shake(0.24f, 0.15f);
             }
-            GameJuice.Play(SfxId.WoodBreak, 0.78f);
+            GameJuice.Play(SfxId.EnvGateSlam, 0.85f, 0.02f);
             ShowBanner("GELOMBANG 2!", "Ayun dari cabang atas untuk Momentum Strike!", 2.4f);
         }
 

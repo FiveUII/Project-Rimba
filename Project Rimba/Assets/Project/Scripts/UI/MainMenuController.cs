@@ -15,11 +15,13 @@ namespace ProjectRimba.UI
         [Header("Panels")]
         [SerializeField] private GameObject mainButtonsRoot;
         [SerializeField] private GameObject stageSelectPanel;
+        [SerializeField] private GameObject settingsPanel;
         [SerializeField] private GameObject controlsPanel;
 
         [Header("Main Buttons")]
         [SerializeField] private Button startButton;
         [SerializeField] private Button stageSelectButton;
+        [SerializeField] private Button settingsButton;
         [SerializeField] private Button controlsButton;
         [SerializeField] private Button quitButton;
 
@@ -28,6 +30,9 @@ namespace ProjectRimba.UI
         [SerializeField] private Button stage2Button;
         [SerializeField] private Button stage3Button;
         [SerializeField] private Button stageBackButton;
+        [SerializeField] private Button settingsMusicButton;
+        [SerializeField] private Button settingsControlsHudButton;
+        [SerializeField] private Button settingsBackButton;
         [SerializeField] private Button controlsBackButton;
 
         [Header("Backdrop Motion")]
@@ -37,6 +42,8 @@ namespace ProjectRimba.UI
 
         private float _parallaxOffset;
         private bool _isLoading;
+        private Text _settingsMusicText;
+        private Text _settingsControlsHudText;
 
         private void Awake()
         {
@@ -48,8 +55,13 @@ namespace ProjectRimba.UI
             StageFlowManager.PendingStageWalkIn = false;
             SyncHeroIdle();
 
+            _settingsMusicText = settingsMusicButton != null ? settingsMusicButton.GetComponentInChildren<Text>(true) : null;
+            _settingsControlsHudText = settingsControlsHudButton != null ? settingsControlsHudButton.GetComponentInChildren<Text>(true) : null;
+            RefreshSettingsLabels();
+
             if (mainButtonsRoot != null) mainButtonsRoot.SetActive(true);
             if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
+            if (settingsPanel != null) settingsPanel.SetActive(false);
             if (controlsPanel != null) controlsPanel.SetActive(false);
         }
 
@@ -57,6 +69,7 @@ namespace ProjectRimba.UI
         {
             if (startButton != null) startButton.onClick.AddListener(StartAdventure);
             if (stageSelectButton != null) stageSelectButton.onClick.AddListener(OpenStageSelect);
+            if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
             if (controlsButton != null) controlsButton.onClick.AddListener(OpenControls);
             if (quitButton != null) quitButton.onClick.AddListener(QuitGame);
 
@@ -64,13 +77,18 @@ namespace ProjectRimba.UI
             if (stage2Button != null) stage2Button.onClick.AddListener(LoadStage2);
             if (stage3Button != null) stage3Button.onClick.AddListener(LoadStage3);
             if (stageBackButton != null) stageBackButton.onClick.AddListener(ShowMainButtons);
+            if (settingsMusicButton != null) settingsMusicButton.onClick.AddListener(ToggleMusicSetting);
+            if (settingsControlsHudButton != null) settingsControlsHudButton.onClick.AddListener(ToggleControlsHudSetting);
+            if (settingsBackButton != null) settingsBackButton.onClick.AddListener(ShowMainButtons);
             if (controlsBackButton != null) controlsBackButton.onClick.AddListener(ShowMainButtons);
+            BgmManager.OnMusicEnabledChanged += HandleMusicChanged;
         }
 
         private void OnDisable()
         {
             if (startButton != null) startButton.onClick.RemoveListener(StartAdventure);
             if (stageSelectButton != null) stageSelectButton.onClick.RemoveListener(OpenStageSelect);
+            if (settingsButton != null) settingsButton.onClick.RemoveListener(OpenSettings);
             if (controlsButton != null) controlsButton.onClick.RemoveListener(OpenControls);
             if (quitButton != null) quitButton.onClick.RemoveListener(QuitGame);
 
@@ -78,7 +96,11 @@ namespace ProjectRimba.UI
             if (stage2Button != null) stage2Button.onClick.RemoveListener(LoadStage2);
             if (stage3Button != null) stage3Button.onClick.RemoveListener(LoadStage3);
             if (stageBackButton != null) stageBackButton.onClick.RemoveListener(ShowMainButtons);
+            if (settingsMusicButton != null) settingsMusicButton.onClick.RemoveListener(ToggleMusicSetting);
+            if (settingsControlsHudButton != null) settingsControlsHudButton.onClick.RemoveListener(ToggleControlsHudSetting);
+            if (settingsBackButton != null) settingsBackButton.onClick.RemoveListener(ShowMainButtons);
             if (controlsBackButton != null) controlsBackButton.onClick.RemoveListener(ShowMainButtons);
+            BgmManager.OnMusicEnabledChanged -= HandleMusicChanged;
         }
 
         private void Start()
@@ -107,6 +129,7 @@ namespace ProjectRimba.UI
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 if ((stageSelectPanel != null && stageSelectPanel.activeSelf) ||
+                    (settingsPanel != null && settingsPanel.activeSelf) ||
                     (controlsPanel != null && controlsPanel.activeSelf))
                 {
                     ShowMainButtons();
@@ -124,7 +147,7 @@ namespace ProjectRimba.UI
         {
             if (_isLoading || string.IsNullOrEmpty(sceneName)) return;
             _isLoading = true;
-            GameJuice.Play(SfxId.Chime, 0.78f, 0.02f);
+            GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
             CheckpointTotem.ClearCheckpoint();
             StageFlowManager.PendingStageWalkIn = true;
             SceneManager.LoadScene(sceneName);
@@ -132,34 +155,77 @@ namespace ProjectRimba.UI
 
         public void OpenStageSelect()
         {
-            GameJuice.Play(SfxId.Chime, 0.60f, 0.04f);
+            GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
             if (mainButtonsRoot != null) mainButtonsRoot.SetActive(false);
+            if (settingsPanel != null) settingsPanel.SetActive(false);
             if (controlsPanel != null) controlsPanel.SetActive(false);
             if (stageSelectPanel != null) stageSelectPanel.SetActive(true);
             FocusButton(stage1Button);
         }
 
-        public void OpenControls()
+        public void OpenSettings()
         {
-            GameJuice.Play(SfxId.Chime, 0.60f, 0.04f);
+            GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
+            RefreshSettingsLabels();
             if (mainButtonsRoot != null) mainButtonsRoot.SetActive(false);
             if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
+            if (controlsPanel != null) controlsPanel.SetActive(false);
+            if (settingsPanel != null) settingsPanel.SetActive(true);
+            FocusButton(settingsMusicButton);
+        }
+
+        public void OpenControls()
+        {
+            GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
+            if (mainButtonsRoot != null) mainButtonsRoot.SetActive(false);
+            if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
+            if (settingsPanel != null) settingsPanel.SetActive(false);
             if (controlsPanel != null) controlsPanel.SetActive(true);
             FocusButton(controlsBackButton);
         }
 
         public void ShowMainButtons()
         {
-            GameJuice.Play(SfxId.Chime, 0.55f, 0.04f);
+            GameJuice.Play(SfxId.UiBack, 0.68f, 0.02f);
             if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
+            if (settingsPanel != null) settingsPanel.SetActive(false);
             if (controlsPanel != null) controlsPanel.SetActive(false);
             if (mainButtonsRoot != null) mainButtonsRoot.SetActive(true);
             FocusButton(startButton);
         }
 
+        public void ToggleMusicSetting()
+        {
+            BgmManager.ToggleMusic();
+            RefreshSettingsLabels();
+            GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
+        }
+
+        public void ToggleControlsHudSetting()
+        {
+            bool next = !(PlayerPrefs.GetInt(StageFlowManager.ShowControlsPrefKey, 1) == 1);
+            PlayerPrefs.SetInt(StageFlowManager.ShowControlsPrefKey, next ? 1 : 0);
+            PlayerPrefs.Save();
+            RefreshSettingsLabels();
+            GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
+        }
+
+        private void HandleMusicChanged(bool _)
+        {
+            RefreshSettingsLabels();
+        }
+
+        private void RefreshSettingsLabels()
+        {
+            bool musicOn = BgmManager.IsMusicEnabled;
+            bool controlsOn = PlayerPrefs.GetInt(StageFlowManager.ShowControlsPrefKey, 1) == 1;
+            if (_settingsMusicText != null) _settingsMusicText.text = musicOn ? "MUSIK: ON" : "MUSIK: OFF";
+            if (_settingsControlsHudText != null) _settingsControlsHudText.text = controlsOn ? "INFO KONTROL: ON" : "INFO KONTROL: OFF";
+        }
+
         public void QuitGame()
         {
-            GameJuice.Play(SfxId.Chime, 0.50f);
+            GameJuice.Play(SfxId.UiBack, 0.68f, 0.02f);
             Application.Quit();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;

@@ -95,7 +95,7 @@ namespace ProjectRimba.Enemy
             {
                 camFollow.Shake(0.22f, 0.12f);
             }
-            GameJuice.Play(SfxId.Pogo, 0.85f, 0.03f);
+            GameJuice.Play(SfxId.EnParryMetal, 0.88f, 0.02f);
             GameJuice.Burst(transform.position, new Color(1f, 0.9f, 0.35f, 1f), 14, 6.5f, 0.16f);
             StyleTracker.RecordStyle("AXE PARRY!", 250, "parry");
         }

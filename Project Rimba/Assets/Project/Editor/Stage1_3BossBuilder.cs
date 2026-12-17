@@ -527,6 +527,7 @@ namespace ProjectRimba.Editor
             PaintWallRight(58, -14, 3);
 
             for (int x = 59; x <= 66; x++) FillColumn(x, -1, null, false); // Crumble_O1 over fire
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 61, 63, 4, 0, groundedBase: true, addVines: true);
 
             for (int x = 67; x <= 86; x++) FillColumn(x, 2, x == 67 ? "top_left_corner" : x == 86 ? "top_right_corner" : null, x > 72 && x < 85);
             PaintWallLeft(67, -14, 1);
@@ -547,6 +548,9 @@ namespace ProjectRimba.Editor
             PaintWallRight(140, -14, 1);
 
             for (int x = 141; x <= 164; x++) FillColumn(x, -1, null, false); // 3-step crumble climb
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 144, 146, 4, 0, groundedBase: true, addVines: true);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 151, 153, 6, 0, groundedBase: true, addVines: true);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 158, 160, 8, 0, groundedBase: true, addVines: true);
             for (int x = 165; x <= 175; x++) FillColumn(x, 7, x == 165 ? "top_left_corner" : x == 175 ? "top_right_corner" : null);
             PaintWallLeft(165, -14, 6);
             PaintWallRight(175, -14, 6);
@@ -565,9 +569,13 @@ namespace ProjectRimba.Editor
             }
             for (int x = 216; x <= 224; x++) oneWay.SetTile(new Vector3Int(x, 7, 0), t["wood_stair_plank"]);
             for (int x = 229; x <= 236; x++) oneWay.SetTile(new Vector3Int(x, 7, 0), t["wood_stair_plank"]);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 216, 224, 7, 3, groundedBase: true, addVines: false);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 229, 236, 7, 3, groundedBase: true, addVines: false);
             PaintRoofAndPosts(208, 243, 14, 3, new[] { 209, 217, 226, 235, 242 });
 
             for (int x = 245; x <= 268; x++) FillColumn(x, -1, null, false);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 249, 251, 3, 0, groundedBase: true, addVines: true);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 261, 263, 3, 0, groundedBase: true, addVines: true);
             for (int x = 245; x <= 268; x++) structBack.SetTile(new Vector3Int(x, 14, 0), t["deck_under_beam"]);
             foreach (int px in new[] { 244, 269 })
             {
@@ -597,16 +605,20 @@ namespace ProjectRimba.Editor
             for (int x = 316; x <= 320; x++) oneWay.SetTile(new Vector3Int(x, 8, 0), t["wood_stair_plank"]);
             for (int x = 322; x <= 325; x++) oneWay.SetTile(new Vector3Int(x, 10, 0), t["wood_stair_plank"]);
             for (int x = 334; x <= 337; x++) oneWay.SetTile(new Vector3Int(x, 10, 0), t["wood_stair_plank"]);
-            foreach (int px in new[] { 312, 318, 324, 335 })
+
+            // Full grounded abandoned logging trestle bridges + crumbling bridges in Act 4
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 310, 314, 5, 0, groundedBase: true, addVines: true);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 316, 320, 8, 0, groundedBase: true, addVines: true);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 322, 325, 10, 0, groundedBase: true, addVines: true);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 328, 330, 10, 0, groundedBase: true, addVines: true);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 334, 337, 10, 0, groundedBase: true, addVines: true);
+            Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 340, 342, 10, 0, groundedBase: true, addVines: true);
+
+            // Overhead BurningRafter_O3 support rising cleanly from the (316, 320) bridge posts (zero floating sticks)
+            for (int x = 316; x <= 320; x++) structBack.SetTile(new Vector3Int(x, 14, 0), t["deck_under_beam"]);
+            foreach (int px in new[] { 316, 320 })
             {
-                structBack.SetTile(new Vector3Int(px, 0, 0), t["stilt_post_base"]);
-                for (int y = 1; y <= (px <= 312 ? 4 : px <= 318 ? 7 : 9); y++)
-                    structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
-            }
-            for (int x = 315; x <= 320; x++) structBack.SetTile(new Vector3Int(x, 14, 0), t["deck_under_beam"]);
-            foreach (int px in new[] { 315, 320 })
-            {
-                for (int y = 9; y <= 13; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
+                for (int y = 9; y <= 14; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
             }
 
             for (int x = 345; x <= 354; x++) FillColumn(x, 9, x == 345 ? "top_left_corner" : x == 354 ? "top_right_corner" : null);

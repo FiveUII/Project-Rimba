@@ -1,0 +1,2801 @@
+{
+ "schema": "sound-effects/1",
+ "title": "Jungle Revenge - Phase 2: Enemy & Boss SFX",
+ "sounds": [
+  {
+   "id": "en_axe_swing",
+   "category": "impact",
+   "notes": "Heavy steel axe chop: deep wide air cut, sharp blade glint, and arm heft.",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 0.2,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.08000000000000002,
+       1,
+       "cos"
+      ],
+      [
+       0.2,
+       0
+      ]
+     ],
+     "gain_db": 10.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        220,
+        "exp"
+       ],
+       [
+        0.08000000000000002,
+        1550,
+        "exp"
+       ],
+       [
+        0.2,
+        220
+       ]
+      ],
+      "q": 1.5
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.01,
+     "length": 0.12,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.008,
+       1,
+       "db"
+      ],
+      [
+       0.12,
+       0
+      ]
+     ],
+     "gain_db": 2.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 2800,
+      "q": 2.0
+     }
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.0,
+     "length": 0.1,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.1,
+       0
+      ]
+     ],
+     "gain_db": -5.0,
+     "pitch": [
+      [
+       0,
+       145,
+       "exp"
+      ],
+      [
+       0.05,
+       58
+      ]
+     ]
+    }
+   ],
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 35,
+    "time_pct": 6,
+    "gain_db": 0.8
+   },
+   "trim_db": -1.0
+  },
+  {
+   "id": "en_axe_throw",
+   "category": "foley",
+   "notes": "Spinning thrown axe: initial release whip and rhythmic spinning flutter whoosh.",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 0.28,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.015,
+       1,
+       "db"
+      ],
+      [
+       0.28,
+       0
+      ]
+     ],
+     "gain_db": 12.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0.0,
+        500,
+        "exp"
+       ],
+       [
+        0.12,
+        1900,
+        "exp"
+       ],
+       [
+        0.28,
+        700
+       ]
+      ],
+      "q": 2.0
+     },
+     "tremolo": {
+      "rate_hz": 22,
+      "depth": 0.72
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 0.11,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.0385,
+       1,
+       "cos"
+      ],
+      [
+       0.11,
+       0
+      ]
+     ],
+     "gain_db": 6.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        360,
+        "exp"
+       ],
+       [
+        0.0385,
+        1800,
+        "exp"
+       ],
+       [
+        0.11,
+        360
+       ]
+      ],
+      "q": 1.6
+     }
+    }
+   ],
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 35,
+    "time_pct": 5,
+    "gain_db": 0.8
+   },
+   "trim_db": -1.0
+  },
+  {
+   "id": "en_parry_metal",
+   "category": "impact",
+   "notes": "Crisp steel-on-claw parry clang: contact snap, bright steel ring, upward deflect zip.",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.0,
+     "length": 0.008,
+     "env": [
+      [
+       0,
+       1,
+       "db"
+      ],
+      [
+       0.008,
+       0
+      ]
+     ],
+     "gain_db": -5.0,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 2800,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 85.0,
+      "hardness": 0.9,
+      "detune_cents": 15.0,
+      "ratios": [
+       1.0,
+       1.48,
+       2.13,
+       2.89,
+       3.74,
+       4.82
+      ]
+     },
+     "start": 0.0,
+     "length": 0.26,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.182,
+       1,
+       "cos"
+      ],
+      [
+       0.26,
+       0
+      ]
+     ],
+     "gain_db": -1.0,
+     "pitch": 740
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "triangle"
+     },
+     "start": 0.0,
+     "length": 0.1,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.002,
+       1,
+       "db"
+      ],
+      [
+       0.1,
+       0
+      ]
+     ],
+     "gain_db": -7.0,
+     "pitch": [
+      [
+       0.0,
+       420,
+       "exp"
+      ],
+      [
+       0.1,
+       920
+      ]
+     ]
+    }
+   ],
+   "chain": {
+    "saturation": {
+     "drive": 0.25,
+     "mix": 0.45
+    }
+   },
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 25,
+    "time_pct": 4,
+    "gain_db": 0.8
+   },
+   "trim_db": 1.0,
+   "peak_at": 0.004
+  },
+  {
+   "id": "en_torch_throw",
+   "category": "foley",
+   "notes": "Burning firewood toss: flame swoosh, woody flick, and brief ember hiss.",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 0.22,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.08360000000000001,
+       1,
+       "cos"
+      ],
+      [
+       0.22,
+       0
+      ]
+     ],
+     "gain_db": 10.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        200,
+        "exp"
+       ],
+       [
+        0.08360000000000001,
+        1150,
+        "exp"
+       ],
+       [
+        0.22,
+        200
+       ]
+      ],
+      "q": 1.2
+     }
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 3.0,
+      "hardness": 0.5,
+      "detune_cents": 15.0,
+      "modes": 4
+     },
+     "start": 0.0,
+     "length": 0.06,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.041999999999999996,
+       1,
+       "cos"
+      ],
+      [
+       0.06,
+       0
+      ]
+     ],
+     "gain_db": -6.0,
+     "pitch": 260
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.02,
+     "length": 0.18,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.015,
+       1,
+       "db"
+      ],
+      [
+       0.18,
+       0
+      ]
+     ],
+     "gain_db": 1.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 3200,
+      "q": 1.5
+     }
+    }
+   ],
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 35,
+    "time_pct": 6,
+    "gain_db": 0.8
+   },
+   "trim_db": -1.0,
+   "crackle": true
+  },
+  {
+   "id": "en_parry_fire",
+   "category": "impact",
+   "notes": "Deflecting burning firewood: hardwood knock, spark pop, flame flare, solid thump.",
+   "layers": [
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 3.5,
+      "hardness": 0.82,
+      "detune_cents": 15.0,
+      "modes": 5
+     },
+     "start": 0.0,
+     "length": 0.12,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.08399999999999999,
+       1,
+       "cos"
+      ],
+      [
+       0.12,
+       0
+      ]
+     ],
+     "gain_db": 1.0,
+     "pitch": 290
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.0,
+     "length": 0.01,
+     "env": [
+      [
+       0,
+       1,
+       "db"
+      ],
+      [
+       0.01,
+       0
+      ]
+     ],
+     "gain_db": -5.0,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 2400,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.01,
+     "length": 0.18,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.045,
+       1,
+       "cos"
+      ],
+      [
+       0.18,
+       0
+      ]
+     ],
+     "gain_db": 8.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        320,
+        "exp"
+       ],
+       [
+        0.045,
+        1800,
+        "exp"
+       ],
+       [
+        0.18,
+        320
+       ]
+      ],
+      "q": 1.3
+     }
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.0,
+     "length": 0.1,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.1,
+       0
+      ]
+     ],
+     "gain_db": -2.0,
+     "pitch": [
+      [
+       0,
+       150,
+       "exp"
+      ],
+      [
+       0.045,
+       62
+      ]
+     ]
+    }
+   ],
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 30,
+    "time_pct": 5,
+    "gain_db": 0.8
+   },
+   "trim_db": 1.0,
+   "peak_at": 0.005,
+   "crackle": true
+  },
+  {
+   "id": "en_saw_rev",
+   "category": "foley",
+   "notes": "Chainsaw pull-start and aggressive double rev-up.",
+   "layers": [
+    {
+     "source": {
+      "type": "osc",
+      "wave": "saw"
+     },
+     "start": 0.0,
+     "length": 0.56,
+     "env": [
+      [
+       0.0,
+       0.0,
+       "cos"
+      ],
+      [
+       0.05,
+       0.85
+      ],
+      [
+       0.22,
+       0.55
+      ],
+      [
+       0.44,
+       1.0,
+       "cos"
+      ],
+      [
+       0.56,
+       0.0
+      ]
+     ],
+     "gain_db": -1.0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 1050,
+      "q": 1.5
+     },
+     "tremolo": {
+      "rate_hz": 44,
+      "depth": 0.55
+     },
+     "pitch": [
+      [
+       0.0,
+       58,
+       "exp"
+      ],
+      [
+       0.16,
+       132,
+       "exp"
+      ],
+      [
+       0.26,
+       86,
+       "exp"
+      ],
+      [
+       0.46,
+       185,
+       "exp"
+      ],
+      [
+       0.56,
+       148
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "fm",
+      "ratio": 1.5,
+      "index": 2.2
+     },
+     "start": 0.0,
+     "length": 0.56,
+     "env": [
+      [
+       0.0,
+       0.0,
+       "cos"
+      ],
+      [
+       0.05,
+       0.75
+      ],
+      [
+       0.22,
+       0.5
+      ],
+      [
+       0.44,
+       1.0,
+       "cos"
+      ],
+      [
+       0.56,
+       0.0
+      ]
+     ],
+     "gain_db": -4.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 1150,
+      "q": 1.0
+     },
+     "pitch": [
+      [
+       0.0,
+       116,
+       "exp"
+      ],
+      [
+       0.46,
+       370,
+       "exp"
+      ],
+      [
+       0.56,
+       296
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.02,
+     "length": 0.54,
+     "env": [
+      [
+       0.0,
+       0.0,
+       "cos"
+      ],
+      [
+       0.08,
+       0.65
+      ],
+      [
+       0.44,
+       1.0,
+       "cos"
+      ],
+      [
+       0.54,
+       0.0
+      ]
+     ],
+     "gain_db": 4.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 2600,
+      "q": 1.8
+     }
+    }
+   ],
+   "chain": {
+    "saturation": {
+     "drive": 0.5,
+     "mix": 0.8
+    }
+   },
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 25,
+    "time_pct": 4,
+    "gain_db": 0.8
+   },
+   "trim_db": 0.0
+  },
+  {
+   "id": "en_saw_rush",
+   "category": "foley",
+   "notes": "High-RPM screaming chainsaw rush: sustained 2-stroke snarl, chain scream, exhaust.",
+   "layers": [
+    {
+     "source": {
+      "type": "osc",
+      "wave": "saw"
+     },
+     "start": 0.0,
+     "length": 0.72,
+     "env": [
+      [
+       0.0,
+       0.0,
+       "cos"
+      ],
+      [
+       0.04,
+       1.0
+      ],
+      [
+       0.58,
+       0.9,
+       "cos"
+      ],
+      [
+       0.72,
+       0.0
+      ]
+     ],
+     "gain_db": -1.0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 1300,
+      "q": 1.3
+     },
+     "tremolo": {
+      "rate_hz": 58,
+      "depth": 0.55
+     },
+     "pitch": [
+      [
+       0.0,
+       165,
+       "exp"
+      ],
+      [
+       0.45,
+       178,
+       "exp"
+      ],
+      [
+       0.72,
+       135
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "fm",
+      "ratio": 1.41,
+      "index": 2.4
+     },
+     "start": 0.0,
+     "length": 0.72,
+     "env": [
+      [
+       0.0,
+       0.0,
+       "cos"
+      ],
+      [
+       0.04,
+       1.0
+      ],
+      [
+       0.56,
+       0.85,
+       "cos"
+      ],
+      [
+       0.72,
+       0.0
+      ]
+     ],
+     "gain_db": -5.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 1900,
+      "q": 1.2
+     },
+     "pitch": [
+      [
+       0.0,
+       520,
+       "exp"
+      ],
+      [
+       0.45,
+       580,
+       "exp"
+      ],
+      [
+       0.72,
+       420
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 0.72,
+     "env": [
+      [
+       0.0,
+       0.0,
+       "cos"
+      ],
+      [
+       0.04,
+       1.0
+      ],
+      [
+       0.58,
+       0.8,
+       "cos"
+      ],
+      [
+       0.72,
+       0.0
+      ]
+     ],
+     "gain_db": 7.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 950,
+      "q": 0.9
+     }
+    }
+   ],
+   "chain": {
+    "saturation": {
+     "drive": 0.55,
+     "mix": 0.85
+    }
+   },
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 20,
+    "time_pct": 4,
+    "gain_db": 0.8
+   },
+   "trim_db": 0.0
+  },
+  {
+   "id": "en_saw_stall",
+   "category": "impact",
+   "notes": "Chainsaw hitting wall and stalling sputter: wall slam, metallic clank, choking engine, steam hiss.",
+   "layers": [
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.0,
+     "length": 0.2,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.2,
+       0
+      ]
+     ],
+     "gain_db": -2.0,
+     "pitch": [
+      [
+       0,
+       155,
+       "exp"
+      ],
+      [
+       0.075,
+       42
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 4.0,
+      "hardness": 0.72,
+      "detune_cents": 15.0,
+      "modes": 5
+     },
+     "start": 0.0,
+     "length": 0.16,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.11199999999999999,
+       1,
+       "cos"
+      ],
+      [
+       0.16,
+       0
+      ]
+     ],
+     "gain_db": -2.0,
+     "pitch": 220
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 22.0,
+      "hardness": 0.75,
+      "detune_cents": 15.0,
+      "modes": 5
+     },
+     "start": 0.0,
+     "length": 0.18,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.126,
+       1,
+       "cos"
+      ],
+      [
+       0.18,
+       0
+      ]
+     ],
+     "gain_db": -3.0,
+     "pitch": 520
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "saw"
+     },
+     "start": 0.04,
+     "length": 0.38,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.015,
+       1,
+       "db"
+      ],
+      [
+       0.38,
+       0
+      ]
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 780,
+      "q": 0.7071
+     },
+     "tremolo": {
+      "rate_hz": 26,
+      "depth": 0.75
+     },
+     "pitch": [
+      [
+       0.0,
+       128,
+       "exp"
+      ],
+      [
+       0.16,
+       68,
+       "exp"
+      ],
+      [
+       0.24,
+       88,
+       "exp"
+      ],
+      [
+       0.38,
+       36
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.06,
+     "length": 0.36,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.03,
+       1,
+       "db"
+      ],
+      [
+       0.36,
+       0
+      ]
+     ],
+     "gain_db": -1.0,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 2200,
+      "q": 0.7071
+     }
+    }
+   ],
+   "chain": {
+    "saturation": {
+     "drive": 0.35,
+     "mix": 0.6
+    }
+   },
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 25,
+    "time_pct": 4,
+    "gain_db": 0.8
+   },
+   "trim_db": 0.0,
+   "peak_at": 0.008
+  },
+  {
+   "id": "boss_intro",
+   "category": "voice",
+   "notes": "Mandor Kaleng Api encounter start: pressurized gas hiss, metallic tank lock, battle bark, bass drop.",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.0,
+     "length": 0.35,
+     "env": [
+      [
+       0.0,
+       0.0,
+       "cos"
+      ],
+      [
+       0.22,
+       1.0,
+       "cos"
+      ],
+      [
+       0.35,
+       0.0
+      ]
+     ],
+     "gain_db": 5.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0.0,
+        1200,
+        "exp"
+       ],
+       [
+        0.35,
+        3800
+       ]
+      ],
+      "q": 1.6
+     }
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 25.0,
+      "hardness": 0.85,
+      "detune_cents": 15.0,
+      "modes": 5
+     },
+     "start": 0.02,
+     "length": 0.16,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.11199999999999999,
+       1,
+       "cos"
+      ],
+      [
+       0.16,
+       0
+      ]
+     ],
+     "gain_db": -3.0,
+     "pitch": 380
+    },
+    {
+     "source": {
+      "type": "call",
+      "voice": "boss_mandor",
+      "call": "alert"
+     },
+     "start": 0.1,
+     "gain_db": 2.0
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.08,
+     "length": 0.35,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.35,
+       0
+      ]
+     ],
+     "pitch": [
+      [
+       0,
+       120,
+       "exp"
+      ],
+      [
+       0.11,
+       38
+      ]
+     ]
+    }
+   ],
+   "variants": 2,
+   "vary": {
+    "pitch_cents": 18,
+    "time_pct": 4,
+    "gain_db": 0.8
+   },
+   "trim_db": 1.0
+  },
+  {
+   "id": "boss_backstep",
+   "category": "foley",
+   "notes": "Flame-jet thruster backstep: ignition pop, pressurized jet whoosh, fiery high hiss.",
+   "layers": [
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.0,
+     "length": 0.11,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.11,
+       0
+      ]
+     ],
+     "gain_db": -1.0,
+     "pitch": [
+      [
+       0,
+       140,
+       "exp"
+      ],
+      [
+       0.045,
+       52
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 0.24,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.06720000000000001,
+       1,
+       "cos"
+      ],
+      [
+       0.24,
+       0
+      ]
+     ],
+     "gain_db": 11.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        340,
+        "exp"
+       ],
+       [
+        0.06720000000000001,
+        2200,
+        "exp"
+       ],
+       [
+        0.24,
+        340
+       ]
+      ],
+      "q": 1.5
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.01,
+     "length": 0.22,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.01,
+       1,
+       "db"
+      ],
+      [
+       0.22,
+       0
+      ]
+     ],
+     "gain_db": 1.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 3200,
+      "q": 1.2
+     }
+    }
+   ],
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 25,
+    "time_pct": 5,
+    "gain_db": 0.8
+   },
+   "trim_db": -1.0
+  },
+  {
+   "id": "boss_jet_charge",
+   "category": "foley",
+   "notes": "Flamethrower / Canopy Sweep telegraph: lighter striker spark, rising valve hiss, tank hum.",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.0,
+     "length": 0.008,
+     "env": [
+      [
+       0,
+       1,
+       "db"
+      ],
+      [
+       0.008,
+       0
+      ]
+     ],
+     "gain_db": -5.0,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 3200,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 40.0,
+      "hardness": 0.9,
+      "detune_cents": 15.0,
+      "modes": 4
+     },
+     "start": 0.0,
+     "length": 0.06,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.041999999999999996,
+       1,
+       "cos"
+      ],
+      [
+       0.06,
+       0
+      ]
+     ],
+     "gain_db": -8.0,
+     "pitch": 1850
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.02,
+     "length": 0.44,
+     "env": [
+      [
+       0.0,
+       0.0,
+       "cos"
+      ],
+      [
+       0.34,
+       1.0,
+       "cos"
+      ],
+      [
+       0.44,
+       0.0
+      ]
+     ],
+     "gain_db": 8.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0.0,
+        900,
+        "exp"
+       ],
+       [
+        0.42,
+        4200
+       ]
+      ],
+      "q": 2.0
+     }
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "saw"
+     },
+     "start": 0.02,
+     "length": 0.44,
+     "env": [
+      [
+       0.0,
+       0.0,
+       "cos"
+      ],
+      [
+       0.35,
+       1.0,
+       "cos"
+      ],
+      [
+       0.44,
+       0.0
+      ]
+     ],
+     "gain_db": -8.0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 750,
+      "q": 0.7071
+     },
+     "pitch": [
+      [
+       0.0,
+       130,
+       "exp"
+      ],
+      [
+       0.44,
+       310
+      ]
+     ]
+    }
+   ],
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 20,
+    "time_pct": 4,
+    "gain_db": 0.8
+   },
+   "trim_db": 0.0
+  },
+  {
+   "id": "boss_jet_blast",
+   "category": "impact",
+   "notes": "Roaring flamethrower jet & canopy fire ignition: explosive boom, roaring flame stream, hot sizzle.",
+   "layers": [
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.0,
+     "length": 0.32,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.32,
+       0
+      ]
+     ],
+     "gain_db": 1.0,
+     "pitch": [
+      [
+       0,
+       150,
+       "exp"
+      ],
+      [
+       0.09,
+       36
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "brown"
+     },
+     "start": 0.0,
+     "length": 0.78,
+     "env": [
+      [
+       0.0,
+       0.0,
+       "cos"
+      ],
+      [
+       0.025,
+       1.0
+      ],
+      [
+       0.58,
+       0.75,
+       "cos"
+      ],
+      [
+       0.78,
+       0.0
+      ]
+     ],
+     "gain_db": 7.0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": [
+       [
+        0.0,
+        1400,
+        "exp"
+       ],
+       [
+        0.15,
+        780,
+        "exp"
+       ],
+       [
+        0.78,
+        320
+       ]
+      ]
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.01,
+     "length": 0.74,
+     "env": [
+      [
+       0.0,
+       0.0,
+       "cos"
+      ],
+      [
+       0.03,
+       1.0
+      ],
+      [
+       0.55,
+       0.7,
+       "cos"
+      ],
+      [
+       0.74,
+       0.0
+      ]
+     ],
+     "gain_db": 11.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 950,
+      "q": 0.8
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.01,
+     "length": 0.65,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.02,
+       1,
+       "db"
+      ],
+      [
+       0.65,
+       0
+      ]
+     ],
+     "gain_db": 1.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 3400,
+      "q": 1.4
+     }
+    }
+   ],
+   "chain": {
+    "saturation": {
+     "drive": 0.42,
+     "mix": 0.7
+    }
+   },
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 20,
+    "time_pct": 4,
+    "gain_db": 0.8
+   },
+   "trim_db": 2.0,
+   "peak_at": 0.014,
+   "crackle": true
+  },
+  {
+   "id": "boss_can_alert",
+   "category": "foley",
+   "notes": "Aerosol spray-can metallic ball-bearing rattle telegraph + short spray hiss.",
+   "layers": [
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 50.0,
+      "hardness": 0.75,
+      "detune_cents": 15.0,
+      "modes": 4
+     },
+     "start": 0.0,
+     "length": 0.06,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.041999999999999996,
+       1,
+       "cos"
+      ],
+      [
+       0.06,
+       0
+      ]
+     ],
+     "gain_db": -1.0,
+     "pitch": 980
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 50.0,
+      "hardness": 0.75,
+      "detune_cents": 15.0,
+      "modes": 4
+     },
+     "start": 0.075,
+     "length": 0.06,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.041999999999999996,
+       1,
+       "cos"
+      ],
+      [
+       0.06,
+       0
+      ]
+     ],
+     "gain_db": -2.0,
+     "pitch": 1065
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 50.0,
+      "hardness": 0.75,
+      "detune_cents": 15.0,
+      "modes": 4
+     },
+     "start": 0.15,
+     "length": 0.07,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.049,
+       1,
+       "cos"
+      ],
+      [
+       0.07,
+       0
+      ]
+     ],
+     "gain_db": -1.5,
+     "pitch": 1015
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.02,
+     "length": 0.22,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.02,
+       1,
+       "db"
+      ],
+      [
+       0.22,
+       0
+      ]
+     ],
+     "gain_db": -5.0,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 3400,
+      "q": 0.7071
+     }
+    }
+   ],
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 20,
+    "gain_db": 0.8
+   },
+   "trim_db": 0.0,
+   "peak_at": 0.004
+  },
+  {
+   "id": "boss_can_explode",
+   "category": "impact",
+   "notes": "Aerosol bomb exploding into burning pool: can rupture, shrapnel ring, fiery boom, flame bloom.",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.0,
+     "length": 0.01,
+     "env": [
+      [
+       0,
+       1,
+       "db"
+      ],
+      [
+       0.01,
+       0
+      ]
+     ],
+     "gain_db": -3.0,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 2600,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 35.0,
+      "hardness": 0.92,
+      "detune_cents": 15.0,
+      "modes": 5
+     },
+     "start": 0.0,
+     "length": 0.16,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.11199999999999999,
+       1,
+       "cos"
+      ],
+      [
+       0.16,
+       0
+      ]
+     ],
+     "gain_db": -4.0,
+     "pitch": 680
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.0,
+     "length": 0.34,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.34,
+       0
+      ]
+     ],
+     "gain_db": 2.0,
+     "pitch": [
+      [
+       0,
+       175,
+       "exp"
+      ],
+      [
+       0.09,
+       34
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "brown"
+     },
+     "start": 0.0,
+     "length": 0.4,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.005,
+       1,
+       "db"
+      ],
+      [
+       0.4,
+       0
+      ]
+     ],
+     "gain_db": 3.0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 200,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.01,
+     "length": 0.36,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.01,
+       1,
+       "db"
+      ],
+      [
+       0.36,
+       0
+      ]
+     ],
+     "gain_db": 13.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 780,
+      "q": 0.85
+     }
+    }
+   ],
+   "chain": {
+    "saturation": {
+     "drive": 0.45,
+     "mix": 0.75
+    },
+    "room": {
+     "size": 0.85,
+     "decay": 0.55,
+     "mix": 0.16
+    }
+   },
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 25,
+    "time_pct": 4,
+    "gain_db": 0.8
+   },
+   "trim_db": 1.0,
+   "peak_at": 0.006,
+   "crackle": true
+  },
+  {
+   "id": "boss_phase_roar",
+   "category": "voice",
+   "notes": "Hollow Knight-style Phase II / Overheat roar: fierce Mandor bellow, screech roar, shockwave boom.",
+   "layers": [
+    {
+     "source": {
+      "type": "call",
+      "voice": "boss_mandor",
+      "call": "attack"
+     },
+     "start": 0.0,
+     "gain_db": 2.0
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "saw"
+     },
+     "start": 0.02,
+     "length": 0.85,
+     "env": [
+      [
+       0.0,
+       0.0,
+       "cos"
+      ],
+      [
+       0.08,
+       1.0
+      ],
+      [
+       0.62,
+       0.75,
+       "db"
+      ],
+      [
+       0.85,
+       0.0
+      ]
+     ],
+     "gain_db": -2.0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 460,
+      "q": 1.5
+     },
+     "tremolo": {
+      "rate_hz": 62,
+      "depth": 0.72
+     },
+     "pitch": [
+      [
+       0.0,
+       128,
+       "exp"
+      ],
+      [
+       0.18,
+       168,
+       "exp"
+      ],
+      [
+       0.85,
+       74
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.0,
+     "length": 0.52,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.52,
+       0
+      ]
+     ],
+     "gain_db": 2.0,
+     "pitch": [
+      [
+       0,
+       165,
+       "exp"
+      ],
+      [
+       0.16,
+       34
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 0.72,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.1008,
+       1,
+       "cos"
+      ],
+      [
+       0.72,
+       0
+      ]
+     ],
+     "gain_db": 10.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        360,
+        "exp"
+       ],
+       [
+        0.1008,
+        2200,
+        "exp"
+       ],
+       [
+        0.72,
+        360
+       ]
+      ],
+      "q": 1.0
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.01,
+     "length": 0.3,
+     "env": [
+      [
+       0.0,
+       0.0,
+       "cos"
+      ],
+      [
+       0.04,
+       1.0,
+       "db"
+      ],
+      [
+       0.3,
+       0.0
+      ]
+     ],
+     "gain_db": 2.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 2800,
+      "q": 1.0
+     }
+    }
+   ],
+   "chain": {
+    "saturation": {
+     "drive": 0.45,
+     "mix": 0.75
+    },
+    "room": {
+     "size": 1.35,
+     "decay": 1.0,
+     "mix": 0.24
+    }
+   },
+   "variants": 2,
+   "vary": {
+    "pitch_cents": 18,
+    "time_pct": 4,
+    "gain_db": 0.8
+   },
+   "trim_db": 2.0
+  },
+  {
+   "id": "boss_stagger",
+   "category": "impact",
+   "notes": "Boss Stagger Break: sharp dent crack, deep pressurized tank clang, stagger drop, boss grunt.",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.0,
+     "length": 0.012,
+     "env": [
+      [
+       0,
+       1,
+       "db"
+      ],
+      [
+       0.012,
+       0
+      ]
+     ],
+     "gain_db": -3.0,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 2400,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 45.0,
+      "hardness": 0.88,
+      "detune_cents": 15.0,
+      "ratios": [
+       1.0,
+       1.52,
+       2.28,
+       3.12,
+       4.18,
+       5.4
+      ]
+     },
+     "start": 0.0,
+     "length": 0.38,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.26599999999999996,
+       1,
+       "cos"
+      ],
+      [
+       0.38,
+       0
+      ]
+     ],
+     "gain_db": 1.0,
+     "pitch": 280
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.0,
+     "length": 0.3,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.3,
+       0
+      ]
+     ],
+     "gain_db": 2.0,
+     "pitch": [
+      [
+       0,
+       165,
+       "exp"
+      ],
+      [
+       0.08,
+       38
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "call",
+      "voice": "boss_mandor",
+      "call": "hurt"
+     },
+     "start": 0.04,
+     "gain_db": 1.0
+    }
+   ],
+   "chain": {
+    "saturation": {
+     "drive": 0.35,
+     "mix": 0.65
+    },
+    "room": {
+     "size": 0.9,
+     "decay": 0.6,
+     "mix": 0.18
+    }
+   },
+   "variants": 2,
+   "vary": {
+    "pitch_cents": 20,
+    "time_pct": 4,
+    "gain_db": 0.8
+   },
+   "trim_db": 2.0,
+   "peak_at": 0.006
+  },
+  {
+   "id": "en_ko",
+   "category": "voice",
+   "notes": "Standard enemy KO / Domino crash: gruff logger knock-out grunt and heavy floor slam.",
+   "layers": [
+    {
+     "source": {
+      "type": "call",
+      "voice": "logger",
+      "call": "hurt"
+     },
+     "start": 0.0,
+     "gain_db": 1.0
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.0,
+     "length": 0.18,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.18,
+       0
+      ]
+     ],
+     "gain_db": 1.0,
+     "pitch": [
+      [
+       0,
+       145,
+       "exp"
+      ],
+      [
+       0.06,
+       46
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 0.11,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.004,
+       1,
+       "db"
+      ],
+      [
+       0.11,
+       0
+      ]
+     ],
+     "gain_db": 11.0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 650,
+      "q": 0.9
+     }
+    }
+   ],
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 28,
+    "time_pct": 5,
+    "gain_db": 0.8
+   },
+   "trim_db": 1.0
+  },
+  {
+   "id": "boss_defeat",
+   "category": "voice",
+   "notes": "Mandor Kaleng Api defeat: cascading pressurized tank explosions, shrapnel burst, defeated groan.",
+   "layers": [
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.0,
+     "length": 0.3,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.3,
+       0
+      ]
+     ],
+     "gain_db": 1.0,
+     "pitch": [
+      [
+       0,
+       175,
+       "exp"
+      ],
+      [
+       0.08,
+       36
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.18,
+     "length": 0.34,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.34,
+       0
+      ]
+     ],
+     "gain_db": 2.0,
+     "pitch": [
+      [
+       0,
+       160,
+       "exp"
+      ],
+      [
+       0.09,
+       32
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.38,
+     "length": 0.52,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.52,
+       0
+      ]
+     ],
+     "gain_db": 2.0,
+     "pitch": [
+      [
+       0,
+       150,
+       "exp"
+      ],
+      [
+       0.12,
+       28
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.0,
+     "length": 0.01,
+     "env": [
+      [
+       0,
+       1,
+       "db"
+      ],
+      [
+       0.01,
+       0
+      ]
+     ],
+     "gain_db": -4.0,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 2400,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.18,
+     "length": 0.012,
+     "env": [
+      [
+       0,
+       1,
+       "db"
+      ],
+      [
+       0.012,
+       0
+      ]
+     ],
+     "gain_db": -3.0,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 2200,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.38,
+     "length": 0.014,
+     "env": [
+      [
+       0,
+       1,
+       "db"
+      ],
+      [
+       0.014,
+       0
+      ]
+     ],
+     "gain_db": -2.0,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 2000,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "brown"
+     },
+     "start": 0.0,
+     "length": 0.9,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.01,
+       1,
+       "db"
+      ],
+      [
+       0.9,
+       0
+      ]
+     ],
+     "gain_db": 2.0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 200,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 40.0,
+      "hardness": 0.9,
+      "detune_cents": 15.0,
+      "modes": 6
+     },
+     "start": 0.38,
+     "length": 0.35,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.24499999999999997,
+       1,
+       "cos"
+      ],
+      [
+       0.35,
+       0
+      ]
+     ],
+     "gain_db": -2.0,
+     "pitch": 340
+    },
+    {
+     "source": {
+      "type": "call",
+      "voice": "boss_mandor",
+      "call": "death"
+     },
+     "start": 0.08,
+     "gain_db": 1.0
+    }
+   ],
+   "chain": {
+    "saturation": {
+     "drive": 0.45,
+     "mix": 0.75
+    },
+    "room": {
+     "size": 1.3,
+     "decay": 1.0,
+     "mix": 0.24
+    }
+   },
+   "variants": 2,
+   "vary": {
+    "pitch_cents": 18,
+    "time_pct": 4,
+    "gain_db": 0.8
+   },
+   "trim_db": 2.0,
+   "crackle": true
+  }
+ ],
+ "variants": 4,
+ "voices": {
+  "logger": {
+   "kind": "human",
+   "size": 1.02,
+   "pitch": 132,
+   "range": 5,
+   "rate": 7.5,
+   "breath": 0.16,
+   "rough": 0.38
+  },
+  "boss_mandor": {
+   "kind": "human",
+   "size": 1.25,
+   "pitch": 102,
+   "range": 7,
+   "rate": 4.2,
+   "breath": 0.22,
+   "rough": 0.72
+  }
+ },
+ "style": {
+  "space": {
+   "size": 0.45,
+   "decay": 0.28,
+   "mix": 0.08
+  },
+  "tilt_db": -0.5
+ },
+ "level": {
+  "mode": "match",
+  "ceiling_dbtp": -1.0,
+  "limit_db": 6.0,
+  "target_lufs": -14.0
+ },
+ "flows": [
+  {
+   "name": "Penebang Kapak Duel",
+   "sounds": [
+    "en_axe_swing",
+    "en_axe_throw",
+    "en_parry_metal",
+    "en_ko"
+   ],
+   "gap": 0.22
+  },
+  {
+   "name": "Pelempar Kayu Bakar & Parry",
+   "sounds": [
+    "en_torch_throw",
+    "en_parry_fire",
+    "en_ko"
+   ],
+   "gap": 0.24
+  },
+  {
+   "name": "Gergaji Mesin Rush & Stall",
+   "sounds": [
+    "en_saw_rev",
+    "en_saw_rush",
+    "en_saw_stall",
+    "en_ko"
+   ],
+   "gap": 0.05
+  },
+  {
+   "name": "Boss Phase 1-2 Combat",
+   "sounds": [
+    "boss_intro",
+    "boss_jet_charge",
+    "boss_jet_blast",
+    "boss_backstep",
+    "boss_can_alert",
+    "boss_can_explode"
+   ],
+   "gap": 0.14
+  },
+  {
+   "name": "Boss Overheat -> Parry -> Stagger -> Defeat",
+   "sounds": [
+    "boss_phase_roar",
+    "en_parry_metal",
+    "boss_stagger",
+    "boss_defeat"
+   ],
+   "gap": 0.2
+  }
+ ],
+ "notes": "Phase 2 Enemy & Boss sound set for Jungle Revenge."
+}
