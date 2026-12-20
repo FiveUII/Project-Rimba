@@ -251,7 +251,6 @@ namespace ProjectRimba.Editor
             Sprite thornB = sprites["sawit_thorns_b"];
             PlaceThornCluster("Thorns_ZonaA_Intro", 14, 15, 2f, thornA, thornB);
             PlaceThornCluster("Thorns_ZonaA_SafePogo", 41, 44, 0f, thornA, thornB);
-            PlaceThornCluster("Thorns_ZonaC_Pillar", 168, 169, 2f, thornA, thornB);
             PlaceThornCluster("Thorns_ZonaC_CraneTrench", 190, 195, 1f, thornA, thornB);
             PlaceThornCluster("Thorns_S1_Cave", 375, 377, 4f, thornA, thornB);
 
@@ -338,19 +337,24 @@ namespace ProjectRimba.Editor
             AttachEnemyIntroTutorial(campLogger, heroGo.transform);
 
             PlaceAxeLogger("AxeLogger_WH_Approach", new Vector3(70.0f, 2f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
+            PlaceAxeLogger("AxeLogger_WH_Approach_B", new Vector3(75.0f, 2f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
             PlaceAxeLogger("AxeLogger_WH_B1_Pit", new Vector3(86.0f, 1f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
             PlaceAxeLogger("AxeLogger_WH_B1_Right", new Vector3(93.1f, 2f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 1.6f);
             PlaceAxeLogger("AxeLogger_WH_B2_Entry", new Vector3(102.0f, 2f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 0f);
+            PlaceAxeLogger("AxeLogger_WH_B2_Mid", new Vector3(109.5f, 2f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
             PlaceAxeLogger("AxeLogger_WH_B2_Guard", new Vector3(116.8f, 2f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 0f);
             PlaceAxeLogger("AxeLogger_WH_B3_Lower", new Vector3(133.0f, 2f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
+            PlaceAxeLogger("AxeLogger_WH_B3_Right", new Vector3(128.0f, 2f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
             PlaceAxeLogger("AxeLogger_WH_2F_Guard", new Vector3(124.0f, 9f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 2.2f);
             PlaceAxeLogger("AxeLogger_Outside_Exit", new Vector3(143.5f, 2f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 0f);
             PlaceAxeLogger("AxeLogger_ZonaC_Island1", new Vector3(185.5f, 3f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.2f);
+            PlaceAxeLogger("AxeLogger_ZonaC_Island1_B", new Vector3(189.0f, 3f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
             PlaceAxeLogger("AxeLogger_ZonaC_TowerHigh", new Vector3(205.0f, 5.875f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
             PlaceAxeLogger("AxeLogger_ZonaC_TowerLow", new Vector3(213.5f, 3f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 0f);
             PlaceAxeLogger("AxeLogger_C5_Guard", new Vector3(258.5f, 5f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 1.6f);
             PlaceAxeLogger("AxeLogger_C5_BridgeSniper", new Vector3(282.5f, 5f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
             PlaceAxeLogger("AxeLogger_C6_Mid", new Vector3(328.5f, 4f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
+            PlaceAxeLogger("AxeLogger_C6_Mid_B", new Vector3(333.5f, 4f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
             PlaceAxeLogger("AxeLogger_C6_Upper", new Vector3(326.0f, 7.875f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 2.2f);
             PlaceAxeLogger("AxeLogger_C6_Exit", new Vector3(344.0f, 4f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 0f);
             PlaceAxeLogger("AxeLogger_C6_Gatekeeper", new Vector3(381.0f, 5f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
@@ -359,10 +363,11 @@ namespace ProjectRimba.Editor
             var summitW1B = PlaceAxeLogger("AxeLogger_Summit_W1_B", new Vector3(410.5f, 15f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
             var summitW2A = PlaceAxeLogger("AxeLogger_Summit_W2_A", new Vector3(401.5f, 15f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
             var summitW2B = PlaceAxeLogger("AxeLogger_Summit_W2_B", new Vector3(412.5f, 15f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
+            var summitW2C = PlaceAxeLogger("AxeLogger_Summit_W2_C", new Vector3(407.0f, 15f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
 
             PlaceSummitAmbushArena(
                 new[] { summitW1A.GetComponent<AxeLumberjack>(), summitW1B.GetComponent<AxeLumberjack>() },
-                new[] { summitW2A.GetComponent<AxeLumberjack>(), summitW2B.GetComponent<AxeLumberjack>() },
+                new[] { summitW2A.GetComponent<AxeLumberjack>(), summitW2B.GetComponent<AxeLumberjack>(), summitW2C.GetComponent<AxeLumberjack>() },
                 groundLayer, protoSprites);
 
             // --- Goal Zone & HUD / StageFlow ---
@@ -608,9 +613,6 @@ namespace ProjectRimba.Editor
                 }
             }
 
-            // B1 Cover Timber Block (x = 80, y = 2)
-            ground.SetTile(new Vector3Int(80, 2, 0), t["wood_deck"]);
-
             // B2 Clean Unobstructed Stairs (clear of Crane_WH_B2 drop lane at x = 116.8) with grounded supports
             for (int x = 110; x <= 111; x++) oneWay.SetTile(new Vector3Int(x, 4, 0), t["wood_stair_plank"]);
             for (int x = 112; x <= 114; x++) oneWay.SetTile(new Vector3Int(x, 6, 0), t["wood_stair_plank"]);
@@ -622,14 +624,7 @@ namespace ProjectRimba.Editor
                 FillColumn(x, 0, x == 162 ? "top_right_corner" : null);
             for (int y = -14; y <= -1; y++) ground.SetTile(new Vector3Int(162, y, 0), t["wall_right"]);
 
-            // Chasm 1 (163..175) with Mid-Abyss Thorn Pillar (168..169, y = 1)
-            FillColumn(168, 1, "top_left_corner", decorate: false);
-            FillColumn(169, 1, "top_right_corner", decorate: false);
-            for (int y = -14; y <= 0; y++)
-            {
-                ground.SetTile(new Vector3Int(168, y, 0), t["wall_left"]);
-                ground.SetTile(new Vector3Int(169, y, 0), t["wall_right"]);
-            }
+            // Chasm 1 (163..175) — cleared for unobstructed grapple swing
 
             // Flat Jungle Ridge (176..189, y = 2 -> surface 3.0)
             for (int x = 176; x <= 189; x++)
@@ -2610,6 +2605,18 @@ namespace ProjectRimba.Editor
             so.FindProperty("fullLeafSprite").objectReferenceValue = leafFullSpr;
             so.FindProperty("emptyLeafSprite").objectReferenceValue = leafEmptySpr;
             so.FindProperty("uiFont").objectReferenceValue = fontBold;
+            string pyPortPath = ArtRoot + "/UI/portrait_python.png";
+            string hbPortPath = ArtRoot + "/UI/portrait_hornbill.png";
+            if (File.Exists(pyPortPath))
+            {
+                ConfigureSingleSprite(pyPortPath, new Vector2(0.5f, 0f));
+                so.FindProperty("pythonPortraitSprite").objectReferenceValue = LoadSprite(pyPortPath);
+            }
+            if (File.Exists(hbPortPath))
+            {
+                ConfigureSingleSprite(hbPortPath, new Vector2(0.5f, 0f));
+                so.FindProperty("hornbillPortraitSprite").objectReferenceValue = LoadSprite(hbPortPath);
+            }
             so.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath);

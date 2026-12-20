@@ -12,7 +12,7 @@ namespace ProjectRimba.Enemy
     /// Hollow Knight-style 3-phase fight with stagger breaks, phase roars, walk-jet sweeps, triple bomb volleys, and edge fires.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
-    public class ArsonistBoss : MonoBehaviour, IDamageable
+    public class ArsonistBoss : MonoBehaviour, IDamageable, IPythonTarget
     {
         private enum State
         {
@@ -62,6 +62,12 @@ namespace ProjectRimba.Enemy
         public event Action OnDefeated;
 
         private const float StaggerDamageThreshold = 170f;
+        public bool IsHeavyTarget => true;
+        public bool CanBePythonTargeted => _state != State.Dormant && _state != State.Defeated;
+        public Vector2 GetPythonAnchorWorld() => (Vector2)transform.position + Vector2.up * 2.2f;
+        public void OnPythonPulled(Vector2 pullTargetWorld, float stunDuration) { }
+        public void OnPythonZipped() { GameJuice.Burst(GetPythonAnchorWorld(), new Color(1f, 0.72f, 0.28f, 1f), 8, 4.5f, 0.14f); }
+
         private const int TelegraphArcSegments = 10;
         private const float AimLockBeforeFire = 0.22f;
         private State _state = State.Dormant;

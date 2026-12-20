@@ -139,7 +139,8 @@ namespace ProjectRimba.Systems
 
             if (!_resultShown && !_deathSequenceRunning && !_transitionSequenceRunning
                 && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame
-                && !TutorialZone.IsModalBlockingInput)
+                && !TutorialZone.IsModalBlockingInput
+                && !ProjectRimba.UI.HudController.IsDialogueActive)
             {
                 TogglePause();
             }
@@ -159,7 +160,7 @@ namespace ProjectRimba.Systems
 
         public void PauseGame()
         {
-            if (IsPaused || _resultShown || _deathSequenceRunning || _transitionSequenceRunning || TutorialZone.IsModalBlockingInput)
+            if (IsPaused || _resultShown || _deathSequenceRunning || _transitionSequenceRunning || TutorialZone.IsModalBlockingInput || ProjectRimba.UI.HudController.IsDialogueActive)
             {
                 return;
             }
@@ -278,6 +279,7 @@ namespace ProjectRimba.Systems
         private IEnumerator DeathSlowMoRoutine()
         {
             TutorialZone.ClearOverrideBanner();
+            BgmManager.PlayDefeatTheme();
 
             if (playerHealth != null && playerHealth.TryGetComponent(out OrangutanController ctrl))
             {
@@ -351,6 +353,7 @@ namespace ProjectRimba.Systems
             TutorialZone.CloseModalImmediate();
             _stageCleared = true;
             GameJuice.Play(SfxId.UiStageClear, 0.88f, 0.0f);
+            BgmManager.PlayStageClearTheme();
 
             if (playerHealth != null && playerHealth.TryGetComponent(out OrangutanController ctrl))
             {
@@ -430,6 +433,7 @@ namespace ProjectRimba.Systems
                 }
                 SummitAmbushArena.ResetEntryBarricadeIfNotCleared();
                 ArsonistBoss.ResetActiveEncounterIfNotDefeated();
+                BgmManager.RestoreCurrentSceneTheme();
                 GameJuice.Play(SfxId.EnvCheckpoint, 0.78f, 0.0f);
                 return;
             }

@@ -5,7 +5,7 @@ using ProjectRimba.Systems;
 namespace ProjectRimba.Enemy
 {
     [RequireComponent(typeof(Collider2D))]
-    public class AxeLumberjack : MonoBehaviour, IDamageable, IKnockbackable
+    public class AxeLumberjack : MonoBehaviour, IDamageable, IKnockbackable, IPythonTarget
     {
         private enum State { Patrol, Chase, Windup, Cooldown, Defeated }
 
@@ -43,6 +43,48 @@ namespace ProjectRimba.Enemy
         public bool IsThrowWindup => _isThrowWindup;
         public int PatrolDir => _patrolDir;
 
+        public bool IsHeavyTarget => false;
+        public bool CanBePythonTargeted => _state != State.Defeated;
+        public Vector2 GetPythonAnchorWorld() => (Vector2)transform.position + Vector2.up * 1.15f;
+
+        public void OnPythonPulled(Vector2 pullTargetWorld, float stunDuration)
+        {
+            if (_state == State.Defeated) return;
+            EnemyCombatHelper.ReleaseAttackSlot(this);
+            _isThrowWindup = false;
+            if (_trajectoryLine != null) _trajectoryLine.enabled = false;
+            _pullTarget = pullTargetWorld;
+            _pullTimer = 0.22f;
+            _state = State.Cooldown;
+            _stateTimer = Mathf.Max(_stateTimer, stunDuration);
+            _patrolPauseTimer = 0f;
+            if (_sprite != null)
+            {
+                if (_hitFlashRoutine != null) StopCoroutine(_hitFlashRoutine);
+                _sprite.color = new Color(0.45f, 1f, 0.78f, 1f);
+                _hitFlashRoutine = StartCoroutine(HitFlashRoutine());
+            }
+        }
+
+        public void OnPythonZipped() { }
+
+        public void ReceiveGroupAlert()
+        {
+            if (_state == State.Defeated || playerTorso == null) return;
+            _groupAlertUntil = Time.time + 6.0f;
+            if (Time.time > _lastAlertPopTime + 3.5f)
+            {
+                _lastAlertPopTime = Time.time;
+                EnemyCombatHelper.SpawnAlertMarker(transform.position + Vector3.up * 2.5f);
+            }
+            if (_state == State.Patrol)
+            {
+                _patrolDir = playerTorso.position.x >= transform.position.x ? 1 : -1;
+                _patrolPauseTimer = 0f;
+                _state = State.Chase;
+            }
+        }
+
         private SpriteRenderer _sprite;
         private bool _hasAnimator;
         private Color _baseColor;
@@ -56,7 +98,13 @@ namespace ProjectRimba.Enemy
         private Vector2 _lockedThrowDir = Vector2.right;
         private bool _isThrowWindup;
         private float _koSlideVelX;
+        private float _fallVelY;
         private float _dominoTimer;
+        private float _pullTimer;
+        private Vector2 _pullTarget;
+        private float _flinchTimer;
+        private float _groupAlertUntil;
+        private float _lastAlertPopTime;
         private Coroutine _hitFlashRoutine;
         private int _groundLayer;
         private int _enemyLayer;
@@ -103,15 +151,43 @@ namespace ProjectRimba.Enemy
 
         private void OnDisable()
         {
+            EnemyCombatHelper.ReleaseAttackSlot(this);
             if (_trajectoryLine != null) _trajectoryLine.enabled = false;
         }
 
         private void Update()
         {
+            if (_pullTimer > 0f && _state != State.Defeated)
+            {
+                EnemyCombatHelper.StepPythonPull(this, _groundFilter, _losHits, _pullTarget, ref _pullTimer);
+            }
+
             if (_dominoTimer > 0f && Mathf.Abs(_koSlideVelX) > 0.1f)
             {
                 UpdateDominoSlide();
-                if (_state == State.Defeated) return;
+            }
+
+            float fallKillY = Mathf.Min(_startPos.y - 8.5f, -5.5f);
+            bool airborne = EnemyCombatHelper.StepVerticalGravity(
+                this,
+                _groundFilter,
+                _losHits,
+                _dominoHits,
+                ref _fallVelY,
+                _state != State.Defeated,
+                fallKillY,
+                (dmg, norm) => TakeDamage(dmg, norm),
+                out bool justLanded);
+            if (justLanded && _state != State.Defeated)
+            {
+                _startPos = transform.position;
+            }
+            if (airborne && _state != State.Defeated) return;
+
+            if (_flinchTimer > 0f && _state != State.Defeated)
+            {
+                _flinchTimer -= Time.deltaTime;
+                return;
             }
 
             switch (_state)
@@ -216,7 +292,8 @@ namespace ProjectRimba.Enemy
                     float nextX = transform.position.x + _patrolDir * moveSpeed * Time.deltaTime;
                     Vector2 chest = (Vector2)transform.position + Vector2.up * 0.8f;
 
-                    if (HasSolidObstacleBetween(chest, chest + new Vector2(_patrolDir * 0.75f, 0f), out _))
+                    if (HasSolidObstacleBetween(chest, chest + new Vector2(_patrolDir * 0.75f, 0f), out _)
+                        || !EnemyCombatHelper.HasSolidGroundAhead(transform.position, _patrolDir, _groundLayer, _groundFilter, _losHits))
                     {
                         _patrolDir = -_patrolDir;
                         _patrolPauseTimer = patrolPauseDuration;
@@ -251,19 +328,29 @@ namespace ProjectRimba.Enemy
 
                 if (dist <= detectRange && !HasSolidObstacleBetween(origin, playerTorso.position, out _))
                 {
-                    StartWindupAgainstPlayer(targetDir, origin, dist);
-                    return;
+                    if (EnemyCombatHelper.TryClaimAttackSlot(this))
+                    {
+                        EnemyCombatHelper.BroadcastAlert(transform.position, 10.5f, _enemyLayer, _dominoHits, gameObject);
+                        StartWindupAgainstPlayer(targetDir, origin, dist);
+                        return;
+                    }
                 }
 
-                if (patrolRange > 0.05f
-                    && Mathf.Abs(dx) <= chaseRange
-                    && dy <= 2.8f
-                    && Mathf.Abs(transform.position.x - _startPos.x) <= maxChaseDistanceFromSpawn
+                float effChaseRange = Mathf.Max(chaseRange, 14.5f);
+                float effMaxChaseDist = Mathf.Max(maxChaseDistanceFromSpawn, 24.0f);
+                bool alerted = Time.time < _groupAlertUntil;
+                if ((alerted || Mathf.Abs(dx) <= effChaseRange)
+                    && dy <= (alerted ? 4.2f : 3.2f)
+                    && Mathf.Abs(transform.position.x - _startPos.x) <= effMaxChaseDist
                     && !HasSolidObstacleBetween(origin, playerTorso.position, out _))
                 {
                     _patrolDir = targetDir;
                     _patrolPauseTimer = 0f;
                     _state = State.Chase;
+                    if (!alerted)
+                    {
+                        EnemyCombatHelper.BroadcastAlert(transform.position, 10.5f, _enemyLayer, _dominoHits, gameObject);
+                    }
                 }
             }
         }
@@ -279,7 +366,11 @@ namespace ProjectRimba.Enemy
             float dx = playerTorso.position.x - transform.position.x;
             float dy = Mathf.Abs(playerTorso.position.y - transform.position.y);
             float dist = Vector2.Distance(transform.position, playerTorso.position);
-            if (Mathf.Abs(dx) > chaseRange * 1.35f || dy > 4.5f || Mathf.Abs(transform.position.x - _startPos.x) > maxChaseDistanceFromSpawn + 1.5f)
+            float effChaseSpeed = Mathf.Max(chaseSpeed, 5.2f);
+            float effChaseRange = Mathf.Max(chaseRange, 14.5f);
+            float effMaxChaseDist = Mathf.Max(maxChaseDistanceFromSpawn, 24.0f);
+            bool alerted = Time.time < _groupAlertUntil;
+            if (!alerted && (Mathf.Abs(dx) > effChaseRange * 1.35f || dy > 4.5f || Mathf.Abs(transform.position.x - _startPos.x) > effMaxChaseDist + 1.5f))
             {
                 _patrolPauseTimer = patrolPauseDuration;
                 _state = State.Patrol;
@@ -291,40 +382,43 @@ namespace ProjectRimba.Enemy
             Vector2 origin = GetThrowOrigin(targetDir);
             bool clearLos = !HasSolidObstacleBetween(origin, playerTorso.position, out _);
 
-            if (dist <= attackRange && clearLos)
+            if (dist <= attackRange && clearLos && EnemyCombatHelper.TryClaimAttackSlot(this))
             {
                 StartWindupAgainstPlayer(targetDir, origin, dist);
                 return;
             }
 
-            if (axeProjectilePrefab != null && dist <= throwRange && dist > attackRange * 1.35f && clearLos)
+            if (axeProjectilePrefab != null && dist <= throwRange && dist > attackRange * 1.35f && clearLos && EnemyCombatHelper.TryClaimAttackSlot(this))
             {
                 StartWindupAgainstPlayer(targetDir, origin, dist);
                 return;
             }
 
             Vector2 chest = (Vector2)transform.position + Vector2.up * 0.8f;
-            bool canStep = Mathf.Abs(dx) > attackRange * 0.72f
-                        && !HasSolidObstacleBetween(chest, chest + new Vector2(targetDir * 0.85f, 0f), out _)
-                        && EnemyCombatHelper.HasSolidGroundAhead(transform.position, targetDir, _groundLayer, _groundFilter, _losHits)
-                        && !EnemyCombatHelper.HasHazardAhead(chest, targetDir, _dominoHits);
-
-            if (canStep)
+            float sepX = EnemyCombatHelper.ComputeSeparationX(this, _enemyLayer, _dominoHits);
+            float desiredVx = (Mathf.Abs(dx) > attackRange * 0.72f ? targetDir * effChaseSpeed : 0f) + sepX;
+            if (Mathf.Abs(desiredVx) > 0.1f)
             {
-                _patrolPauseTimer = 0f;
-                float nextX = Mathf.Clamp(
-                    transform.position.x + targetDir * chaseSpeed * Time.deltaTime,
-                    _startPos.x - maxChaseDistanceFromSpawn,
-                    _startPos.x + maxChaseDistanceFromSpawn);
-                transform.position = new Vector3(nextX, transform.position.y, transform.position.z);
-            }
-            else
-            {
-                _patrolPauseTimer = 0.1f;
-                if (axeProjectilePrefab != null && dist <= throwRange * 1.15f && clearLos)
+                int moveDir = desiredVx >= 0f ? 1 : -1;
+                bool canStep = !HasSolidObstacleBetween(chest, chest + new Vector2(moveDir * 0.85f, 0f), out _)
+                            && EnemyCombatHelper.HasSolidGroundAhead(transform.position, moveDir, _groundLayer, _groundFilter, _losHits)
+                            && !EnemyCombatHelper.HasHazardAhead(chest, moveDir, _dominoHits);
+                if (canStep)
                 {
-                    StartWindupAgainstPlayer(targetDir, origin, dist);
+                    _patrolPauseTimer = 0f;
+                    float nextX = Mathf.Clamp(
+                        transform.position.x + desiredVx * Time.deltaTime,
+                        _startPos.x - effMaxChaseDist,
+                        _startPos.x + effMaxChaseDist);
+                    transform.position = new Vector3(nextX, transform.position.y, transform.position.z);
+                    return;
                 }
+            }
+
+            _patrolPauseTimer = 0.1f;
+            if (axeProjectilePrefab != null && dist <= throwRange * 1.15f && clearLos && EnemyCombatHelper.TryClaimAttackSlot(this))
+            {
+                StartWindupAgainstPlayer(targetDir, origin, dist);
             }
         }
 
@@ -343,6 +437,7 @@ namespace ProjectRimba.Enemy
 
         private void ExecuteAttack()
         {
+            EnemyCombatHelper.ReleaseAttackSlot(this);
             if (_sprite != null && !_hasAnimator) _sprite.color = _baseColor;
             if (_trajectoryLine != null) _trajectoryLine.enabled = false;
             bool wasThrowWindup = _isThrowWindup;
@@ -354,6 +449,12 @@ namespace ProjectRimba.Enemy
                 Vector2 dir = ((Vector2)playerTorso.position - (Vector2)transform.position).normalized;
                 if (!wasThrowWindup && dist <= attackRange * 1.2f)
                 {
+                    Vector2 chest = (Vector2)transform.position + Vector2.up * 0.8f;
+                    if (!HasSolidObstacleBetween(chest, chest + new Vector2(_patrolDir * 0.9f, 0f), out _)
+                        && EnemyCombatHelper.HasSolidGroundAhead(transform.position, _patrolDir, _groundLayer, _groundFilter, _losHits))
+                    {
+                        transform.Translate(_patrolDir * 0.45f, 0f, 0f);
+                    }
                     OnAttack?.Invoke();
                     GameJuice.Play(SfxId.EnAxeSwing, 0.78f, 0.02f);
                     if (!HasSolidObstacleBetween(GetThrowOrigin(_patrolDir), playerTorso.position, out _)
@@ -398,6 +499,7 @@ namespace ProjectRimba.Enemy
 
             if (_currentHp <= 0f)
             {
+                EnemyCombatHelper.ReleaseAttackSlot(this);
                 _state = State.Defeated;
                 _isThrowWindup = false;
                 if (_trajectoryLine != null) _trajectoryLine.enabled = false;
@@ -425,8 +527,12 @@ namespace ProjectRimba.Enemy
                 return;
             }
 
+            _flinchTimer = 0.16f;
+            EnemyCombatHelper.BroadcastAlert(transform.position, 10.5f, _enemyLayer, _dominoHits, gameObject);
+
             if (_state == State.Windup)
             {
+                EnemyCombatHelper.ReleaseAttackSlot(this);
                 _state = State.Cooldown;
                 _stateTimer = 0.5f;
                 _isThrowWindup = false;
@@ -654,6 +760,86 @@ namespace ProjectRimba.Enemy
             return false;
         }
 
+        public static bool StepVerticalGravity(
+            Component self,
+            ContactFilter2D groundFilter,
+            RaycastHit2D[] rayHits,
+            Collider2D[] overlapHits,
+            ref float fallVelY,
+            bool alive,
+            float fallKillY,
+            System.Action<float, Vector2> killSelf,
+            out bool justLanded)
+        {
+            justLanded = false;
+            if (!groundFilter.useLayerMask) return false;
+
+            float dt = Time.deltaTime;
+            Vector3 pos = self.transform.position;
+            bool wasFalling = fallVelY < -0.5f;
+
+            float rayDist = Mathf.Max(0.44f, Mathf.Abs(fallVelY) * dt + 0.40f);
+            int count = Physics2D.Raycast((Vector2)pos + Vector2.up * 0.35f, Vector2.down, groundFilter, rayHits, rayDist);
+            bool found = false;
+            float closestDist = float.MaxValue;
+            Vector2 closestPoint = Vector2.zero;
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit2D hit = rayHits[i];
+                if (hit.collider != null && hit.distance > 0.001f && hit.normal.y > 0.5f && hit.distance < closestDist)
+                {
+                    closestDist = hit.distance;
+                    closestPoint = hit.point;
+                    found = true;
+                }
+            }
+
+            if (found && fallVelY <= 0f)
+            {
+                pos.y = closestPoint.y;
+                self.transform.position = pos;
+                if (wasFalling) justLanded = true;
+                fallVelY = 0f;
+                return false;
+            }
+
+            fallVelY = Mathf.Max(fallVelY - 28f * dt, -22f);
+            pos.y += fallVelY * dt;
+            self.transform.position = pos;
+
+            if (alive)
+            {
+                Vector2 chest = (Vector2)pos + Vector2.up * 0.9f;
+                int overlapCount = Physics2D.OverlapCircle(chest, 0.75f, AllOverlapFilter, overlapHits);
+                for (int i = 0; i < overlapCount; i++)
+                {
+                    Collider2D col = overlapHits[i];
+                    if (col == null || col.gameObject == self.gameObject) continue;
+                    if (col.GetComponent<Hazard>() != null || col.GetComponent<TimedFirePool>() != null)
+                    {
+                        GameJuice.Play(SfxId.EnKo, 0.85f, 0.02f);
+                        GameJuice.Burst(chest, new Color(1f, 0.42f, 0.17f, 1f), 14, 6.5f, 0.18f);
+                        StyleTracker.RecordStyle("BAKAR BALIK!", 250, "hazard_kill");
+                        killSelf?.Invoke(999f, Vector2.down);
+                        return true;
+                    }
+                }
+
+                if (pos.y < fallKillY)
+                {
+                    GameJuice.Play(SfxId.EnKo, 0.85f, 0.02f);
+                    StyleTracker.RecordStyle("JATUH JURANG!", 250, "ring_out");
+                    killSelf?.Invoke(999f, Vector2.down);
+                }
+            }
+            else if (pos.y < fallKillY - 4f)
+            {
+                self.gameObject.SetActive(false);
+            }
+
+            return true;
+        }
+
         private static bool IsLivingEnemyActor(Collider2D col)
         {
             if (col.TryGetComponent(out AxeLumberjack a)) return !a.IsDefeated;
@@ -661,6 +847,198 @@ namespace ProjectRimba.Enemy
             if (col.TryGetComponent(out ChainsawLogger c)) return !c.IsDefeated;
             if (col.TryGetComponent(out ArsonistBoss b)) return !b.IsDefeated;
             return false;
+        }
+
+        private static readonly Component[] AttackSlots = new Component[2];
+        private static readonly float[] AttackSlotExpiry = new float[2];
+        private static Sprite _alertSprite;
+        private static Texture2D _alertTex;
+
+        public static void StepPythonPull(
+            Component self,
+            ContactFilter2D groundFilter,
+            RaycastHit2D[] rayHits,
+            Vector2 targetPos,
+            ref float pullTimer)
+        {
+            float dt = Time.deltaTime;
+            pullTimer = Mathf.Max(0f, pullTimer - dt);
+            Vector2 pos = self.transform.position;
+            Vector2 delta = targetPos - pos;
+            float dist = delta.magnitude;
+            if (dist <= 0.25f)
+            {
+                pullTimer = 0f;
+                return;
+            }
+
+            float step = Mathf.Min(dist, 24f * dt);
+            Vector2 dir = delta / dist;
+            if (groundFilter.useLayerMask && Mathf.Abs(dir.x) > 0.1f)
+            {
+                Vector2 chest = pos + Vector2.up * 0.9f;
+                float sign = Mathf.Sign(dir.x);
+                int hits = Physics2D.Raycast(chest, new Vector2(sign, 0f), groundFilter, rayHits, step + 0.5f);
+                for (int i = 0; i < hits; i++)
+                {
+                    Collider2D wc = rayHits[i].collider;
+                    if (wc != null && !wc.usedByEffector && wc.GetComponent<PlatformEffector2D>() == null)
+                    {
+                        pullTimer = 0f;
+                        return;
+                    }
+                }
+            }
+
+            self.transform.position = new Vector3(pos.x + dir.x * step, pos.y + dir.y * step, self.transform.position.z);
+        }
+
+        public static void BroadcastAlert(Vector2 origin, float radius, int enemyLayer, Collider2D[] buffer, GameObject source)
+        {
+            int count = Physics2D.OverlapCircle(origin, radius, AllOverlapFilter, buffer);
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D col = buffer[i];
+                if (col == null || col.gameObject == source) continue;
+                if (enemyLayer >= 0 && col.gameObject.layer != enemyLayer) continue;
+                if (col.TryGetComponent(out AxeLumberjack a)) a.ReceiveGroupAlert();
+                else if (col.TryGetComponent(out TorchLogger t)) t.ReceiveGroupAlert();
+                else if (col.TryGetComponent(out ChainsawLogger c)) c.ReceiveGroupAlert();
+            }
+        }
+
+        public static float ComputeSeparationX(Component self, int enemyLayer, Collider2D[] buffer, float minSpacing = 1.25f)
+        {
+            Vector2 myPos = self.transform.position;
+            float push = 0f;
+            int count = Physics2D.OverlapCircle(myPos + Vector2.up * 0.9f, minSpacing, AllOverlapFilter, buffer);
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D col = buffer[i];
+                if (col == null || col.gameObject == self.gameObject) continue;
+                if (enemyLayer >= 0 && col.gameObject.layer != enemyLayer) continue;
+                if (!IsLivingEnemyActor(col)) continue;
+                Vector2 otherPos = col.transform.position;
+                if (Mathf.Abs(otherPos.y - myPos.y) >= 1.5f) continue;
+                float dx = myPos.x - otherPos.x;
+                if (Mathf.Abs(dx) < minSpacing)
+                {
+                    float sign = Mathf.Abs(dx) > 0.01f ? Mathf.Sign(dx) : (self.GetHashCode() > col.GetHashCode() ? 1f : -1f);
+                    push += sign * (minSpacing - Mathf.Abs(dx)) * 3.0f;
+                }
+            }
+            return Mathf.Clamp(push, -2.8f, 2.8f);
+        }
+
+        public static bool TryClaimAttackSlot(Component owner)
+        {
+            float now = Time.time;
+            int freeIdx = -1;
+            for (int i = 0; i < AttackSlots.Length; i++)
+            {
+                if (AttackSlots[i] == null || !AttackSlots[i].gameObject.activeInHierarchy || AttackSlotExpiry[i] <= now)
+                {
+                    AttackSlots[i] = null;
+                    AttackSlotExpiry[i] = 0f;
+                }
+                if (AttackSlots[i] == owner)
+                {
+                    AttackSlotExpiry[i] = now + 1.6f;
+                    return true;
+                }
+                if (AttackSlots[i] == null && freeIdx < 0)
+                {
+                    freeIdx = i;
+                }
+            }
+            if (freeIdx >= 0)
+            {
+                AttackSlots[freeIdx] = owner;
+                AttackSlotExpiry[freeIdx] = now + 1.6f;
+                return true;
+            }
+            return false;
+        }
+
+        public static void ReleaseAttackSlot(Component owner)
+        {
+            for (int i = 0; i < AttackSlots.Length; i++)
+            {
+                if (AttackSlots[i] == owner)
+                {
+                    AttackSlots[i] = null;
+                    AttackSlotExpiry[i] = 0f;
+                }
+            }
+        }
+
+        public static void SpawnAlertMarker(Vector3 headPos)
+        {
+            if (_alertSprite == null)
+            {
+                const int w = 6;
+                const int h = 14;
+                _alertTex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+                Color clear = Color.clear;
+                Color dark = new Color(0.12f, 0.06f, 0.05f, 1f);
+                Color fill = new Color(1f, 0.30f, 0.16f, 1f);
+                Color gold = new Color(1f, 0.85f, 0.35f, 1f);
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < w; x++)
+                        _alertTex.SetPixel(x, y, clear);
+
+                for (int y = 5; y <= 13; y++)
+                {
+                    _alertTex.SetPixel(1, y, dark);
+                    _alertTex.SetPixel(4, y, dark);
+                    Color inner = y >= 11 ? gold : fill;
+                    _alertTex.SetPixel(2, y, (y == 13) ? dark : inner);
+                    _alertTex.SetPixel(3, y, (y == 13) ? dark : inner);
+                }
+                _alertTex.SetPixel(2, 4, dark);
+                _alertTex.SetPixel(3, 4, dark);
+
+                for (int y = 0; y <= 3; y++)
+                {
+                    _alertTex.SetPixel(1, y, dark);
+                    _alertTex.SetPixel(4, y, dark);
+                    _alertTex.SetPixel(2, y, (y == 0 || y == 3) ? dark : gold);
+                    _alertTex.SetPixel(3, y, (y == 0 || y == 3) ? dark : gold);
+                }
+                _alertTex.Apply();
+                _alertSprite = Sprite.Create(_alertTex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 16f);
+            }
+
+            var go = new GameObject("AlertPopVfx");
+            go.transform.position = headPos;
+            var pop = go.AddComponent<AlertPopVfx>();
+            pop.Init(_alertSprite);
+            GameJuice.Burst(headPos, new Color(1f, 0.72f, 0.25f, 1f), 4, 3.0f, 0.14f);
+        }
+    }
+
+    internal class AlertPopVfx : MonoBehaviour
+    {
+        private SpriteRenderer _sr;
+        private float _elapsed;
+        private const float Duration = 0.55f;
+
+        public void Init(Sprite sprite)
+        {
+            _sr = gameObject.AddComponent<SpriteRenderer>();
+            _sr.sprite = sprite;
+            _sr.sortingOrder = 18;
+        }
+
+        private void Update()
+        {
+            _elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(_elapsed / Duration);
+            transform.position += Vector3.up * (1.2f * Time.deltaTime);
+            float scale = t < 0.2f ? Mathf.Lerp(0.4f, 1.35f, t / 0.2f) : Mathf.Lerp(1.35f, 1.0f, (t - 0.2f) / 0.8f);
+            transform.localScale = new Vector3(scale, scale, 1f);
+            if (_sr != null) _sr.color = new Color(1f, 1f, 1f, 1f - t * t);
+            if (_elapsed >= Duration) Destroy(gameObject);
         }
     }
 }

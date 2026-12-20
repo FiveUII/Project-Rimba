@@ -53,6 +53,10 @@ namespace ProjectRimba.Player
         [Header("Grapple Swing (Right Click)")]
         [SerializeField] private float grappleRange = 1.85f;
         [SerializeField] private float pythonGrappleMultiplier = 3.9f;
+        [SerializeField] private float pythonCombatRange = 9.0f;
+        [SerializeField] private float pythonCombatCooldown = 2.0f;
+        [SerializeField] private float pythonZipSpeed = 26f;
+        [SerializeField] private float pythonSlamWindow = 0.85f;
         [SerializeField] private float swingPumpForce = 45f;
         [SerializeField] private float releaseBoost = 1.15f;
         [SerializeField] private float maxSwingSpeed = 16f;
@@ -130,12 +134,29 @@ namespace ProjectRimba.Player
             if (HasHornbillSkill) return;
             HasHornbillSkill = true;
             _airJumpAvailable = true;
+            _airDashAvailable = true;
             OnHornbillUnlockedChanged?.Invoke(true);
         }
 
         public void RefreshAirJump()
         {
             _airJumpAvailable = true;
+            _airDashAvailable = true;
+        }
+
+        public void NotifyParrySuccess(float hitStopDuration = 0.055f)
+        {
+            _nextDashTime = 0f;
+            _nextPythonCombatTime = 0f;
+            _airDashAvailable = true;
+            _airJumpAvailable = true;
+            if (TryGetComponent(out PlayerHealth ph)) ph.GrantBriefInvincibility(0.18f);
+            TriggerFeedback(0.22f, 0.12f, hitStopDuration);
+        }
+
+        public void TriggerExternalHitStop(float freezeDuration)
+        {
+            TriggerFeedback(0f, 0f, freezeDuration);
         }
 
         private Rigidbody2D _rb;
@@ -160,13 +181,18 @@ namespace ProjectRimba.Player
         private float _defaultGravity;
         private int _coyoteTicks;
         private int _jumpBufferTicks;
+        private const float AttackBufferTime = 0.12f;
+        private float _attackBufferUntil;
         private float _dashTimer;
+        private bool _airDashAvailable;
+        private bool _isAirDashing;
         private float _nextDashTime;
         private float _nextAttackTime;
         private int _comboStep;
         private float _comboResetTime;
         private float _dashStrikeWindowUntil;
         private float _nextRoarTime;
+        private bool _wasRoarReady;
         private float _stepSfxTimer;
         private float _climbSfxTimer;
         private Vector3 _defaultSlashScale = Vector3.one;
@@ -179,12 +205,24 @@ namespace ProjectRimba.Player
         private float _cutsceneWalkSpeed;
         private Vector2 _mouseWorldPos;
         private Vector2 _grapplePoint;
+        private float _nextPythonCombatTime;
+        private float _pythonSlamReadyUntil;
+        private float _pythonVfxTimer;
+        private Transform _pythonVfxTarget;
+        private Vector2 _pythonVfxTargetOffset;
+        private Vector2 _pythonVfxFallbackEnd;
+        private float _pythonZipTimer;
+        private Transform _pythonZipTarget;
+        private IPythonTarget _pythonZipTargetInterface;
+        private Vector2 _pythonZipAnchorOffset;
 
         public bool IsDead => _isDead;
 
         public void StartAutoWalk(float dir, float speed)
         {
             ResetMovementState();
+            _attackBufferUntil = 0f;
+            _isAirDashing = false;
             _isInCutscene = true;
             _cutsceneMoveDir = Mathf.Sign(dir == 0f ? 1f : dir);
             _cutsceneWalkSpeed = speed;
@@ -211,6 +249,14 @@ namespace ProjectRimba.Player
             if (IsGrappling) StopGrapple(false);
             if (IsClimbing) StopClimbing();
             _dashTimer = 0f;
+            _isAirDashing = false;
+            _attackBufferUntil = 0f;
+            _pythonZipTimer = 0f;
+            _pythonZipTarget = null;
+            _pythonZipTargetInterface = null;
+            _pythonVfxTimer = 0f;
+            _pythonVfxTarget = null;
+            _pythonSlamReadyUntil = 0f;
             _rb.gravityScale = _defaultGravity;
             _moveInput = 0f;
             _verticalInput = 0f;
@@ -225,6 +271,15 @@ namespace ProjectRimba.Player
             _coyoteTicks = 0;
             _jumpBufferTicks = 0;
             _wasGrounded = false;
+            _attackBufferUntil = 0f;
+            _isAirDashing = false;
+            _airDashAvailable = true;
+            _pythonZipTimer = 0f;
+            _pythonZipTarget = null;
+            _pythonZipTargetInterface = null;
+            _pythonVfxTimer = 0f;
+            _pythonVfxTarget = null;
+            _pythonSlamReadyUntil = 0f;
             _visualSquash = Vector3.one;
             if (visualTransform != null) visualTransform.localScale = Vector3.one;
             _rb.position = pos;
@@ -260,6 +315,7 @@ namespace ProjectRimba.Player
             _rb = GetComponent<Rigidbody2D>();
             _grappleJoint = GetComponent<DistanceJoint2D>();
             TryGetComponent(out _adrenaline);
+            if (_adrenaline != null) _adrenaline.OnAdrenalineChanged += HandleAdrenalineChanged;
             _mainCamera = Camera.main;
             if (_mainCamera != null) _mainCamera.TryGetComponent(out _cameraFollow);
 
@@ -332,9 +388,23 @@ namespace ProjectRimba.Player
 
         private void OnDestroy()
         {
+            if (_adrenaline != null) _adrenaline.OnAdrenalineChanged -= HandleAdrenalineChanged;
             if (_branchHighlightSr != null) Destroy(_branchHighlightSr.gameObject);
             if (_fallbackHighlightSprite != null) Destroy(_fallbackHighlightSprite);
             if (_fallbackHighlightTex != null) Destroy(_fallbackHighlightTex);
+        }
+
+        private void HandleAdrenalineChanged(float current, float max)
+        {
+            if (current >= roarAdrenalineCost && !_wasRoarReady)
+            {
+                _wasRoarReady = true;
+                GameJuice.Burst(_rb.position + Vector2.up * 0.4f, new Color(1f, 0.85f, 0.35f, 0.9f), 8, 3.8f, 0.14f);
+            }
+            else if (current < roarAdrenalineCost)
+            {
+                _wasRoarReady = false;
+            }
         }
 
         private void Update()
@@ -350,6 +420,7 @@ namespace ProjectRimba.Player
                 _slashTimer -= Time.deltaTime;
                 if (_slashTimer <= 0f && slashVisual != null) slashVisual.enabled = false;
             }
+            if (_pythonVfxTimer > 0f) _pythonVfxTimer -= Time.deltaTime;
 
             if (_isDead || Keyboard.current == null || Mouse.current == null) return;
             if (_isInCutscene)
@@ -358,7 +429,7 @@ namespace ProjectRimba.Player
                 _verticalInput = 0f;
                 return;
             }
-            if (Time.timeScale <= 0.001f || TutorialZone.IsModalBlockingInput || StageFlowManager.IsPauseBlockingInput)
+            if (Time.timeScale <= 0.001f || TutorialZone.IsModalBlockingInput || StageFlowManager.IsPauseBlockingInput || ProjectRimba.UI.HudController.IsDialogueActive)
             {
                 _moveInput = 0f;
                 _verticalInput = 0f;
@@ -400,15 +471,22 @@ namespace ProjectRimba.Player
                 _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, _rb.linearVelocity.y * jumpCutMultiplier);
             }
 
-            if (Keyboard.current.leftShiftKey.wasPressedThisFrame && IsGrounded && !IsClimbing && !IsGrappling && Time.time >= _nextDashTime && _dashTimer <= 0f)
+            bool canGroundDash = IsGrounded;
+            bool canAirDash = !IsGrounded && HasHornbillSkill && _airDashAvailable;
+            if (Keyboard.current.leftShiftKey.wasPressedThisFrame && (canGroundDash || canAirDash) && !IsClimbing && !IsGrappling && Time.time >= _nextDashTime && _dashTimer <= 0f)
             {
-                StartDash();
+                StartDash(!canGroundDash);
             }
 
             bool pointerOverUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
-            if (!pointerOverUi && Mouse.current.leftButton.wasPressedThisFrame && Time.time >= _nextAttackTime)
+            if (!pointerOverUi && Mouse.current.leftButton.wasPressedThisFrame)
             {
+                _attackBufferUntil = Time.unscaledTime + AttackBufferTime;
+            }
+            if (Time.unscaledTime <= _attackBufferUntil && Time.time >= _nextAttackTime)
+            {
+                _attackBufferUntil = 0f;
                 PerformAttack();
             }
 
@@ -458,7 +536,11 @@ namespace ProjectRimba.Player
                 GameJuice.Burst(_rb.position + groundCheckOffset, new Color(0.58f, 0.45f, 0.30f, 0.85f), 6, 3.2f, 0.13f);
             }
             _wasGrounded = IsGrounded;
-            if (IsGrounded) _airJumpAvailable = true;
+            if (IsGrounded)
+            {
+                _airJumpAvailable = true;
+                _airDashAvailable = true;
+            }
             if (IsGrounded && !IsClimbing) _coyoteTicks = SecondsToTicks(coyoteTime);
             else if (_coyoteTicks > 0) _coyoteTicks--;
 
@@ -470,29 +552,76 @@ namespace ProjectRimba.Player
             int bufferTicksThisStep = _jumpBufferTicks;
             if (_jumpBufferTicks > 0) _jumpBufferTicks--;
 
+            if (_pythonZipTimer > 0f)
+            {
+                _pythonZipTimer -= Time.fixedDeltaTime;
+                if (_pythonZipTarget == null || (_pythonZipTargetInterface != null && !_pythonZipTargetInterface.CanBePythonTargeted))
+                {
+                    _pythonZipTimer = 0f;
+                    _pythonZipTarget = null;
+                    _pythonZipTargetInterface = null;
+                    _rb.gravityScale = _defaultGravity;
+                }
+                else
+                {
+                    Vector2 targetPos = (Vector2)_pythonZipTarget.position + _pythonZipAnchorOffset;
+                    Vector2 delta = targetPos - _rb.position;
+                    float dist = delta.magnitude;
+                    if (dist <= 1.65f || _pythonZipTimer <= 0f || IsSolidWallBlockingGrapple(_rb.position, targetPos))
+                    {
+                        _pythonZipTimer = 0f;
+                        _rb.gravityScale = _defaultGravity;
+                        _airJumpAvailable = true;
+                        _airDashAvailable = true;
+                        _grappleMomentumUntil = Time.time + 0.85f;
+                        if (dist <= 2.4f) _pythonZipTargetInterface?.OnPythonZipped();
+                        _rb.linearVelocity = new Vector2(_facingDir * 4.8f, 7.6f);
+                        _pythonZipTarget = null;
+                        _pythonZipTargetInterface = null;
+                    }
+                    else
+                    {
+                        _rb.gravityScale = 0f;
+                        _rb.linearVelocity = (delta / dist) * pythonZipSpeed;
+                        return;
+                    }
+                }
+            }
+
             if (_dashTimer > 0f)
             {
-                if (bufferTicksThisStep > 0 && _coyoteTicks > 0)
+                if (bufferTicksThisStep > 0 && (_coyoteTicks > 0 || (_isAirDashing && HasHornbillSkill && _airJumpAvailable)))
                 {
                     _dashTimer = 0f;
+                    _isAirDashing = false;
+                    _rb.gravityScale = _defaultGravity;
                 }
                 else
                 {
                     _dashTimer -= Time.fixedDeltaTime;
                     _dashStrikeWindowUntil = Time.time + 0.16f;
-                    float fallY = _rb.linearVelocity.y;
-                    if (!IsGrounded && fallY < -1.5f)
+                    if (_isAirDashing)
                     {
-                        _dashTimer = 0f;
-                        _rb.gravityScale = _defaultGravity * fallGravityMultiplier;
+                        _rb.gravityScale = 0f;
+                        _rb.linearVelocity = new Vector2(_facingDir * dashSpeed, 0f);
                     }
                     else
                     {
-                        _rb.gravityScale = (!IsGrounded && fallY < 0f) ? _defaultGravity * fallGravityMultiplier : _defaultGravity;
-                        _rb.linearVelocity = new Vector2(_facingDir * dashSpeed, Mathf.Max(fallY, -maxFallSpeed));
+                        float fallY = _rb.linearVelocity.y;
+                        if (!IsGrounded && fallY < -1.5f)
+                        {
+                            _dashTimer = 0f;
+                            _rb.gravityScale = _defaultGravity * fallGravityMultiplier;
+                        }
+                        else
+                        {
+                            _rb.gravityScale = (!IsGrounded && fallY < 0f) ? _defaultGravity * fallGravityMultiplier : _defaultGravity;
+                            _rb.linearVelocity = new Vector2(_facingDir * dashSpeed, Mathf.Max(fallY, -maxFallSpeed));
+                        }
                     }
                     if (_dashTimer <= 0f)
                     {
+                        _isAirDashing = false;
                         _rb.gravityScale = (!IsGrounded && _rb.linearVelocity.y < 0f) ? _defaultGravity * fallGravityMultiplier : _defaultGravity;
                     }
                     return;
@@ -502,6 +631,7 @@ namespace ProjectRimba.Player
             if (IsGrappling)
             {
                 _airJumpAvailable = true;
+                _airDashAvailable = true;
                 _rb.gravityScale = 3.0f;
                 if (IsSolidWallBlockingGrapple(_rb.position, _grapplePoint))
                 {
@@ -553,6 +683,7 @@ namespace ProjectRimba.Player
             if (IsClimbing)
             {
                 _airJumpAvailable = true;
+                _airDashAvailable = true;
                 if (_currentTree == null)
                 {
                     StopClimbing();
@@ -736,9 +867,10 @@ namespace ProjectRimba.Player
 
             if (grappleLine == null) return;
 
-            bool showPythonLine = IsGrappling && HasPythonSkill;
-            grappleLine.enabled = showPythonLine;
-            if (showPythonLine)
+            bool showGrappleLine = IsGrappling && HasPythonSkill;
+            bool showCombatLine = !showGrappleLine && (_pythonZipTimer > 0f || _pythonVfxTimer > 0f);
+            grappleLine.enabled = showGrappleLine || showCombatLine;
+            if (showGrappleLine)
             {
                 Vector3 handWorld = visualTransform != null
                     ? visualTransform.TransformPoint(swingHandVisualOffset)
@@ -746,13 +878,59 @@ namespace ProjectRimba.Player
                 grappleLine.SetPosition(0, handWorld);
                 grappleLine.SetPosition(1, _grapplePoint);
             }
+            else if (showCombatLine)
+            {
+                Vector3 startPos = _rb.position + new Vector2(_facingDir * 0.45f, 0.2f);
+                Vector3 endPos = _pythonVfxTarget != null
+                    ? (Vector2)_pythonVfxTarget.position + _pythonVfxTargetOffset
+                    : _pythonVfxFallbackEnd;
+                grappleLine.SetPosition(0, startPos);
+                grappleLine.SetPosition(1, endPos);
+            }
         }
 
         private void UpdateBranchHighlight()
         {
             if (_branchHighlightSr == null) return;
 
-            Collider2D target = IsGrappling ? CurrentGrappledCollider : FindBestBranch();
+            Collider2D branch = IsGrappling ? CurrentGrappledCollider : FindBestBranch();
+            Collider2D enemyCol = null;
+            IPythonTarget enemyTarget = null;
+            bool enemyWins = false;
+            if (!IsGrappling)
+            {
+                enemyCol = FindBestPythonEnemy(out enemyTarget);
+                if (enemyCol != null && enemyTarget != null)
+                {
+                    if (branch == null)
+                    {
+                        enemyWins = true;
+                    }
+                    else
+                    {
+                        float enemyMouseDist = Vector2.Distance(enemyTarget.GetPythonAnchorWorld(), _mouseWorldPos);
+                        float branchMouseDist = Vector2.Distance(branch.transform.position, _mouseWorldPos);
+                        enemyWins = enemyMouseDist + 1.25f < branchMouseDist;
+                    }
+                }
+            }
+
+            if (enemyWins && enemyTarget != null && _fallbackHighlightSprite != null)
+            {
+                _branchHighlightSr.enabled = true;
+                _branchHighlightSr.sprite = _fallbackHighlightSprite;
+                _branchHighlightSr.flipX = false;
+                _branchHighlightSr.sortingOrder = 12;
+                _branchHighlightSr.transform.SetPositionAndRotation(enemyTarget.GetPythonAnchorWorld(), Quaternion.identity);
+                float pulse = 0.85f + 0.16f * Mathf.Sin(Time.time * 12f);
+                _branchHighlightSr.transform.localScale = new Vector3(pulse, pulse, 1f);
+                _branchHighlightSr.color = enemyTarget.IsHeavyTarget
+                    ? new Color(1f, 0.68f, 0.25f, 0.92f)
+                    : new Color(0.35f, 1f, 0.70f, 0.92f);
+                return;
+            }
+
+            Collider2D target = branch;
             Color col = IsGrappling ? new Color(0.4f, 1f, 0.5f, 0.9f) : new Color(0.85f, 1f, 0.35f, 0.85f);
             if (target != null && target.TryGetComponent(out SpriteRenderer targetSr) && targetSr.sprite != null)
             {
@@ -782,19 +960,32 @@ namespace ProjectRimba.Player
             }
         }
 
-        private void StartDash()
+        private void StartDash(bool isAirDash)
         {
             if (IsGrappling) StopGrapple(false);
             if (IsClimbing) StopClimbing();
 
             _dashTimer = dashDuration;
+            _isAirDashing = isAirDash;
             _dashStrikeWindowUntil = Time.time + dashDuration + 0.16f;
             _nextDashTime = Time.time + dashCooldown;
-            _rb.gravityScale = _defaultGravity;
-            _rb.linearVelocity = new Vector2(_facingDir * dashSpeed, _rb.linearVelocity.y);
-            _visualSquash = new Vector3(1.26f, 0.78f, 1f);
-            GameJuice.Play(SfxId.OuDash, 0.78f, 0.02f);
-            GameJuice.Burst(_rb.position + groundCheckOffset, new Color(0.75f, 0.58f, 0.35f, 0.9f), 8, 4.5f, 0.14f);
+            if (isAirDash)
+            {
+                _airDashAvailable = false;
+                _rb.gravityScale = 0f;
+                _rb.linearVelocity = new Vector2(_facingDir * dashSpeed, 0f);
+                _visualSquash = new Vector3(1.28f, 0.76f, 1f);
+                GameJuice.Play(SfxId.OuDash, 0.80f, 0.02f);
+                GameJuice.Burst(_rb.position, new Color(1f, 0.847f, 0.459f, 0.95f), 10, 4.8f, 0.15f);
+            }
+            else
+            {
+                _rb.gravityScale = _defaultGravity;
+                _rb.linearVelocity = new Vector2(_facingDir * dashSpeed, _rb.linearVelocity.y);
+                _visualSquash = new Vector3(1.26f, 0.78f, 1f);
+                GameJuice.Play(SfxId.OuDash, 0.78f, 0.02f);
+                GameJuice.Burst(_rb.position + groundCheckOffset, new Color(0.75f, 0.58f, 0.35f, 0.9f), 8, 4.5f, 0.14f);
+            }
         }
 
         public bool TryConsumePogoFromHazard(Vector3 hazardPos)
@@ -915,6 +1106,7 @@ namespace ProjectRimba.Player
 
             bool isDownPogoSwing = attackDir == Vector2.down && !IsGrounded;
             bool isDashStrike = !isDownPogoSwing && (IsDashing || Time.time <= _dashStrikeWindowUntil);
+            bool isPythonSlam = !isDownPogoSwing && !isDashStrike && Time.time <= _pythonSlamReadyUntil;
             bool momentumStrike = IsGrappling || (!IsGrounded && Time.time <= _grappleMomentumUntil);
 
             float dmg;
@@ -936,6 +1128,7 @@ namespace ProjectRimba.Player
             else if (isDashStrike)
             {
                 _dashTimer = 0f;
+                _isAirDashing = false;
                 _dashStrikeWindowUntil = 0f;
                 _rb.gravityScale = _defaultGravity;
                 _rb.linearVelocity = new Vector2(_facingDir * dashSpeed * 0.85f, Mathf.Max(_rb.linearVelocity.y, 1.5f));
@@ -949,6 +1142,21 @@ namespace ProjectRimba.Player
                 dmg = momentumStrike ? dashStrikeDamage * 2f : dashStrikeDamage;
                 slashScaleMul = 1.38f;
                 slashTint = new Color(0.659f, 0.941f, 0.478f, 1f);
+            }
+            else if (isPythonSlam)
+            {
+                _pythonSlamReadyUntil = 0f;
+                isComboFinisher = true;
+                dmg = momentumStrike ? comboHit3Damage * 2f : comboHit3Damage;
+                hitRadius = attackRadius * 1.45f;
+                _nextAttackTime = Time.time + comboFinisherCooldown;
+                _comboStep = 0;
+                _comboResetTime = 0f;
+                slashScaleMul = 1.48f;
+                slashTint = new Color(0.42f, 1f, 0.72f, 1f);
+                hitOrigin = _rb.position + attackDir * attackRange;
+                if (IsGrounded) _rb.linearVelocity = new Vector2(_facingDir * 7.0f, _rb.linearVelocity.y);
+                _visualSquash = new Vector3(1.28f, 0.80f, 1f);
             }
             else
             {
@@ -966,6 +1174,8 @@ namespace ProjectRimba.Player
                     _comboResetTime = 0f;
                     slashScaleMul = 1.42f;
                     slashTint = new Color(1f, 0.847f, 0.459f, 1f);
+                    if (IsGrounded) _rb.linearVelocity = new Vector2(_facingDir * 6.5f, _rb.linearVelocity.y);
+                    _visualSquash = new Vector3(1.24f, 0.84f, 1f);
                 }
                 else
                 {
@@ -1006,9 +1216,17 @@ namespace ProjectRimba.Player
                         hitLivingActor = true;
                     }
                     target.TakeDamage(dmg, isComboFinisher ? new Vector2(knockSign, 0.15f).normalized : -attackDir);
-                    if (isComboFinisher && col.TryGetComponent(out IKnockbackable kb))
+                    if (isPythonSlam && col.TryGetComponent(out IKnockbackable slamKb))
+                    {
+                        slamKb.ApplyHeavyKnockback(new Vector2(knockSign * 16.0f, 0f), 0.52f, interruptHeavy: true);
+                    }
+                    else if (isComboFinisher && col.TryGetComponent(out IKnockbackable kb))
                     {
                         kb.ApplyHeavyKnockback(new Vector2(knockSign * 14.5f, 0f), 0.48f, interruptHeavy: false);
+                    }
+                    else if (isDashStrike && col.TryGetComponent(out IKnockbackable dashKb))
+                    {
+                        dashKb.ApplyHeavyKnockback(new Vector2(knockSign * 9.5f, 0f), 0.32f, interruptHeavy: false);
                     }
                     hitEnemy = true;
                 }
@@ -1019,13 +1237,19 @@ namespace ProjectRimba.Player
                 }
             }
 
+            if (hitLivingActor && !isDownPogoSwing && !isDashStrike && Mathf.Abs(attackDir.x) > 0.5f)
+            {
+                _rb.linearVelocity = new Vector2(-Mathf.Sign(attackDir.x) * 3.8f, _rb.linearVelocity.y);
+            }
+
             if (hitEnemy)
             {
                 ApplyAttackHitFeedback(hitOrigin, hitLivingActor, momentumStrike, isComboFinisher);
                 if (isComboFinisher)
                 {
                     TriggerFeedback(0.24f, 0.14f, 0.06f);
-                    GameJuice.Burst(hitOrigin, new Color(1f, 0.847f, 0.459f, 1f), 14, 7.2f, 0.18f);
+                    GameJuice.Burst(hitOrigin, isPythonSlam ? new Color(0.42f, 1f, 0.72f, 1f) : new Color(1f, 0.847f, 0.459f, 1f), 14, 7.2f, 0.18f);
+                    if (isPythonSlam && hitLivingActor) StyleTracker.RecordStyle("BANTING PITON!", 200, "python_slam");
                 }
                 else if (isDashStrike && hitLivingActor)
                 {
@@ -1126,6 +1350,7 @@ namespace ProjectRimba.Player
         {
             _pogoConsumedThisSwing = true;
             _airJumpAvailable = true;
+            _airDashAvailable = true;
             _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, pogoVelocity);
             _visualSquash = new Vector3(0.80f, 1.26f, 1f);
             GameJuice.Play(SfxId.OuPogo, 0.82f, 0.02f);
@@ -1216,10 +1441,111 @@ namespace ProjectRimba.Player
             return best;
         }
 
+        private Collider2D FindBestPythonEnemy(out IPythonTarget bestTarget)
+        {
+            bestTarget = null;
+            if (!HasPythonSkill || Time.time < _nextPythonCombatTime) return null;
+
+            _attackFilter.layerMask = enemyLayers;
+            int count = Physics2D.OverlapCircle(_rb.position, pythonCombatRange, _attackFilter, _hitResults);
+            Collider2D bestCol = null;
+            float bestMouseDist = 4.5f;
+
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D col = _hitResults[i];
+                if (col == null || !col.TryGetComponent(out IPythonTarget pt) || !pt.CanBePythonTargeted) continue;
+                Vector2 anchor = pt.GetPythonAnchorWorld();
+                if (IsSolidWallBlockingGrapple(_rb.position + Vector2.up * 0.4f, anchor)) continue;
+
+                float mouseDist = Vector2.Distance(anchor, _mouseWorldPos);
+                if (mouseDist < bestMouseDist)
+                {
+                    bestMouseDist = mouseDist;
+                    bestCol = col;
+                    bestTarget = pt;
+                }
+            }
+            return bestCol;
+        }
+
+        private void ExecutePythonCombat(Collider2D enemyCol, IPythonTarget target)
+        {
+            Vector2 anchor = target.GetPythonAnchorWorld();
+            float dirX = anchor.x >= _rb.position.x ? 1f : -1f;
+            _facingDir = dirX;
+            transform.localScale = new Vector3(Mathf.Abs(transform.localScale.x) * _facingDir, transform.localScale.y, transform.localScale.z);
+
+            _nextPythonCombatTime = Time.time + pythonCombatCooldown;
+            _pythonVfxTimer = 0.24f;
+            _pythonVfxTarget = enemyCol.transform;
+            _pythonVfxTargetOffset = anchor - (Vector2)enemyCol.transform.position;
+            _pythonVfxFallbackEnd = anchor;
+
+            if (!target.IsHeavyTarget)
+            {
+                Vector2 pullDest = _rb.position + new Vector2(_facingDir * 1.65f, 0.05f);
+                int wallHits = Physics2D.Raycast(_rb.position + Vector2.up * 0.5f, new Vector2(_facingDir, 0f), _solidWallFilter, _linecastHits, 2.0f);
+                for (int i = 0; i < wallHits; i++)
+                {
+                    Collider2D wc = _linecastHits[i].collider;
+                    if (wc == null || wc.isTrigger || wc.usedByEffector || wc.GetComponent<PlatformEffector2D>() != null) continue;
+                    if (_linecastHits[i].distance < 1.65f)
+                    {
+                        pullDest.x = _rb.position.x + _facingDir * Mathf.Max(0.75f, _linecastHits[i].distance - 0.55f);
+                        break;
+                    }
+                }
+                target.OnPythonPulled(pullDest, 0.75f);
+                _pythonSlamReadyUntil = Time.time + pythonSlamWindow;
+                _visualSquash = new Vector3(1.18f, 0.86f, 1f);
+                GameJuice.Play(SfxId.OuGrapple, 0.90f, 0.02f);
+                GameJuice.Burst(anchor, new Color(0.35f, 1f, 0.70f, 1f), 10, 5.5f, 0.16f);
+                TriggerFeedback(0.14f, 0.09f, 0.035f);
+                StyleTracker.RecordStyle("TARIK PITON!", 120, "python_pull");
+            }
+            else
+            {
+                if (IsClimbing) StopClimbing();
+                if (_dashTimer > 0f)
+                {
+                    _dashTimer = 0f;
+                    _isAirDashing = false;
+                }
+                _pythonZipTimer = 0.22f;
+                _pythonZipTarget = enemyCol.transform;
+                _pythonZipTargetInterface = target;
+                _pythonZipAnchorOffset = _pythonVfxTargetOffset;
+                if (TryGetComponent(out PlayerHealth ph)) ph.GrantBriefInvincibility(0.24f);
+                _visualSquash = new Vector3(1.26f, 0.78f, 1f);
+                GameJuice.Play(SfxId.OuGrapple, 0.92f, 0.02f);
+                GameJuice.Burst(anchor, new Color(1f, 0.68f, 0.25f, 1f), 10, 5.5f, 0.16f);
+                StyleTracker.RecordStyle("TERJANG PITON!", 120, "python_zip");
+            }
+        }
+
         private void TryStartGrapple()
         {
             Collider2D branch = FindBestBranch();
-            if (branch == null) return;
+            Collider2D enemyCol = FindBestPythonEnemy(out IPythonTarget enemyTarget);
+            if (branch != null)
+            {
+                if (enemyCol != null && enemyTarget != null
+                    && Vector2.Distance(enemyTarget.GetPythonAnchorWorld(), _mouseWorldPos) + 1.25f < Vector2.Distance(branch.transform.position, _mouseWorldPos))
+                {
+                    ExecutePythonCombat(enemyCol, enemyTarget);
+                    return;
+                }
+            }
+            else if (enemyCol != null && enemyTarget != null)
+            {
+                ExecutePythonCombat(enemyCol, enemyTarget);
+                return;
+            }
+            else
+            {
+                return;
+            }
 
             if (IsClimbing) StopClimbing();
             if (_dashTimer > 0f)
@@ -1285,6 +1611,12 @@ namespace ProjectRimba.Player
             if (IsClimbing) StopClimbing();
             _dashTimer = 0f;
             _dashStrikeWindowUntil = 0f;
+            _pythonZipTimer = 0f;
+            _pythonZipTarget = null;
+            _pythonZipTargetInterface = null;
+            _pythonVfxTimer = 0f;
+            _pythonVfxTarget = null;
+            _pythonSlamReadyUntil = 0f;
             _comboStep = 0;
             _comboResetTime = 0f;
             _rb.gravityScale = _defaultGravity;

@@ -1,6 +1,7 @@
 using UnityEngine;
 using ProjectRimba.Player;
 using ProjectRimba.Systems;
+using ProjectRimba.UI;
 
 namespace ProjectRimba.Systems
 {
@@ -18,8 +19,29 @@ namespace ProjectRimba.Systems
 
         private float _currentHp;
         private bool _opened;
+        private bool _waitingForDialogueClose;
         private SpriteRenderer _sr;
         private Collider2D _col;
+
+        private void OnDisable()
+        {
+            HudController.OnDialogueClosed -= HandleDialogueClosed;
+        }
+
+        private void HandleDialogueClosed()
+        {
+            if (!_waitingForDialogueClose) return;
+            _waitingForDialogueClose = false;
+            HudController.OnDialogueClosed -= HandleDialogueClosed;
+            if (pythonVisual != null)
+            {
+                Color burstColor = skillReward == SkillReward.HornbillDoubleJump
+                    ? new Color(1f, 0.847f, 0.459f, 1f)
+                    : new Color(0.35f, 1f, 0.55f, 1f);
+                GameJuice.Burst(pythonVisual.transform.position + Vector3.up * 0.6f, burstColor, 12, 4.8f, 0.16f);
+                pythonVisual.SetActive(false);
+            }
+        }
 
         private void Awake()
         {
@@ -44,6 +66,9 @@ namespace ProjectRimba.Systems
             }
 
             _opened = true;
+            _waitingForDialogueClose = true;
+            HudController.OnDialogueClosed -= HandleDialogueClosed;
+            HudController.OnDialogueClosed += HandleDialogueClosed;
             if (_col != null) _col.enabled = false;
             if (_sr != null && openSprite != null) _sr.sprite = openSprite;
             if (pythonVisual != null) pythonVisual.SetActive(true);

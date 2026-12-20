@@ -17,6 +17,7 @@ namespace ProjectRimba.Systems
         public bool AllowPogo => allowPogo;
 
         private static Sprite _sharedGlintSprite;
+        private static float _nextBurnRespawnTime;
         private SpriteRenderer _glintRenderer;
         private SpriteRenderer _selfRenderer;
         private Vector3 _baseScale = Vector3.one;
@@ -26,6 +27,7 @@ namespace ProjectRimba.Systems
         private static void ResetStatics()
         {
             _sharedGlintSprite = null;
+            _nextBurnRespawnTime = 0f;
         }
 
         private void Start()
@@ -103,6 +105,13 @@ namespace ProjectRimba.Systems
             TryDamage(other, normal);
         }
 
+        private void OnTriggerStay2D(Collider2D other)
+        {
+            if (!inflictBurn) return;
+            Vector2 normal = ((Vector2)other.transform.position - (Vector2)transform.position).normalized;
+            TryDamage(other, normal);
+        }
+
         private void TryDamage(Collider2D col, Vector2 normal)
         {
             if (col.gameObject.layer != LayerMask.NameToLayer("PlayerBody")) return;
@@ -110,14 +119,37 @@ namespace ProjectRimba.Systems
             {
                 return;
             }
+            if (inflictBurn && Time.time < _nextBurnRespawnTime) return;
 
             if (col.TryGetComponent(out IDamageable target))
             {
                 target.TakeDamage(1f, normal);
             }
-            if (inflictBurn && col.TryGetComponent(out PlayerHealth health))
+            if (inflictBurn)
             {
-                health.ApplyBurn();
+                col.TryGetComponent(out PlayerHealth health);
+                if (health != null)
+                {
+                    health.ApplyBurn();
+                    if (health.CurrentSegments <= 0) return;
+                }
+
+                _nextBurnRespawnTime = Time.time + 0.45f;
+                if (col.TryGetComponent(out OrangutanController burnPlayerCtrl))
+                {
+                    burnPlayerCtrl.ResetMovementState();
+                    burnPlayerCtrl.RefreshAirJump();
+                    Vector2 safePos = burnPlayerCtrl.GetSafeRespawnPosition() + Vector2.up * 0.2f;
+                    if (col.TryGetComponent(out Rigidbody2D burnRb))
+                    {
+                        burnRb.linearVelocity = Vector2.zero;
+                        burnRb.position = safePos;
+                    }
+                    col.transform.position = safePos;
+                    Physics2D.SyncTransforms();
+                    GameJuice.Burst(safePos, new Color(1f, 0.58f, 0.22f, 1f), 10, 4.5f, 0.16f);
+                }
+                return;
             }
 
             if (col.TryGetComponent(out OrangutanController playerCtrl))

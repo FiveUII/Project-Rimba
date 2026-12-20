@@ -109,8 +109,6 @@ namespace ProjectRimba.Systems
             Time.timeScale = introSlowMoScale;
             Time.fixedDeltaTime = 0.02f * introSlowMoScale;
 
-            Vector2 focusPos = (Vector2)transform.position + new Vector2(0f, 1.4f);
-            if (_camFollow != null) _camFollow.SetSpotlightFocus(focusPos, introOrthoSize, 0.85f);
             TutorialZone.SetOverrideBanner(introBadge, introBody);
 
             float elapsed = 0f;
@@ -133,11 +131,6 @@ namespace ProjectRimba.Systems
             IsSlowMoActive = true;
             Time.timeScale = combatSlowMoScale;
             Time.fixedDeltaTime = 0.02f * combatSlowMoScale;
-
-            Vector2 mid = playerTransform != null
-                ? Vector2.Lerp(playerTransform.position, transform.position + Vector3.up * 1.2f, 0.5f)
-                : (Vector2)transform.position + Vector2.up * 1.2f;
-            if (_camFollow != null) _camFollow.SetSpotlightFocus(mid, 6.3f, 0.55f);
 
             TutorialZone.SetOverrideBanner(
                 isThrow ? throwSlowMoBadge : meleeSlowMoBadge,

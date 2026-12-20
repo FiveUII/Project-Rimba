@@ -9,7 +9,7 @@ namespace ProjectRimba.Enemy
     /// Elite logger with telegraphed RevUp -> high-speed Rush -> vulnerable Stall cycle.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
-    public class ChainsawLogger : MonoBehaviour, IDamageable, IKnockbackable
+    public class ChainsawLogger : MonoBehaviour, IDamageable, IKnockbackable, IPythonTarget
     {
         private enum State { Patrol, RevUp, Rush, Stall, Defeated }
 
@@ -32,6 +32,33 @@ namespace ProjectRimba.Enemy
         public bool IsDefeated => _state == State.Defeated;
         public event System.Action OnDefeated;
 
+        public bool IsHeavyTarget => true;
+        public bool CanBePythonTargeted => _state != State.Defeated;
+        public Vector2 GetPythonAnchorWorld() => (Vector2)transform.position + Vector2.up * 1.35f;
+        public void OnPythonPulled(Vector2 pullTargetWorld, float stunDuration) { }
+
+        public void OnPythonZipped()
+        {
+            if (_state == State.Defeated) return;
+            GameJuice.Burst(GetPythonAnchorWorld(), new Color(1f, 0.82f, 0.35f, 1f), 8, 4.5f, 0.14f);
+            if (playerTorso != null)
+            {
+                _facingDir = playerTorso.position.x >= transform.position.x ? 1 : -1;
+                ApplyFacing();
+            }
+        }
+
+        public void ReceiveGroupAlert()
+        {
+            if (_state == State.Defeated) return;
+            _groupAlertUntil = Time.time + 6.0f;
+            if (Time.time > _lastAlertPopTime + 3.5f)
+            {
+                _lastAlertPopTime = Time.time;
+                EnemyCombatHelper.SpawnAlertMarker(transform.position + Vector3.up * 2.8f);
+            }
+        }
+
         private static readonly int AnimSpeed = Animator.StringToHash("Speed");
         private static readonly int AnimIsRevving = Animator.StringToHash("IsRevving");
         private static readonly int AnimIsRushing = Animator.StringToHash("IsRushing");
@@ -53,7 +80,10 @@ namespace ProjectRimba.Enemy
         private Vector3 _visualOrigin;
         private Color _baseColor = Color.white;
         private float _koSlideVelX;
+        private float _fallVelY;
         private float _dominoTimer;
+        private float _groupAlertUntil;
+        private float _lastAlertPopTime;
         private Coroutine _hitFlashRoutine;
         private int _groundLayer;
         private int _enemyLayer;
@@ -66,6 +96,11 @@ namespace ProjectRimba.Enemy
 
         private static readonly Color RevColor = new Color(1f, 0.72f, 0.40f, 1f);
         private static readonly Color StallColor = new Color(0.75f, 0.78f, 0.82f, 1f);
+
+        private void OnDisable()
+        {
+            EnemyCombatHelper.ReleaseAttackSlot(this);
+        }
 
         private void Awake()
         {
@@ -109,11 +144,26 @@ namespace ProjectRimba.Enemy
                     45f,
                     15f,
                     (dmg, norm) => TakeDamage(dmg, norm));
-                if (_state == State.Defeated)
-                {
-                    UpdateAnimator();
-                    return;
-                }
+            }
+
+            bool airborne = EnemyCombatHelper.StepVerticalGravity(
+                this,
+                _groundFilter,
+                _hits,
+                _dominoHits,
+                ref _fallVelY,
+                _state != State.Defeated,
+                Mathf.Min(_startPos.y - 8.5f, -5.5f),
+                (dmg, norm) => TakeDamage(dmg, norm),
+                out bool justLanded);
+            if (justLanded && _state != State.Defeated)
+            {
+                _startPos = transform.position;
+            }
+            if (airborne && _state != State.Defeated)
+            {
+                UpdateAnimator();
+                return;
             }
 
             switch (_state)
@@ -197,12 +247,33 @@ namespace ProjectRimba.Enemy
             float dy = Mathf.Abs(playerTorso.position.y - transform.position.y);
             if (Mathf.Abs(dx) <= detectRange && dy <= 3.0f && !HasWallBetween((Vector2)transform.position + Vector2.up * 1.1f, (Vector2)playerTorso.position + Vector2.up * 0.8f))
             {
-                _facingDir = dx >= 0f ? 1 : -1;
+                if (EnemyCombatHelper.TryClaimAttackSlot(this))
+                {
+                    _facingDir = dx >= 0f ? 1 : -1;
+                    ApplyFacing();
+                    _state = State.RevUp;
+                    _stateTimer = revUpDuration;
+                    _sparkTimer = 0f;
+                    EnemyCombatHelper.BroadcastAlert(transform.position, 10.5f, _enemyLayer, _dominoHits, gameObject);
+                    GameJuice.Play(SfxId.EnSawRev, 0.86f, 0.02f);
+                }
+                return;
+            }
+
+            float pursueRange = Time.time < _groupAlertUntil ? 22f : 17.5f;
+            if (Mathf.Abs(dx) <= pursueRange && dy <= 3.5f)
+            {
+                int chaseDir = dx >= 0f ? 1 : -1;
+                float sepX = EnemyCombatHelper.ComputeSeparationX(this, _enemyLayer, _dominoHits);
+                float desiredVx = chaseDir * 3.8f + sepX;
+                int moveDir = desiredVx >= 0f ? 1 : -1;
+                _facingDir = chaseDir;
+                if (Mathf.Abs(desiredVx) > 0.1f && CanMoveHorizontal(moveDir, 0.75f))
+                {
+                    transform.Translate(desiredVx * Time.deltaTime, 0f, 0f);
+                    _currentMoveSpeed = Mathf.Abs(desiredVx);
+                }
                 ApplyFacing();
-                _state = State.RevUp;
-                _stateTimer = revUpDuration;
-                _sparkTimer = 0f;
-                GameJuice.Play(SfxId.EnSawRev, 0.86f, 0.02f);
             }
         }
 
@@ -275,6 +346,7 @@ namespace ProjectRimba.Enemy
 
         private void EnterStall(bool hitWall)
         {
+            EnemyCombatHelper.ReleaseAttackSlot(this);
             _state = State.Stall;
             _stateTimer = stallDuration;
             _sparkTimer = 0f;
@@ -361,6 +433,7 @@ namespace ProjectRimba.Enemy
 
             if (_currentHp <= 0f)
             {
+                EnemyCombatHelper.ReleaseAttackSlot(this);
                 _state = State.Defeated;
                 var col = GetComponent<Collider2D>();
                 if (col != null) col.enabled = false;
@@ -393,6 +466,7 @@ namespace ProjectRimba.Enemy
                 return;
             }
 
+            EnemyCombatHelper.BroadcastAlert(transform.position, 10.5f, _enemyLayer, _dominoHits, gameObject);
             if (_animator != null && _animator.runtimeAnimatorController != null)
             {
                 _animator.SetTrigger(AnimHurt);

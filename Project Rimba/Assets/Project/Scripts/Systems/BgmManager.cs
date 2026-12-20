@@ -167,6 +167,29 @@ namespace ProjectRimba.Systems
             inst._fadeDuration = 1.2f;
         }
 
+        public static void PlayDefeatTheme()
+        {
+            var inst = EnsureInstance();
+            if (inst == null) return;
+            inst._fadedOutForVictory = false;
+            inst.CrossfadeTo("bgm_defeat", volume: 0.44f, pitch: 1.0f, fadeDuration: 0.50f);
+        }
+
+        public static void PlayStageClearTheme()
+        {
+            var inst = EnsureInstance();
+            if (inst == null) return;
+            inst._fadedOutForVictory = false;
+            inst.CrossfadeTo("bgm_stage_clear", volume: 0.46f, pitch: 1.0f, fadeDuration: 0.35f);
+        }
+
+        public static void RestoreCurrentSceneTheme()
+        {
+            var inst = EnsureInstance();
+            if (inst == null) return;
+            inst.ApplySceneTheme(SceneManager.GetActiveScene().name);
+        }
+
         private AudioSource ActiveSource => _usingA ? _sourceA : _sourceB;
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -270,7 +293,7 @@ namespace ProjectRimba.Systems
             _fadeA = Mathf.MoveTowards(_fadeA, _usingA ? 1f : 0f, fadeStep);
             _fadeB = Mathf.MoveTowards(_fadeB, _usingA ? 0f : 1f, fadeStep);
 
-            bool shouldDuck = TutorialZone.IsModalBlockingInput;
+            bool shouldDuck = TutorialZone.IsModalBlockingInput || ProjectRimba.UI.HudController.IsDialogueActive;
             _duckMultiplier = Mathf.MoveTowards(_duckMultiplier, shouldDuck ? 0.38f : 1.0f, dt * 4.5f);
 
             float goalVol = (_musicEnabled && !_fadedOutForVictory) ? _targetVolume : 0f;

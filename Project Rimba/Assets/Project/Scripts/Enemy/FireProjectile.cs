@@ -80,7 +80,9 @@ namespace ProjectRimba.Enemy
 
             var adr = Object.FindAnyObjectByType<PlayerAdrenaline>();
             if (adr != null) adr.AddAdrenaline(30f);
-            if (Camera.main != null && Camera.main.TryGetComponent(out CameraFollow2D camFollow))
+            var ctrl = Object.FindAnyObjectByType<OrangutanController>();
+            if (ctrl != null) ctrl.NotifyParrySuccess(0.055f);
+            else if (Camera.main != null && Camera.main.TryGetComponent(out CameraFollow2D camFollow))
             {
                 camFollow.Shake(0.22f, 0.12f);
             }

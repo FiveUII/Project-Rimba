@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using ProjectRimba.Player;
 using ProjectRimba.Systems;
@@ -41,6 +42,20 @@ namespace ProjectRimba.UI
         [SerializeField] private GameObject pythonPopupPanel;
         [SerializeField] private float popupDuration = 6f;
 
+        [Header("Animal Dialogue Portraits")]
+        [SerializeField] private Sprite pythonPortraitSprite;
+        [SerializeField] private Sprite hornbillPortraitSprite;
+
+        public static bool IsDialogueActive { get; private set; }
+        public static event System.Action OnDialogueClosed;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            IsDialogueActive = false;
+            OnDialogueClosed = null;
+        }
+
         [Header("Low HP Danger Vignette")]
         [SerializeField] private Image lowHpVignetteImage;
         [SerializeField] private Color lowHpGlowColor = new Color(0.9f, 0.08f, 0.08f, 1f);
@@ -54,6 +69,8 @@ namespace ProjectRimba.UI
         [SerializeField] private float burnMinAlpha = 0.14f;
         [SerializeField] private float burnMaxAlpha = 0.62f;
 
+        private static readonly int PropIntensity = Shader.PropertyToID("_Intensity");
+        private static readonly int PropUnscaledTime = Shader.PropertyToID("_UnscaledTime");
         private static readonly Color PortraitHurtFlash = new Color(0.90f, 0.30f, 0.30f, 1f);
         private static readonly Color PortraitBurnTint = new Color(1f, 0.58f, 0.32f, 1f);
         private static readonly Color BurnBadgeTint = new Color(1f, 0.62f, 0.35f, 1f);
@@ -71,6 +88,19 @@ namespace ProjectRimba.UI
         private Color _activeVignetteColor;
         private Texture2D _runtimeVignetteTex;
         private Sprite _runtimeVignetteSprite;
+        private Image _burnFlameOverlayImage;
+        private Material _burnFlameMat;
+        private float _burnOverlayAlpha;
+        private GameObject _dialogueRoot;
+        private Image _dialoguePortrait;
+        private Text _dialogueSpeakerText;
+        private Text _dialogueBodyText;
+        private Text _dialoguePromptText;
+        private string[] _dialogueLines;
+        private int _dialogueLineIndex;
+        private float _dialogueCharProgress;
+        private float _dialogueInputUnlockTime;
+        private float _preDialogueTimeScale = 1f;
         private Text _stylePopupText;
         private float _stylePopupTimer;
         private Text _healReadyBadgeText;
@@ -108,11 +138,40 @@ namespace ProjectRimba.UI
             {
                 CreateRuntimeLowHpVignette();
             }
+            CreateBurnFlameOverlay();
+            CreateAnimalDialogueBox();
             CreateStylePopupText();
+        }
+
+        private void CreateBurnFlameOverlay()
+        {
+            Shader shader = Resources.Load<Shader>("Shaders/BurnEdgeFlameUI") ?? Shader.Find("ProjectRimba/UI/BurnEdgeFlame");
+            if (shader == null) return;
+
+            _burnFlameMat = new Material(shader);
+            var go = new GameObject("BurnFlame_Overlay");
+            go.transform.SetParent(transform, false);
+            go.transform.SetSiblingIndex(Mathf.Min(1, transform.childCount - 1));
+            var rt = go.AddComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            _burnFlameOverlayImage = go.AddComponent<Image>();
+            _burnFlameOverlayImage.material = _burnFlameMat;
+            _burnFlameOverlayImage.color = Color.white;
+            _burnFlameOverlayImage.raycastTarget = false;
+            _burnFlameOverlayImage.enabled = false;
         }
 
         private void OnDestroy()
         {
+            if (IsDialogueActive)
+            {
+                IsDialogueActive = false;
+                Time.timeScale = _preDialogueTimeScale;
+            }
+            if (_burnFlameMat != null) Destroy(_burnFlameMat);
             if (_runtimeVignetteSprite != null) Destroy(_runtimeVignetteSprite);
             if (_runtimeVignetteTex != null) Destroy(_runtimeVignetteTex);
         }
@@ -279,6 +338,12 @@ namespace ProjectRimba.UI
         {
             float dt = Time.unscaledDeltaTime;
 
+            if (IsDialogueActive)
+            {
+                UpdateAnimalDialogue(dt);
+                return;
+            }
+
             if (pythonPopupPanel != null && pythonPopupPanel.activeSelf && Time.unscaledTime >= _popupHideTime)
             {
                 pythonPopupPanel.SetActive(false);
@@ -341,9 +406,10 @@ namespace ProjectRimba.UI
                 healReadyBadge.transform.localScale = new Vector3(s, s, 1f);
             }
 
+            bool hasBurnShader = _burnFlameMat != null && _burnFlameOverlayImage != null;
             if (lowHpVignetteImage != null)
             {
-                if (_isCriticalHp && _isBurning)
+                if (_isCriticalHp && _isBurning && !hasBurnShader)
                 {
                     float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * burnPulseSpeed);
                     _activeVignetteColor = Color.Lerp(lowHpGlowColor, burnGlowColor, pulse);
@@ -355,7 +421,7 @@ namespace ProjectRimba.UI
                     _activeVignetteColor = lowHpGlowColor;
                     _vignetteAlpha = Mathf.Lerp(lowHpMinAlpha, lowHpMaxAlpha, pulse);
                 }
-                else if (_isBurning)
+                else if (_isBurning && !hasBurnShader)
                 {
                     float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * burnPulseSpeed);
                     _activeVignetteColor = burnGlowColor;
@@ -370,6 +436,18 @@ namespace ProjectRimba.UI
                 if (lowHpVignetteImage.enabled)
                 {
                     lowHpVignetteImage.color = new Color(_activeVignetteColor.r, _activeVignetteColor.g, _activeVignetteColor.b, _vignetteAlpha);
+                }
+            }
+
+            if (hasBurnShader)
+            {
+                _burnOverlayAlpha = Mathf.MoveTowards(_burnOverlayAlpha, _isBurning ? 1f : 0f, dt * (_isBurning ? 4.0f : 3.0f));
+                bool showOverlay = _burnOverlayAlpha > 0.005f;
+                _burnFlameOverlayImage.enabled = showOverlay;
+                if (showOverlay)
+                {
+                    _burnFlameMat.SetFloat(PropIntensity, _burnOverlayAlpha);
+                    _burnFlameMat.SetFloat(PropUnscaledTime, Time.unscaledTime);
                 }
             }
 
@@ -474,10 +552,19 @@ namespace ProjectRimba.UI
             {
                 pythonSkillIcon.color = unlocked ? unlockedSkillColor : lockedSkillColor;
             }
-            if (unlocked && !_hasShownPopup && pythonPopupPanel != null && Time.timeSinceLevelLoad > 0.25f)
+            if (unlocked && !_hasShownPopup && Time.timeSinceLevelLoad > 0.25f)
             {
                 _hasShownPopup = true;
-                ShowSkillUnlockToast(pythonPopupSprite, "ULAR PITON BEBAS!", "Tahan Klik Kanan untuk mengayun ke dahan!");
+                StartAnimalDialogue(
+                    pythonPortraitSprite != null ? pythonPortraitSprite : pythonPopupSprite,
+                    "ULAR PITON BORNEO",
+                    new Color(0.490f, 0.910f, 0.549f, 1f),
+                    new[]
+                    {
+                        "TERIMA KASIH, SAHABAT RIMBA! PARA PEMBALAK ITU MENGURUNGKU DI GUDANG INI.",
+                        "AKU AKAN IKUT DENGANMU. ARAHKAN KURSOR KE DAHAN LALU [RMB] UNTUK MENGAYUN JAUH!",
+                        "ARAHKAN [RMB] KE MUSUH UNTUK MENARIK ATAU MENERJANG, LALU [LMB] UNTUK BANTING!"
+                    });
             }
         }
 
@@ -487,11 +574,242 @@ namespace ProjectRimba.UI
             {
                 hornbillSkillIcon.color = unlocked ? unlockedSkillColor : lockedSkillColor;
             }
-            if (unlocked && !_hasShownHornbillPopup && pythonPopupPanel != null && Time.timeSinceLevelLoad > 0.25f)
+            if (unlocked && !_hasShownHornbillPopup && Time.timeSinceLevelLoad > 0.25f)
             {
                 _hasShownHornbillPopup = true;
-                ShowSkillUnlockToast(hornbillPopupSprite, "BURUNG ENGGANG BEBAS!", "Tekan [SPACE] lagi di udara untuk Double Jump!");
+                StartAnimalDialogue(
+                    hornbillPortraitSprite != null ? hornbillPortraitSprite : hornbillPopupSprite,
+                    "BURUNG ENGGANG BORNEO",
+                    new Color(1f, 0.847f, 0.459f, 1f),
+                    new[]
+                    {
+                        "AKHIRNYA AKU BEBAS DARI MENARA API INI! TERIMA KASIH TELAH MEMANJAT SEJAUH INI.",
+                        "TERIMALAH DORONGAN SAYAPKU: TEKAN [SPACE] LAGI DI UDARA UNTUK LOMPAT GANDA!",
+                        "TEKAN [SHIFT] DI UDARA UNTUK AIR DASH MENEMBUS CELAH API DAN MUSUH!"
+                    });
             }
+        }
+
+        private void CreateAnimalDialogueBox()
+        {
+            Font font = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            _dialogueRoot = new GameObject("AnimalDialogue_Root");
+            _dialogueRoot.transform.SetParent(transform, false);
+            var rootRt = _dialogueRoot.AddComponent<RectTransform>();
+            rootRt.anchorMin = Vector2.zero;
+            rootRt.anchorMax = Vector2.one;
+            rootRt.offsetMin = Vector2.zero;
+            rootRt.offsetMax = Vector2.zero;
+
+            // Subtle bottom-weighted dark scrim so gameplay remains visible behind
+            var scrim = _dialogueRoot.AddComponent<Image>();
+            scrim.color = new Color(0.06f, 0.09f, 0.11f, 0.36f);
+            scrim.raycastTarget = true;
+
+            // Outer warm timber border box
+            var borderGo = new GameObject("Dialogue_Box");
+            borderGo.transform.SetParent(_dialogueRoot.transform, false);
+            var boxRt = borderGo.AddComponent<RectTransform>();
+            boxRt.anchorMin = new Vector2(0f, 0f);
+            boxRt.anchorMax = new Vector2(1f, 0f);
+            boxRt.pivot = new Vector2(0.5f, 0f);
+            boxRt.offsetMin = new Vector2(80f, 24f);
+            boxRt.offsetMax = new Vector2(-80f, 264f);
+            var borderImg = borderGo.AddComponent<Image>();
+            borderImg.color = new Color(0.353f, 0.227f, 0.157f, 0.98f); // #5A3A28 timber border
+            borderImg.raycastTarget = true;
+
+            // Inner dark forest-slate panel
+            var innerGo = new GameObject("Dialogue_Inner");
+            innerGo.transform.SetParent(borderGo.transform, false);
+            var innerRt = innerGo.AddComponent<RectTransform>();
+            innerRt.anchorMin = Vector2.zero;
+            innerRt.anchorMax = Vector2.one;
+            innerRt.offsetMin = new Vector2(5f, 5f);
+            innerRt.offsetMax = new Vector2(-5f, -5f);
+            var innerImg = innerGo.AddComponent<Image>();
+            innerImg.color = new Color(0.078f, 0.118f, 0.133f, 0.94f); // #141E22 forest-slate
+            innerImg.raycastTarget = false;
+
+            // Large overlapping portrait on the left
+            var portGo = new GameObject("Dialogue_Portrait");
+            portGo.transform.SetParent(borderGo.transform, false);
+            var portRt = portGo.AddComponent<RectTransform>();
+            portRt.anchorMin = new Vector2(0f, 0f);
+            portRt.anchorMax = new Vector2(0f, 0f);
+            portRt.pivot = new Vector2(0f, 0f);
+            portRt.anchoredPosition = new Vector2(20f, 8f);
+            portRt.sizeDelta = new Vector2(280f, 280f);
+            _dialoguePortrait = portGo.AddComponent<Image>();
+            _dialoguePortrait.preserveAspect = true;
+            _dialoguePortrait.raycastTarget = false;
+
+            // Speaker Name
+            var nameGo = new GameObject("Dialogue_Speaker");
+            nameGo.transform.SetParent(innerGo.transform, false);
+            var nameRt = nameGo.AddComponent<RectTransform>();
+            nameRt.anchorMin = new Vector2(0f, 1f);
+            nameRt.anchorMax = new Vector2(1f, 1f);
+            nameRt.pivot = new Vector2(0f, 1f);
+            nameRt.offsetMin = new Vector2(318f, -60f);
+            nameRt.offsetMax = new Vector2(-32f, -18f);
+            _dialogueSpeakerText = nameGo.AddComponent<Text>();
+            _dialogueSpeakerText.font = font;
+            _dialogueSpeakerText.fontSize = 26;
+            _dialogueSpeakerText.alignment = TextAnchor.MiddleLeft;
+            _dialogueSpeakerText.color = Color.white;
+            _dialogueSpeakerText.raycastTarget = false;
+            var nameShadow = nameGo.AddComponent<Shadow>();
+            nameShadow.effectColor = PixelShadowColor;
+            nameShadow.effectDistance = new Vector2(2f, -2f);
+
+            // Body Text
+            var bodyGo = new GameObject("Dialogue_Body");
+            bodyGo.transform.SetParent(innerGo.transform, false);
+            var bodyRt = bodyGo.AddComponent<RectTransform>();
+            bodyRt.anchorMin = new Vector2(0f, 0f);
+            bodyRt.anchorMax = new Vector2(1f, 1f);
+            bodyRt.offsetMin = new Vector2(318f, 44f);
+            bodyRt.offsetMax = new Vector2(-36f, -66f);
+            _dialogueBodyText = bodyGo.AddComponent<Text>();
+            _dialogueBodyText.font = font;
+            _dialogueBodyText.fontSize = 22;
+            _dialogueBodyText.lineSpacing = 1.32f;
+            _dialogueBodyText.alignment = TextAnchor.UpperLeft;
+            _dialogueBodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _dialogueBodyText.verticalOverflow = VerticalWrapMode.Overflow;
+            _dialogueBodyText.color = new Color(0.992f, 0.878f, 0.749f, 1f); // #FDE0BF cream
+            _dialogueBodyText.raycastTarget = false;
+            var bodyShadow = bodyGo.AddComponent<Shadow>();
+            bodyShadow.effectColor = PixelShadowColor;
+            bodyShadow.effectDistance = new Vector2(2f, -2f);
+
+            // Blinking Continue Prompt
+            var promptGo = new GameObject("Dialogue_Prompt");
+            promptGo.transform.SetParent(innerGo.transform, false);
+            var promptRt = promptGo.AddComponent<RectTransform>();
+            promptRt.anchorMin = new Vector2(1f, 0f);
+            promptRt.anchorMax = new Vector2(1f, 0f);
+            promptRt.pivot = new Vector2(1f, 0f);
+            promptRt.anchoredPosition = new Vector2(-24f, 14f);
+            promptRt.sizeDelta = new Vector2(340f, 32f);
+            _dialoguePromptText = promptGo.AddComponent<Text>();
+            _dialoguePromptText.font = font;
+            _dialoguePromptText.fontSize = 18;
+            _dialoguePromptText.alignment = TextAnchor.MiddleRight;
+            _dialoguePromptText.color = new Color(1f, 0.847f, 0.459f, 1f);
+            _dialoguePromptText.text = "▼ [SPACE / KLIK]";
+            _dialoguePromptText.raycastTarget = false;
+
+            _dialogueRoot.SetActive(false);
+        }
+
+        public void StartAnimalDialogue(Sprite portrait, string speakerName, Color speakerColor, string[] lines)
+        {
+            if (_dialogueRoot == null || lines == null || lines.Length == 0) return;
+
+            if (pythonPopupPanel != null) pythonPopupPanel.SetActive(false);
+            _dialogueLines = lines;
+            _dialogueLineIndex = 0;
+            _dialogueCharProgress = 0f;
+            _dialogueInputUnlockTime = Time.unscaledTime + 0.20f;
+            _preDialogueTimeScale = Time.timeScale > 0.001f ? Time.timeScale : 1f;
+            IsDialogueActive = true;
+            Time.timeScale = 0f;
+
+            if (_dialoguePortrait != null)
+            {
+                _dialoguePortrait.sprite = portrait;
+                _dialoguePortrait.enabled = portrait != null;
+            }
+            if (_dialogueSpeakerText != null)
+            {
+                _dialogueSpeakerText.text = speakerName;
+                _dialogueSpeakerText.color = speakerColor;
+            }
+            if (_dialogueBodyText != null) _dialogueBodyText.text = "";
+            if (_dialoguePromptText != null) _dialoguePromptText.enabled = false;
+
+            _dialogueRoot.transform.SetAsLastSibling();
+            _dialogueRoot.SetActive(true);
+            GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
+        }
+
+        private void UpdateAnimalDialogue(float dt)
+        {
+            if (_dialogueLines == null || _dialogueLineIndex >= _dialogueLines.Length)
+            {
+                CloseAnimalDialogue();
+                return;
+            }
+
+            string fullLine = _dialogueLines[_dialogueLineIndex];
+            bool typing = _dialogueCharProgress < fullLine.Length;
+            if (typing)
+            {
+                _dialogueCharProgress = Mathf.Min(fullLine.Length, _dialogueCharProgress + dt * 42f);
+                if (_dialogueBodyText != null)
+                {
+                    _dialogueBodyText.text = fullLine.Substring(0, Mathf.FloorToInt(_dialogueCharProgress));
+                }
+            }
+
+            if (_dialoguePromptText != null)
+            {
+                bool showPrompt = !typing;
+                _dialoguePromptText.enabled = showPrompt;
+                if (showPrompt)
+                {
+                    float alpha = 0.45f + 0.55f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 5.0f));
+                    Color c = _dialoguePromptText.color;
+                    c.a = alpha;
+                    _dialoguePromptText.color = c;
+                }
+            }
+
+            if (Time.unscaledTime < _dialogueInputUnlockTime) return;
+
+            bool advancePressed = false;
+            if (Keyboard.current != null && (Keyboard.current.spaceKey.wasPressedThisFrame
+                || Keyboard.current.eKey.wasPressedThisFrame
+                || Keyboard.current.enterKey.wasPressedThisFrame))
+            {
+                advancePressed = true;
+            }
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                advancePressed = true;
+            }
+
+            if (!advancePressed) return;
+
+            if (typing)
+            {
+                _dialogueCharProgress = fullLine.Length;
+                if (_dialogueBodyText != null) _dialogueBodyText.text = fullLine;
+            }
+            else if (_dialogueLineIndex + 1 < _dialogueLines.Length)
+            {
+                _dialogueLineIndex++;
+                _dialogueCharProgress = 0f;
+                if (_dialogueBodyText != null) _dialogueBodyText.text = "";
+                GameJuice.Play(SfxId.UiClick, 0.65f, 0.02f);
+            }
+            else
+            {
+                CloseAnimalDialogue();
+            }
+        }
+
+        private void CloseAnimalDialogue()
+        {
+            IsDialogueActive = false;
+            _dialogueLines = null;
+            if (_dialogueRoot != null) _dialogueRoot.SetActive(false);
+            Time.timeScale = _preDialogueTimeScale;
+            GameJuice.Play(SfxId.UiClick, 0.60f, 0.02f);
+            OnDialogueClosed?.Invoke();
         }
 
         private void ShowSkillUnlockToast(Sprite icon, string title, string subtitle)

@@ -47,6 +47,7 @@ namespace ProjectRimba.Editor
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/checkpoint_flame.png", new Vector2(0.5f, 0.5f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/breakable_door.png", new Vector2(0.5f, 0.5f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/hornbill_cage.png", new Vector2(0.5f, 0f));
+            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/hornbill_cage_open.png", new Vector2(0.5f, 0f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/borneo_hornbill.png", new Vector2(0.5f, 0f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/peat_fire.png", new Vector2(0.5f, 0f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/burning_branch_glow.png", new Vector2(0.5f, 0.5f));
@@ -231,7 +232,7 @@ namespace ProjectRimba.Editor
             Stage1_1Builder.PlaceStiltHut("StiltHut_S2_A2", new Vector3(40.5f, 1.92f, 0f), hutCharredSprite, groundLayer, flipX: true, scale: 1.0f, roofOffsetY: 5.82f, roofWidth: 8.6f);
             Stage1_1Builder.PlaceStiltHut("StiltHut_S2_C1", new Vector3(251.0f, 2.92f + HighYf, 0f), hutSprite, groundLayer, flipX: false, scale: 1.0f, roofOffsetY: 5.70f, roofWidth: 8.6f);
 
-            PlaceHornbillCage(new Vector3(351.5f, 32.875f + HighYf, 0f), enemyLayer);
+            PlaceHornbillCage(new Vector3(351.5f, 33.85f + HighYf, 0f), enemyLayer, protoSprites);
 
             Stage1_1Builder.PlaceCheckpointTotem("Checkpoint_S2_Workshop", new Vector3(89.5f, 2.94f, 0f), protoSprites);
             Stage1_1Builder.PlaceCheckpointTotem("Checkpoint_S2_Peat", new Vector3(202.5f, 2.94f, 0f), protoSprites);
@@ -313,19 +314,24 @@ namespace ProjectRimba.Editor
             // --- Enemies (Pelempar Kayu Bakar, ChainsawLogger, AxeLogger) ---
             var torchA1 = PlaceTorchLogger("TorchLogger_S2_A1", new Vector3(18.5f, 7.92f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.6f, torchFrames[0], torchCtrl);
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_A1", new Vector3(28.5f, 2f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_A1_B", new Vector3(32.5f, 2f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_A2", new Vector3(49.5f, 2f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
 
             // Bangunan 1: Pos Jaga Pembakar
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_Bldg1", new Vector3(67.5f, 2f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_Bldg1_B", new Vector3(63.5f, 2f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
             PlaceTorchLogger("TorchLogger_S2_Bldg1", new Vector3(67.0f, 6.875f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.6f, torchFrames[0], torchCtrl);
 
             // Zona B0 & Bangunan 2: Kompleks Tungku Arang & Gudang Setengah Ambruk
             var chainsawB1 = PlaceChainsawLogger("ChainsawLogger_S2_B1", new Vector3(107.0f, 3f, 0f), enemyLayer, heroGo.transform, patrolRange: 3.0f, chainsawFrames[0], chainsawCtrl);
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_B1_Escort", new Vector3(111.5f, 3f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
             var chainsawB2 = PlaceChainsawLogger("ChainsawLogger_S2_B2", new Vector3(139.0f, 3f, 0f), enemyLayer, heroGo.transform, patrolRange: 2.8f, chainsawFrames[0], chainsawCtrl);
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_KilnEscort", new Vector3(145.5f, 3f, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
             PlaceTorchLogger("TorchLogger_S2_KilnRoof", new Vector3(143.0f, 10.875f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.8f, torchFrames[0], torchCtrl);
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_RuinGuard", new Vector3(164.5f, 3f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 0f);
             PlaceTorchLogger("TorchLogger_S2_Workshop2F", new Vector3(189.0f, 9f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.8f, torchFrames[0], torchCtrl);
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_WS1F", new Vector3(188.5f, 3f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_WS1F_B", new Vector3(193.0f, 3f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_CaveGuard", new Vector3(212.0f, 3f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 1.5f);
 
             // Zona C1 & C2: Gambut Membara Islands (elevated +HighYf)
@@ -333,6 +339,7 @@ namespace ProjectRimba.Editor
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_Peat2", new Vector3(255.5f, 3f + HighYf, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 0.6f);
             PlaceTorchLogger("TorchLogger_S2_C2", new Vector3(332.0f, 6.875f + HighYf, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.6f, torchFrames[0], torchCtrl);
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_C2", new Vector3(331.5f, 3f + HighYf, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_C2_B", new Vector3(336.0f, 3f + HighYf, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
 
             // Zona D0: Tall 6-Tier Open-Lattice Menara Pantau Api Enemies
             PlaceChainsawLogger("ChainsawLogger_S2_Tower", new Vector3(353.5f, 3f + HighYf, 0f), enemyLayer, heroGo.transform, patrolRange: 2.5f, chainsawFrames[0], chainsawCtrl);
@@ -343,6 +350,8 @@ namespace ProjectRimba.Editor
 
             // Zona D1: Benteng Gerbang Kamp Akhir
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_Gate", new Vector3(403.5f, 3f + HighYf, 0f), "axe_logger_v3_bluemud", loggerAnims["axe_logger_v3_bluemud"], enemyLayer, heroGo.transform, axeProjPrefab, 1.5f);
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_Gate_B", new Vector3(408.5f, 3f + HighYf, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
+            Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_Gate_C", new Vector3(415.0f, 3f + HighYf, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
             PlaceChainsawLogger("ChainsawLogger_S2_Gate", new Vector3(419.5f, 3f + HighYf, 0f), enemyLayer, heroGo.transform, patrolRange: 3.0f, chainsawFrames[0], chainsawCtrl);
             PlaceTorchLogger("TorchLogger_S2_Gate", new Vector3(421.0f, 6.875f + HighYf, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.8f, torchFrames[0], torchCtrl);
 
@@ -855,7 +864,7 @@ namespace ProjectRimba.Editor
             barCol.size = new Vector2(7.6f, 10.9f);
         }
 
-        private static void PlaceHornbillCage(Vector3 pos, int enemyLayer)
+        private static void PlaceHornbillCage(Vector3 pos, int enemyLayer, Dictionary<string, Sprite> protoSprites)
         {
             var cageGo = new GameObject("Hornbill_Cage") { layer = enemyLayer };
             cageGo.transform.position = pos;
@@ -863,12 +872,28 @@ namespace ProjectRimba.Editor
             sr.sprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Environment/hornbill_cage.png");
             sr.sortingOrder = 3;
             var col = cageGo.AddComponent<BoxCollider2D>();
-            col.offset = new Vector2(0f, 1.5f);
-            col.size = new Vector2(3.2f, 3.0f);
+            col.offset = new Vector2(0f, 1.75f);
+            col.size = new Vector2(2.6f, 3.2f);
+
+            // Hang birdcage from the watchtower summit roof beam (y = 38.05 + HighYf)
+            if (protoSprites != null && protoSprites.TryGetValue("proto_rafter_chain", out var chainSpr) && chainSpr != null)
+            {
+                float topY = 38.05f + HighYf;
+                float cageTopY = pos.y + 3.45f;
+                float chainH = Mathf.Max(0.4f, topY - cageTopY);
+                var chainGo = new GameObject("HangerChain");
+                chainGo.transform.SetParent(cageGo.transform, false);
+                chainGo.transform.localPosition = new Vector3(0f, (cageTopY + topY) * 0.5f - pos.y, 0f);
+                var chainSr = chainGo.AddComponent<SpriteRenderer>();
+                chainSr.sprite = chainSpr;
+                chainSr.drawMode = SpriteDrawMode.Tiled;
+                chainSr.size = new Vector2(0.40f, chainH);
+                chainSr.sortingOrder = 2;
+            }
 
             var birdGo = new GameObject("Borneo_Hornbill");
             birdGo.transform.SetParent(cageGo.transform, false);
-            birdGo.transform.localPosition = new Vector3(0.2f, 0.35f, 0f);
+            birdGo.transform.localPosition = new Vector3(0f, 1.35f, 0f);
             var birdSr = birdGo.AddComponent<SpriteRenderer>();
             birdSr.sprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Environment/borneo_hornbill.png");
             birdSr.sortingOrder = 5;
@@ -878,6 +903,7 @@ namespace ProjectRimba.Editor
             var so = new SerializedObject(cage);
             so.FindProperty("skillReward").enumValueIndex = (int)AnimalCage.SkillReward.HornbillDoubleJump;
             so.FindProperty("closedSprite").objectReferenceValue = sr.sprite;
+            so.FindProperty("openSprite").objectReferenceValue = Stage1_1Builder.LoadSprite(ArtRoot + "/Environment/hornbill_cage_open.png");
             so.FindProperty("pythonVisual").objectReferenceValue = birdGo;
             so.ApplyModifiedPropertiesWithoutUndo();
         }

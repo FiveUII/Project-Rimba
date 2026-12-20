@@ -15,6 +15,7 @@ namespace ProjectRimba.Enemy
         private Vector2 _dir = Vector2.left;
         private float _timer;
         private int _groundLayer;
+        private int _enemyLayer;
         private ContactFilter2D _groundFilter;
         private readonly RaycastHit2D[] _hits = new RaycastHit2D[4];
         private bool _parried;
@@ -24,6 +25,7 @@ namespace ProjectRimba.Enemy
         {
             _sr = GetComponent<SpriteRenderer>();
             _groundLayer = LayerMask.NameToLayer("Ground");
+            _enemyLayer = LayerMask.NameToLayer("Enemy");
             _groundFilter = new ContactFilter2D
             {
                 useLayerMask = _groundLayer >= 0,
@@ -73,10 +75,10 @@ namespace ProjectRimba.Enemy
 
             Vector2 bestDir = -_dir;
             float bestDist = 16f;
-            foreach (var logger in Object.FindObjectsByType<AxeLumberjack>())
+            void CheckCandidate(Component comp, bool defeated)
             {
-                if (logger == null || logger.IsDefeated) continue;
-                Vector2 toEnemy = (Vector2)logger.transform.position + Vector2.up * 1.3f - (Vector2)transform.position;
+                if (comp == null || defeated) return;
+                Vector2 toEnemy = (Vector2)comp.transform.position + Vector2.up * 1.3f - (Vector2)transform.position;
                 float d = toEnemy.magnitude;
                 if (d < bestDist && d > 0.1f)
                 {
@@ -84,6 +86,10 @@ namespace ProjectRimba.Enemy
                     bestDir = toEnemy / d;
                 }
             }
+            foreach (var logger in Object.FindObjectsByType<AxeLumberjack>()) CheckCandidate(logger, logger.IsDefeated);
+            foreach (var torch in Object.FindObjectsByType<TorchLogger>()) CheckCandidate(torch, torch.IsDefeated);
+            foreach (var chain in Object.FindObjectsByType<ChainsawLogger>()) CheckCandidate(chain, chain.IsDefeated);
+            foreach (var boss in Object.FindObjectsByType<ArsonistBoss>()) CheckCandidate(boss, boss.IsDefeated);
             _dir = bestDir.normalized;
 
             if (_sr != null) _sr.color = new Color(1f, 0.92f, 0.4f, 1f);
@@ -91,7 +97,9 @@ namespace ProjectRimba.Enemy
             var adr = Object.FindAnyObjectByType<PlayerAdrenaline>();
             if (adr != null) adr.AddAdrenaline(30f);
 
-            if (Camera.main != null && Camera.main.TryGetComponent(out CameraFollow2D camFollow))
+            var ctrl = Object.FindAnyObjectByType<OrangutanController>();
+            if (ctrl != null) ctrl.NotifyParrySuccess(0.055f);
+            else if (Camera.main != null && Camera.main.TryGetComponent(out CameraFollow2D camFollow))
             {
                 camFollow.Shake(0.22f, 0.12f);
             }
@@ -104,9 +112,16 @@ namespace ProjectRimba.Enemy
         {
             if (_parried)
             {
-                if (other.TryGetComponent(out AxeLumberjack logger) && !logger.IsDefeated)
+                if (other.gameObject.layer == _enemyLayer && other.TryGetComponent(out IDamageable enemy))
                 {
-                    logger.TakeDamage(100f, _dir);
+                    if ((other.TryGetComponent(out AxeLumberjack a) && a.IsDefeated)
+                        || (other.TryGetComponent(out TorchLogger t) && t.IsDefeated)
+                        || (other.TryGetComponent(out ChainsawLogger c) && c.IsDefeated)
+                        || (other.TryGetComponent(out ArsonistBoss b) && b.IsDefeated))
+                    {
+                        return;
+                    }
+                    enemy.TakeDamage(100f, _dir);
                     GameJuice.Burst(transform.position, new Color(1f, 0.85f, 0.3f, 1f), 14, 6.5f, 0.17f);
                     Destroy(gameObject);
                     return;

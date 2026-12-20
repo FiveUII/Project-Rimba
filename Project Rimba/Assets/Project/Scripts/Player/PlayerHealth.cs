@@ -125,6 +125,8 @@ namespace ProjectRimba.Player
                 return;
             }
 
+            if (TryGetComponent(out OrangutanController ctrl)) ctrl.TriggerExternalHitStop(0.06f);
+
             if (TryGetComponent(out Rigidbody2D rb))
             {
                 float kbX = Mathf.Abs(hitNormal.x) > 0.05f ? Mathf.Sign(hitNormal.x) * 6.5f : 0f;

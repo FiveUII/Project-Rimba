@@ -267,21 +267,7 @@ namespace ProjectRimba.Systems
             TryOpenCenterModal();
 
             if (_camFollow == null && Camera.main != null) Camera.main.TryGetComponent(out _camFollow);
-            if (_camFollow == null) return;
-
-            if (_lastUnlocked && useAfterPythonFocus)
-            {
-                _camFollow.SetTutorialFocus(afterPythonFocusPoint, afterPythonOrthoSize, focusBlend);
-            }
-            else if (useCameraFocus)
-            {
-                Vector2 focusPt = highlightTarget != null ? GetHighlightWorldPos() : focusWorldPoint;
-                _camFollow.SetTutorialFocus(focusPt, focusOrthoSize, focusBlend);
-            }
-            else
-            {
-                _camFollow.ClearTutorialFocus();
-            }
+            if (_camFollow != null) _camFollow.ClearTutorialFocus();
         }
 
         private void TryOpenCenterModal()
