@@ -1,0 +1,135 @@
+{
+  "peat_fire_anim": {
+    "frames": 4,
+    "cellSize": [
+      26,
+      26
+    ],
+    "stripSize": [
+      104,
+      26
+    ],
+    "alphaBinary": true,
+    "offPaletteColors": 0,
+    "matteQa": {
+      "key": [
+        3.0,
+        254.0,
+        0.0
+      ],
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.0655305464097024,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 300379,
+      "outer_ring_px": 7185,
+      "thresholds": {
+        "key_tolerance": 48.0,
+        "spill_threshold": 20.0,
+        "min_pocket_area": 16,
+        "opaque_alpha": 128,
+        "spill_hue_balance": 0.5
+      },
+      "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced"
+    },
+    "fxMeta": {
+      "size": null,
+      "warnings": []
+    },
+    "spillSummary": "{\"status\": \"warn\", \"check\": \"spill\", \"output\": \"C:\\\\Users\\\\favia\\\\.gemini\\\\antigravity\\\\scratch\\\\game-project\\\\art_forge\\\\fire_fx\\\\peat_fire_anim_spill\", \"metadata\": \"C:\\\\Users\\\\favia\\\\.gemini\\\\antigravity\\\\scratch\\\\game-project\\\\art_forge\\\\fire_fx\\\\peat_fire_anim_spill\\\\sheet-qc.json\", \"failed\": [], \"warnings\": [\"safe_frame\"]}"
+  },
+  "wildfire_wall_anim": {
+    "frames": 4,
+    "cellSize": [
+      80,
+      78
+    ],
+    "stripSize": [
+      320,
+      78
+    ],
+    "alphaBinary": true,
+    "offPaletteColors": 0,
+    "matteQa": {
+      "key": [
+        2.0,
+        253.0,
+        0.0
+      ],
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.07366080910777248,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 423726,
+      "outer_ring_px": 11460,
+      "thresholds": {
+        "key_tolerance": 48.0,
+        "spill_threshold": 20.0,
+        "min_pocket_area": 16,
+        "opaque_alpha": 128,
+        "spill_hue_balance": 0.5
+      },
+      "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced"
+    },
+    "fxMeta": {
+      "size": null,
+      "warnings": []
+    },
+    "spillSummary": "{\"status\": \"warn\", \"check\": \"spill\", \"output\": \"C:\\\\Users\\\\favia\\\\.gemini\\\\antigravity\\\\scratch\\\\game-project\\\\art_forge\\\\fire_fx\\\\wildfire_wall_anim_spill\", \"metadata\": \"C:\\\\Users\\\\favia\\\\.gemini\\\\antigravity\\\\scratch\\\\game-project\\\\art_forge\\\\fire_fx\\\\wildfire_wall_anim_spill\\\\sheet-qc.json\", \"failed\": [], \"warnings\": [\"safe_frame\"]}"
+  },
+  "flamethrower_jet_anim": {
+    "frames": 4,
+    "cellSize": [
+      144,
+      68
+    ],
+    "stripSize": [
+      576,
+      68
+    ],
+    "alphaBinary": true,
+    "offPaletteColors": 0,
+    "matteQa": {
+      "key": [
+        9.0,
+        254.0,
+        1.0
+      ],
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.10233058938345992,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 188536,
+      "outer_ring_px": 7134,
+      "thresholds": {
+        "key_tolerance": 48.0,
+        "spill_threshold": 20.0,
+        "min_pocket_area": 16,
+        "opaque_alpha": 128,
+        "spill_hue_balance": 0.5
+      },
+      "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced"
+    },
+    "fxMeta": {
+      "size": null,
+      "warnings": [
+        "reduction: 2.577"
+      ]
+    },
+    "spillSummary": "{\"status\": \"warn\", \"check\": \"spill\", \"output\": \"C:\\\\Users\\\\favia\\\\.gemini\\\\antigravity\\\\scratch\\\\game-project\\\\art_forge\\\\fire_fx\\\\flamethrower_jet_anim_spill\", \"metadata\": \"C:\\\\Users\\\\favia\\\\.gemini\\\\antigravity\\\\scratch\\\\game-project\\\\art_forge\\\\fire_fx\\\\flamethrower_jet_anim_spill\\\\sheet-qc.json\", \"failed\": [], \"warnings\": [\"safe_frame\"]}",
+    "nozzle": {
+      "frameWidth": 144,
+      "frameHeight": 68,
+      "tipX_px": 1.5,
+      "tipY_img_px": 2.5,
+      "pivotX": 0.01042,
+      "pivotY": 0.96324,
+      "downwardReachPx": 58.75,
+      "downwardReachWorld": 3.672,
+      "lengthWorld": 9.0
+    }
+  }
+}

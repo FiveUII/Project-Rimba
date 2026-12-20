@@ -42,6 +42,9 @@ namespace ProjectRimba.Editor
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/Warehouse/collapsed_roof_ruin.png", new Vector2(0.5f, 0f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/Warehouse/kiln_chimney_stack.png", new Vector2(0.5f, 0f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/stilt_hut.png", new Vector2(0.5f, 0f));
+            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/stilt_hut_charred.png", new Vector2(0.5f, 0f));
+            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/checkpoint_totem.png", new Vector2(0.5f, 0f));
+            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/checkpoint_flame.png", new Vector2(0.5f, 0.5f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/breakable_door.png", new Vector2(0.5f, 0.5f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/hornbill_cage.png", new Vector2(0.5f, 0f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/borneo_hornbill.png", new Vector2(0.5f, 0f));
@@ -107,6 +110,9 @@ namespace ProjectRimba.Editor
             var structBackGo = Stage1_1Builder.CreateTilemapLayer("Structure_Back_Tilemap", gridGo.transform, 0, -3);
             var structBackTm = structBackGo.GetComponent<Tilemap>();
             structBackTm.color = new Color(0.92f, 0.84f, 0.80f, 1f);
+            var wallBackGo = Stage1_1Builder.CreateTilemapLayer("Building_Wall_Tilemap", gridGo.transform, 0, -6);
+            var wallBackTm = wallBackGo.GetComponent<Tilemap>();
+            wallBackTm.color = new Color(0.68f, 0.58f, 0.54f, 1f);
             var caveBackGo = Stage1_1Builder.CreateTilemapLayer("Cave_Back_Tilemap", gridGo.transform, 0, -5);
             var caveBackTm = caveBackGo.GetComponent<Tilemap>();
             caveBackTm.color = new Color(0.30f, 0.24f, 0.25f, 1f);
@@ -138,8 +144,8 @@ namespace ProjectRimba.Editor
             pe.useOneWay = true;
             pe.surfaceArc = 160f;
 
-            PaintStage2Geometry(groundTm, oneWayTm, structBackTm, caveBackTm, foliageBackTm, tiles);
-            foreach (var tm in new[] { groundTm, oneWayTm, structBackTm, caveBackTm, foliageBackTm })
+            PaintStage2Geometry(groundTm, oneWayTm, structBackTm, wallBackTm, caveBackTm, foliageBackTm, tiles);
+            foreach (var tm in new[] { groundTm, oneWayTm, structBackTm, wallBackTm, caveBackTm, foliageBackTm })
             {
                 tm.CompressBounds();
                 tm.RefreshAllTiles();
@@ -218,10 +224,11 @@ namespace ProjectRimba.Editor
             Stage1_1Builder.PlaceClimbableCliffRoots("CliffRoot_S2_C2Exit", new Vector2(322.55f, 1.35f + HighYf), new Vector2(1.1f, 4.7f), 1);
             Stage1_1Builder.PlaceClimbableCliffRoots("CliffRoot_GateRest", new Vector2(380.55f, 1.35f + HighYf), new Vector2(1.1f, 4.7f), 1);
 
-            // --- Stilt Huts (True Side-View 160x104), Checkpoints, Hornbill Cage & Crates ---
+            // --- Stilt Huts (True Side-View 160x104, charred in Zona A1), Checkpoints, Hornbill Cage & Crates ---
             var hutSprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Environment/stilt_hut.png");
-            Stage1_1Builder.PlaceStiltHut("StiltHut_S2_A1", new Vector3(18.5f, 1.92f, 0f), hutSprite, groundLayer, flipX: false, scale: 1.0f, roofOffsetY: 5.70f, roofWidth: 8.6f);
-            Stage1_1Builder.PlaceStiltHut("StiltHut_S2_A2", new Vector3(40.5f, 1.92f, 0f), hutSprite, groundLayer, flipX: true, scale: 1.0f, roofOffsetY: 5.70f, roofWidth: 8.6f);
+            var hutCharredSprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Environment/stilt_hut_charred.png");
+            Stage1_1Builder.PlaceStiltHut("StiltHut_S2_A1", new Vector3(18.5f, 1.92f, 0f), hutCharredSprite, groundLayer, flipX: false, scale: 1.0f, roofOffsetY: 5.82f, roofWidth: 8.6f);
+            Stage1_1Builder.PlaceStiltHut("StiltHut_S2_A2", new Vector3(40.5f, 1.92f, 0f), hutCharredSprite, groundLayer, flipX: true, scale: 1.0f, roofOffsetY: 5.82f, roofWidth: 8.6f);
             Stage1_1Builder.PlaceStiltHut("StiltHut_S2_C1", new Vector3(251.0f, 2.92f + HighYf, 0f), hutSprite, groundLayer, flipX: false, scale: 1.0f, roofOffsetY: 5.70f, roofWidth: 8.6f);
 
             PlaceHornbillCage(new Vector3(351.5f, 32.875f + HighYf, 0f), enemyLayer);
@@ -231,7 +238,7 @@ namespace ProjectRimba.Editor
             Stage1_1Builder.PlaceCheckpointTotem("Checkpoint_S2_Ridge", new Vector3(286.5f, 2.94f + HighYf, 0f), protoSprites);
             Stage1_1Builder.PlaceCheckpointTotem("Checkpoint_S2_Gate", new Vector3(385.5f, 2.94f + HighYf, 0f), protoSprites);
 
-            Stage1_1Builder.PlaceBreakableCrate("Crate_S2_A2Roof", new Vector3(40.5f, 7.80f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 40f, heal: true);
+            Stage1_1Builder.PlaceBreakableCrate("Crate_S2_A2Roof", new Vector3(40.5f, 7.92f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 40f, heal: true);
             Stage1_1Builder.PlaceBreakableCrate("Crate_S2_B0", new Vector3(92.5f, 2.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
             Stage1_1Builder.PlaceBreakableCrate("Crate_S2_KilnRoof", new Vector3(136.5f, 10.82f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
             Stage1_1Builder.PlaceBreakableCrate("Crate_S2_WS2F", new Vector3(185.0f, 8.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 50f, heal: true);
@@ -258,12 +265,12 @@ namespace ProjectRimba.Editor
 
             // Rafters & BurningRafters inside Buildings 1, 2 (Kiln & Collapsed Ruin), Menara Pantau Api (3A), Benteng (3B)
             Stage1_1Builder.PlaceWarehouseRafterGrapple("Rafter_Bldg1", new Vector3(61.5f, 8.6f, 0f), grabLayer, protoSprites, new Vector3(-0.9f, 2.8f, 0f), roofY: 12.0f);
-            Stage1_1Builder.PlaceWarehouseRafterGrapple("Rafter_Kiln_Entry", new Vector3(145.0f, 7.6f, 0f), grabLayer, protoSprites, Vector3.zero, roofY: 10.2f);
+            Stage1_1Builder.PlaceWarehouseRafterGrapple("Rafter_Kiln_Entry", new Vector3(145.0f, 7.6f, 0f), grabLayer, protoSprites, Vector3.zero, roofY: 10.6f);
             PlaceBurningRafterGrapple("BurningRafter_Ruin_1", new Vector3(157.5f, 11.2f, 0f), grabLayer, protoSprites, emberGlowSprite, roofY: 14.0f);
             PlaceBurningRafterGrapple("BurningRafter_Ruin_2", new Vector3(171.5f, 11.2f, 0f), grabLayer, protoSprites, emberGlowSprite, roofY: 14.0f);
 
             Stage1_1Builder.PlaceWarehouseRafterGrapple("Rafter_Tower_Low", new Vector3(347.5f, 11.0f + HighYf, 0f), grabLayer, protoSprites, Vector3.zero, roofY: 12.6f + HighYf);
-            Stage1_1Builder.PlaceWarehouseRafterGrapple("Rafter_Tower_Mid", new Vector3(359.5f, 25.8f + HighYf, 0f), grabLayer, protoSprites, Vector3.zero, roofY: 27.2f + HighYf);
+            Stage1_1Builder.PlaceWarehouseRafterGrapple("Rafter_Tower_Mid", new Vector3(359.5f, 25.8f + HighYf, 0f), grabLayer, protoSprites, Vector3.zero, roofY: 27.5f + HighYf);
             PlaceBurningRafterGrapple("BurningRafter_Tower_Top", new Vector3(347.5f, 30.8f + HighYf, 0f), grabLayer, protoSprites, emberGlowSprite, roofY: 32.6f + HighYf);
 
             PlaceBurningRafterGrapple("BurningRafter_D1", new Vector3(402.5f, 9.6f + HighYf, 0f), grabLayer, protoSprites, emberGlowSprite, roofY: 14.0f + HighYf);
@@ -294,17 +301,17 @@ namespace ProjectRimba.Editor
             Stage1_1Builder.PlaceCrumblingPlatform("Crumble_S2_C2_2", new Vector3(305.5f, 3.79f + HighYf, 0f), 3, plankSprite, groundLayer);
             Stage1_1Builder.PlaceCrumblingPlatform("Crumble_S2_C2_3", new Vector3(314.5f, 2.79f + HighYf, 0f), 3, plankSprite, groundLayer);
 
-            var peatFireSprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Environment/peat_fire.png");
-            PlacePeatFireCluster("PeatFire_Bldg2_Collapse_L", 154, 161, 0f, peatFireSprite);
-            PlacePeatFireCluster("PeatFire_Bldg2_Collapse_R", 167, 175, 0f, peatFireSprite);
-            PlacePeatFireCluster("PeatFire_S2_Cave", 207, 209, 2f, peatFireSprite);
-            PlacePeatFireCluster("PeatFire_C1", 223, 243, HighYf, peatFireSprite);
-            PlacePeatFireCluster("PeatFire_C2", 259, 282, HighYf, peatFireSprite);
-            PlacePeatFireCluster("PeatFire_C3", 293, 322, HighYf, peatFireSprite);
-            PlacePeatFireCluster("PeatFire_D0_TowerMoat", 370, 380, HighYf, peatFireSprite);
+            var peatFireFrames = Stage1_1Builder.SliceHorizontalAnimStrip(ArtRoot + "/FX/peat_fire_anim.png", 4, new Vector2(0.5f, 0f), "peat_fire_");
+            PlacePeatFireCluster("PeatFire_Bldg2_Collapse_L", 154, 161, 0f, peatFireFrames);
+            PlacePeatFireCluster("PeatFire_Bldg2_Collapse_R", 167, 175, 0f, peatFireFrames);
+            PlacePeatFireCluster("PeatFire_S2_Cave", 207, 209, 2f, peatFireFrames);
+            PlacePeatFireCluster("PeatFire_C1", 223, 243, HighYf, peatFireFrames);
+            PlacePeatFireCluster("PeatFire_C2", 259, 282, HighYf, peatFireFrames);
+            PlacePeatFireCluster("PeatFire_C3", 293, 322, HighYf, peatFireFrames);
+            PlacePeatFireCluster("PeatFire_D0_TowerMoat", 370, 380, HighYf, peatFireFrames);
 
             // --- Enemies (Pelempar Kayu Bakar, ChainsawLogger, AxeLogger) ---
-            var torchA1 = PlaceTorchLogger("TorchLogger_S2_A1", new Vector3(18.5f, 7.80f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.6f, torchFrames[0], torchCtrl);
+            var torchA1 = PlaceTorchLogger("TorchLogger_S2_A1", new Vector3(18.5f, 7.92f, 0f), enemyLayer, heroGo.transform, fireProjPrefab, patrolRange: 1.6f, torchFrames[0], torchCtrl);
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_A1", new Vector3(28.5f, 2f, 0f), "axe_logger_v1", loggerAnims["axe_logger_v1"], enemyLayer, heroGo.transform, axeProjPrefab, 2.0f);
             Stage1_1Builder.PlaceAxeLogger("AxeLogger_S2_A2", new Vector3(49.5f, 2f, 0f), "axe_logger_v2_charcoal", loggerAnims["axe_logger_v2_charcoal"], enemyLayer, heroGo.transform, axeProjPrefab, 1.8f);
 
@@ -411,7 +418,7 @@ namespace ProjectRimba.Editor
             Debug.Log("[Stage1_2Builder] Built and saved Stage_1_2.unity (446 tiles, 36-tile open-lattice fire lookout tower + giant log barricade + Hornbill Double Jump) successfully.");
         }
 
-        private static void PaintStage2Geometry(Tilemap ground, Tilemap oneWay, Tilemap structBack, Tilemap caveBack, Tilemap foliageBack, Dictionary<string, Tile> t)
+        private static void PaintStage2Geometry(Tilemap ground, Tilemap oneWay, Tilemap structBack, Tilemap wallBack, Tilemap caveBack, Tilemap foliageBack, Dictionary<string, Tile> t)
         {
             static bool SkipFloorFoliage(int x)
             {
@@ -448,15 +455,25 @@ namespace ProjectRimba.Editor
                 for (int x = xStart + 1; x <= xEnd - 1; x++) structBack.SetTile(new Vector3Int(x, roofY - 1, 0), t["deck_under_beam"]);
             }
 
-            void PaintEnclosedWindows(int xStart, int xEnd, int yBot, int yTop, int winY, params int[] winXs)
+            void PaintWallBack(int xStart, int xEnd, int yBot, int yTop, params (int winY, int[] winXs)[] windowRows)
             {
-                var winSet = new HashSet<int>(winXs);
+                var winLookup = new Dictionary<int, HashSet<int>>();
+                foreach (var (winY, winXs) in windowRows)
+                {
+                    if (!winLookup.TryGetValue(winY, out var set))
+                    {
+                        set = new HashSet<int>();
+                        winLookup[winY] = set;
+                    }
+                    foreach (int wx in winXs) set.Add(wx);
+                }
+
                 for (int x = xStart; x <= xEnd; x++)
                 {
                     for (int y = yBot; y <= yTop; y++)
                     {
-                        bool isWin = y == winY && winSet.Contains(x);
-                        structBack.SetTile(new Vector3Int(x, y, 0), t[isWin ? "house_bg_window" : "house_bg_wall"]);
+                        bool isWin = winLookup.TryGetValue(y, out var set) && set.Contains(x);
+                        wallBack.SetTile(new Vector3Int(x, y, 0), t[isWin ? "house_bg_window" : "house_bg_wall"]);
                     }
                 }
             }
@@ -472,16 +489,13 @@ namespace ProjectRimba.Editor
             for (int y = 5; y <= 11; y++)
             {
                 ground.SetTile(new Vector3Int(58, y, 0), t["wood_wall_mid"]);
-                ground.SetTile(new Vector3Int(77, y, 0), t["wood_wall_mid"]);
             }
             for (int x = 62; x <= 72; x++) oneWay.SetTile(new Vector3Int(x, 6, 0), t["wood_stair_plank"]);
             for (int x = 60; x <= 61; x++) oneWay.SetTile(new Vector3Int(x, 4, 0), t["wood_stair_plank"]);
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 60, 61, 4, 2, groundedBase: true, addVines: false);
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 62, 72, 6, 2, groundedBase: true, addVines: false);
-            structBack.SetTile(new Vector3Int(77, 2, 0), t["stilt_post_base"]);
-            for (int y = 3; y <= 11; y++) structBack.SetTile(new Vector3Int(77, y, 0), t["stilt_post"]);
-            PaintOpenTrussFramework(12, 2, new[] { 59, 64, 70, 76 }, 58, 77);
-            PaintEnclosedWindows(63, 71, 7, 11, 9, 65, 69);
+            PaintOpenTrussFramework(12, 2, new[] { 59, 65, 71, 77 }, 58, 77);
+            PaintWallBack(59, 76, 2, 11, (4, new[] { 63, 72 }), (9, new[] { 65, 69, 73 }));
 
             // 3. Zona B0 Elevated Terrace & Chainsaw Corridor (87..115, topY = 2 -> surface 3.0) + Chasm (116..121)
             for (int x = 87; x <= 115; x++) FillColumn(x, 2, x == 87 ? "top_left_corner" : x == 115 ? "top_right_corner" : null);
@@ -497,25 +511,20 @@ namespace ProjectRimba.Editor
                 ground.SetTile(new Vector3Int(122, y, 0), t["wall_left"]);
                 ground.SetTile(new Vector3Int(153, y, 0), t["wall_right"]);
             }
-            for (int y = 6; y <= 9; y++)
-            {
-                ground.SetTile(new Vector3Int(126, y, 0), t["wood_wall_mid"]);
-                ground.SetTile(new Vector3Int(151, y, 0), t["wood_wall_mid"]);
-            }
+            // Cohesive Kiln Shed roof (y = 15) + Left exterior wall flush to roof + kiln right partition + clean walkway
+            for (int x = 126; x <= 153; x++) ground.SetTile(new Vector3Int(x, 15, 0), t["wood_deck"]);
+            for (int y = 6; y <= 14; y++) ground.SetTile(new Vector3Int(126, y, 0), t["wood_wall_mid"]);
+            for (int y = 6; y <= 9; y++) ground.SetTile(new Vector3Int(151, y, 0), t["wood_wall_mid"]);
             for (int x = 128; x <= 130; x++) oneWay.SetTile(new Vector3Int(x, 5, 0), t["wood_stair_plank"]);
             for (int x = 131; x <= 133; x++) oneWay.SetTile(new Vector3Int(x, 8, 0), t["wood_stair_plank"]);
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 128, 130, 5, 3, groundedBase: true, addVines: false);
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 131, 133, 8, 3, groundedBase: true, addVines: false);
-            for (int x = 134; x <= 150; x++)
+            for (int x = 134; x <= 151; x++)
             {
                 oneWay.SetTile(new Vector3Int(x, 10, 0), t["wood_stair_plank"]);
-                structBack.SetTile(new Vector3Int(x, 9, 0), t["deck_under_beam"]);
             }
-            foreach (int px in new[] { 127, 134, 150 })
-            {
-                structBack.SetTile(new Vector3Int(px, 3, 0), t["stilt_post_base"]);
-                for (int y = 4; y <= 9; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
-            }
+            PaintOpenTrussFramework(15, 3, new[] { 127, 134, 150, 153 }, 126, 153);
+            PaintWallBack(127, 152, 3, 14, (12, new[] { 130, 138, 146 }));
 
             // Seksi 2: Tengah Ambruk Langit Terbuka (x = 154..175) — Fire pits + Pier (162..166) + Grounded Crane Gantry (y = 14)
             for (int x = 154; x <= 161; x++) FillColumn(x, -1, null);
@@ -529,11 +538,13 @@ namespace ProjectRimba.Editor
             foliageBack.SetTile(new Vector3Int(161, 2, 0), t["cliff_root_top_l"]);
 
             for (int x = 167; x <= 175; x++) FillColumn(x, -1, null);
-            for (int x = 153; x <= 176; x++) structBack.SetTile(new Vector3Int(x, 14, 0), t["deck_under_beam"]);
-            foreach (int px in new[] { 153, 162, 166, 176 })
+            for (int x = 154; x <= 176; x++) structBack.SetTile(new Vector3Int(x, 14, 0), t["wood_deck"]);
+            foreach (int px in new[] { 162, 166, 176 })
             {
                 structBack.SetTile(new Vector3Int(px, 3, 0), t["stilt_post_base"]);
                 for (int y = 4; y <= 13; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
+                if (px - 1 >= 154) structBack.SetTile(new Vector3Int(px - 1, 13, 0), t["stilt_brace_l"]);
+                if (px + 1 <= 176) structBack.SetTile(new Vector3Int(px + 1, 13, 0), t["stilt_brace_r"]);
             }
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 156, 158, 2, 0, groundedBase: true, addVines: true);
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 170, 172, 2, 0, groundedBase: true, addVines: true);
@@ -588,7 +599,7 @@ namespace ProjectRimba.Editor
 
             for (int x = 177; x <= 200; x++) ground.SetTile(new Vector3Int(x, 14, 0), t["wood_deck"]);
             for (int y = 3; y <= 8; y++) ground.SetTile(new Vector3Int(200, y, 0), t["wood_wall_mid"]);
-            for (int y = 12; y <= 13; y++) ground.SetTile(new Vector3Int(200, y, 0), t["wood_wall_mid"]);
+            for (int y = 9; y <= 13; y++) structBack.SetTile(new Vector3Int(200, y, 0), t["stilt_post"]);
             for (int x = 178; x <= 183; x++) oneWay.SetTile(new Vector3Int(x, 8, 0), t["wood_stair_plank"]);
             for (int x = 184; x <= 199; x++) ground.SetTile(new Vector3Int(x, 8, 0), t["wood_deck"]); // 2F Dry-Kiln Loft
             for (int x = 178; x <= 180; x++) oneWay.SetTile(new Vector3Int(x, 5, 0), t["wood_stair_plank"]);
@@ -596,7 +607,7 @@ namespace ProjectRimba.Editor
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 178, 180, 5, 3, groundedBase: true, addVines: false);
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 181, 183, 7, 3, groundedBase: true, addVines: false);
             PaintOpenTrussFramework(14, 3, new[] { 178, 185, 192, 199 }, 177, 200);
-            PaintEnclosedWindows(185, 199, 9, 13, 11, 188, 193, 197);
+            PaintWallBack(178, 199, 3, 13, (6, new[] { 188, 195 }), (11, new[] { 181, 188, 193, 197 }));
 
             // 5. Zona C1 Peat Pit 1 (223..243), Mid-Island (244..258), Peat Pit 2 (259..282) [elevated +HighY]
             for (int x = 223; x <= 243; x++) FillColumn(x, -1 + HighY, null);
@@ -697,7 +708,7 @@ namespace ProjectRimba.Editor
                 for (int y = 33 + HighY; y <= 37 + HighY; y++)
                 {
                     bool isPanoramicWindow = (y == 35 + HighY || y == 36 + HighY) && x >= 348 && x <= 358;
-                    structBack.SetTile(new Vector3Int(x, y, 0), t[isPanoramicWindow ? "house_bg_window" : "house_bg_wall"]);
+                    wallBack.SetTile(new Vector3Int(x, y, 0), t[isPanoramicWindow ? "house_bg_window" : "house_bg_wall"]);
                 }
             }
             for (int x = 344; x <= 363; x++) ground.SetTile(new Vector3Int(x, 38 + HighY, 0), t["wood_deck"]); // Overhanging Summit Roof
@@ -717,16 +728,16 @@ namespace ProjectRimba.Editor
             for (int y = 6 + HighY; y <= 13 + HighY; y++)
             {
                 ground.SetTile(new Vector3Int(392, y, 0), t["wood_wall_mid"]);
-                ground.SetTile(new Vector3Int(431, y, 0), t["wood_wall_mid"]);
             }
             for (int x = 414; x <= 428; x++) oneWay.SetTile(new Vector3Int(x, 6 + HighY, 0), t["wood_stair_plank"]);
             for (int x = 411; x <= 412; x++) oneWay.SetTile(new Vector3Int(x, 4 + HighY, 0), t["wood_stair_plank"]);
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 411, 412, 4 + HighY, 3 + HighY, groundedBase: true, addVines: false);
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 414, 428, 6 + HighY, 3 + HighY, groundedBase: true, addVines: true);
-            structBack.SetTile(new Vector3Int(431, 3 + HighY, 0), t["stilt_post_base"]);
-            for (int y = 4 + HighY; y <= 13 + HighY; y++) structBack.SetTile(new Vector3Int(431, y, 0), t["stilt_post"]);
-            PaintOpenTrussFramework(14 + HighY, 3 + HighY, new[] { 393, 401, 410, 419, 430 }, 392, 431);
-            PaintEnclosedWindows(415, 428, 7 + HighY, 12 + HighY, 9 + HighY, 418, 422, 426);
+            PaintOpenTrussFramework(14 + HighY, 3 + HighY, new[] { 393, 398, 406, 414, 422, 431 }, 392, 431);
+            PaintWallBack(393, 430, 3 + HighY, 13 + HighY,
+                (6 + HighY, new[] { 397, 405, 421 }),
+                (9 + HighY, new[] { 418, 422, 426 }),
+                (10 + HighY, new[] { 397, 405 }));
         }
 
         private static void PlaceStage2BuildingDecor(Dictionary<string, Sprite> sprites, int groundLayer)
@@ -772,6 +783,7 @@ namespace ProjectRimba.Editor
             }
 
             AddRoofTrussSpan(60, 76, 12.0f);
+            AddRoofTrussSpan(128, 152, 15.0f);
             AddRoofTrussSpan(179, 199, 14.0f);
             AddRoofTrussSpan(346, 362, 38.0f + HighYf);
             AddRoofTrussSpan(394, 430, 14.0f + HighYf);
@@ -787,9 +799,9 @@ namespace ProjectRimba.Editor
                 sr.flipX = flip;
                 sr.sortingOrder = order;
             }
-            AddBuildingPiece("Kiln_Dome_Seksi1", "charcoal_kiln_dome", new Vector3(141.0f, 2.94f, 0f), -4);
-            AddBuildingPiece("Collapsed_Roof_L", "collapsed_roof_ruin", new Vector3(153.5f, 8.8f, 0f), -2, false);
-            AddBuildingPiece("Collapsed_Roof_R", "collapsed_roof_ruin", new Vector3(175.5f, 10.5f, 0f), -2, true);
+            AddBuildingPiece("Kiln_Dome_Seksi1", "charcoal_kiln_dome", new Vector3(141.0f, 2.94f, 0f), -5);
+            AddBuildingPiece("Collapsed_Roof_L", "collapsed_roof_ruin", new Vector3(155.9f, 13.0f, 0f), -2, false);
+            AddBuildingPiece("Collapsed_Roof_R", "collapsed_roof_ruin", new Vector3(174.2f, 12.1f, 0f), -2, true);
             AddBuildingPiece("Kiln_Chimney_Stack", "kiln_chimney_stack", new Vector3(193.0f, 14.8f, 0f), -2);
 
             // Real-world Open-Lattice X-Bracing + Diagonal Switchback Stair Stringers + Balcony Guardrails
@@ -885,10 +897,10 @@ namespace ProjectRimba.Editor
             cc.isTrigger = true;
             cc.radius = 0.72f;
 
-            if (protoSprites.TryGetValue("proto_rafter_chain", out var chainSpr) && chainSpr != null && roofY > worldPos.y + 0.45f)
+            if (protoSprites.TryGetValue("proto_rafter_chain", out var chainSpr) && chainSpr != null && roofY > worldPos.y + 0.35f)
             {
-                float topY = roofY;
-                float botY = worldPos.y + 0.45f;
+                float topY = roofY + 0.25f;
+                float botY = worldPos.y + 0.35f;
                 float chainH = Mathf.Max(0.4f, topY - botY);
                 var chainGo = new GameObject("HangerChain");
                 chainGo.transform.SetParent(node.transform, false);
@@ -897,7 +909,7 @@ namespace ProjectRimba.Editor
                 var csr = chainGo.AddComponent<SpriteRenderer>();
                 csr.sprite = chainSpr;
                 csr.color = new Color(1f, 0.72f, 0.52f, 1f);
-                csr.sortingOrder = 2;
+                csr.sortingOrder = -4;
             }
 
             var glowGo = new GameObject("EmberGlow");
@@ -953,8 +965,10 @@ namespace ProjectRimba.Editor
             }
         }
 
-        internal static void PlacePeatFireCluster(string name, int xStart, int xEnd, float y, Sprite fireSprite)
+        internal static void PlacePeatFireCluster(string name, int xStart, int xEnd, float y, Sprite[] fireFrames)
         {
+            if (fireFrames == null || fireFrames.Length == 0) return;
+
             var parent = new GameObject(name);
             parent.transform.position = new Vector3(xStart, y, 0f);
             for (int x = xStart; x <= xEnd; x++)
@@ -963,14 +977,14 @@ namespace ProjectRimba.Editor
                 fire.transform.SetParent(parent.transform, false);
                 fire.transform.position = new Vector3(x + 0.5f, y, 0f);
                 var sr = fire.AddComponent<SpriteRenderer>();
-                sr.sprite = fireSprite;
+                sr.sprite = fireFrames[Mathf.Abs(x) % fireFrames.Length];
                 sr.flipX = (x % 2 == 0);
                 sr.sortingOrder = 3;
 
                 var box = fire.AddComponent<BoxCollider2D>();
                 box.isTrigger = true;
-                box.offset = new Vector2(0f, 0.35f);
-                box.size = new Vector2(0.95f, 0.65f);
+                box.offset = new Vector2(0f, 0.42f);
+                box.size = new Vector2(0.95f, 0.80f);
 
                 var hz = fire.AddComponent<Hazard>();
                 var soHz = new SerializedObject(hz);
@@ -978,6 +992,13 @@ namespace ProjectRimba.Editor
                 soHz.FindProperty("inflictBurn").boolValue = true;
                 soHz.FindProperty("allowPogo").boolValue = false;
                 soHz.FindProperty("enableFireFlicker").boolValue = true;
+                var framesProp = soHz.FindProperty("fireAnimFrames");
+                framesProp.arraySize = fireFrames.Length;
+                for (int f = 0; f < fireFrames.Length; f++)
+                {
+                    framesProp.GetArrayElementAtIndex(f).objectReferenceValue = fireFrames[f];
+                }
+                soHz.FindProperty("fireAnimFps").floatValue = 10f;
                 soHz.ApplyModifiedPropertiesWithoutUndo();
             }
         }

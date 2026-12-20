@@ -45,6 +45,8 @@ namespace ProjectRimba.Enemy
         [SerializeField] private GameObject aerosolBombPrefab;
         [SerializeField] private Sprite firePoolSprite;
         [SerializeField] private Sprite jetGlowSprite;
+        [SerializeField] private Sprite[] firePoolAnimFrames;
+        [SerializeField] private Sprite[] jetAnimFrames;
 
         [Header("UI & Flow")]
         [SerializeField] private GameObject bossHudRoot;
@@ -60,6 +62,8 @@ namespace ProjectRimba.Enemy
         public event Action OnDefeated;
 
         private const float StaggerDamageThreshold = 170f;
+        private const int TelegraphArcSegments = 10;
+        private const float AimLockBeforeFire = 0.22f;
         private State _state = State.Dormant;
         private Vector3 _spawnPos;
         private float _currentHp;
@@ -91,12 +95,16 @@ namespace ProjectRimba.Enemy
         private GameObject _jetRig;
         private SpriteRenderer[] _jetFlames;
         private GameObject _phase3EdgeFiresRoot;
+        private LineRenderer _telegraphLine;
+        private Vector2 _lockedBombVelocity;
 
         private static readonly Color TelegraphAmber = new Color(1f, 0.847f, 0.459f, 1f);
         private static readonly Color CanopyMagenta = new Color(1f, 0.42f, 0.17f, 1f);
         private static readonly Color ReloadGray = new Color(0.68f, 0.72f, 0.76f, 1f);
         private static readonly Color StaggerGold = new Color(1f, 0.90f, 0.50f, 1f);
         private static readonly Color OverheatTint = new Color(1f, 0.72f, 0.54f, 1f);
+        private static readonly Color JetTelegraphLineColor = new Color(1f, 0.36f, 0.16f, 0.85f);
+        private static readonly Color BombTelegraphLineColor = new Color(1f, 0.52f, 0.18f, 0.85f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -128,10 +136,16 @@ namespace ProjectRimba.Enemy
             _playerLayer = LayerMask.NameToLayer("PlayerBody");
 
             BuildAerosolJetRig();
+            BuildTelegraphLine();
             if (entryGate != null) entryGate.SetActive(false);
             if (bossHudRoot != null) bossHudRoot.SetActive(false);
             if (bossNameText != null) bossNameText.text = "MANDOR KALENG API";
             BgmManager.StopBossThemeToChase();
+        }
+
+        private void OnDisable()
+        {
+            HideTelegraphLine();
         }
 
         private void OnDestroy()
@@ -139,22 +153,55 @@ namespace ProjectRimba.Enemy
             if (ActiveInstance == this) ActiveInstance = null;
         }
 
+        private void BuildTelegraphLine()
+        {
+            var lineObj = new GameObject("BossTelegraph_Line");
+            lineObj.transform.SetParent(transform, false);
+            _telegraphLine = lineObj.AddComponent<LineRenderer>();
+            _telegraphLine.useWorldSpace = true;
+            _telegraphLine.sortingOrder = 11;
+            _telegraphLine.material = new Material(Shader.Find("Sprites/Default"));
+            _telegraphLine.enabled = false;
+        }
+
+        private void HideTelegraphLine()
+        {
+            if (_telegraphLine != null) _telegraphLine.enabled = false;
+        }
+
         private void BuildAerosolJetRig()
         {
             _jetRig = new GameObject("AerosolJet_Rig");
             _jetRig.transform.SetParent(transform, false);
-            _jetFlames = new SpriteRenderer[5];
-            for (int i = 0; i < 5; i++)
+            bool hasJetAnim = jetAnimFrames != null && jetAnimFrames.Length > 0;
+            if (hasJetAnim)
             {
-                var f = new GameObject($"JetFlame_{i}");
+                _jetFlames = new SpriteRenderer[1];
+                var f = new GameObject("JetFlame_Main");
                 f.transform.SetParent(_jetRig.transform, false);
-                f.transform.localPosition = new Vector3((i + 1) * 1.75f, 2.15f, 0f);
-                f.transform.localScale = new Vector3(1.55f + i * 0.18f, 1.45f + i * 0.2f, 1f);
+                f.transform.localPosition = new Vector3(1.88f, 3.98f, 0f);
+                f.transform.localScale = Vector3.one;
                 var sr = f.AddComponent<SpriteRenderer>();
-                sr.sprite = firePoolSprite != null ? firePoolSprite : jetGlowSprite;
-                sr.sortingOrder = 11;
-                sr.color = new Color(1f, 0.65f, 0.25f, 0.95f);
-                _jetFlames[i] = sr;
+                sr.sprite = jetAnimFrames[0];
+                sr.sortingOrder = 8;
+                sr.color = Color.white;
+                _jetFlames[0] = sr;
+            }
+            else
+            {
+                _jetFlames = new SpriteRenderer[5];
+                for (int i = 0; i < 5; i++)
+                {
+                    var f = new GameObject($"JetFlame_{i}");
+                    f.transform.SetParent(_jetRig.transform, false);
+                    f.transform.localPosition = new Vector3((i + 1) * 1.75f, 2.15f, 0f);
+                    f.transform.localScale = new Vector3(1.55f + i * 0.18f, 1.45f + i * 0.2f, 1f);
+                    var sr = f.AddComponent<SpriteRenderer>();
+                    sr.sprite = firePoolSprite != null ? firePoolSprite : jetGlowSprite;
+                    sr.sortingOrder = 11;
+                    sr.color = new Color(1f, 0.65f, 0.25f, 0.95f);
+                    _jetFlames[i] = sr;
+                }
             }
             _jetRig.SetActive(false);
         }
@@ -187,6 +234,7 @@ namespace ProjectRimba.Enemy
                 _sprite.color = _baseColor;
             }
             if (_jetRig != null) _jetRig.SetActive(false);
+            HideTelegraphLine();
             if (_phase3EdgeFiresRoot != null) _phase3EdgeFiresRoot.SetActive(false);
             ClearArenaProjectilesAndPools();
             if (entryGate != null) entryGate.SetActive(false);
@@ -427,16 +475,21 @@ namespace ProjectRimba.Enemy
 
         private void StartJetAttack(bool isWalkSweep, float durationTelegraph)
         {
+            FacePlayer();
             _state = isWalkSweep ? State.WalkJetSweepTelegraph : State.AerosolJetTelegraph;
             _stateTimer = durationTelegraph;
+            UpdateJetTelegraphLine();
             GameJuice.Play(SfxId.BossJetCharge, 0.85f, 0.02f);
         }
 
         private void StartBombAttack(bool isTripleVolley, float durationTelegraph)
         {
+            FacePlayer();
             _isTripleVolley = isTripleVolley;
             _state = State.AerosolBombTelegraph;
             _stateTimer = durationTelegraph;
+            _lockedBombVelocity = ComputeBombVelocity(GetBombOrigin(), 0f);
+            UpdateBombTelegraphArc();
             GameJuice.Play(SfxId.BossCanAlert, 0.84f, 0.02f);
         }
 
@@ -456,6 +509,11 @@ namespace ProjectRimba.Enemy
         private void UpdateJetTelegraph(bool isWalkSweep)
         {
             _stateTimer -= Time.deltaTime;
+            if (_stateTimer > AimLockBeforeFire)
+            {
+                FacePlayer();
+            }
+            UpdateJetTelegraphLine();
             if (_sprite != null && _hitFlashRoutine == null)
             {
                 _sprite.color = isWalkSweep ? CanopyMagenta : TelegraphAmber;
@@ -463,6 +521,7 @@ namespace ProjectRimba.Enemy
             }
             if (_stateTimer <= 0f)
             {
+                HideTelegraphLine();
                 if (_sprite != null)
                 {
                     _sprite.transform.localPosition = _visualOrigin;
@@ -483,21 +542,28 @@ namespace ProjectRimba.Enemy
         private void UpdateJetActive(bool isWalkSweep)
         {
             _stateTimer -= Time.deltaTime;
-            if (isWalkSweep)
-            {
-                float sweepSpeed = _phase >= 3 ? 5.2f : 4.6f;
-                float nextX = Mathf.Clamp(transform.position.x + _facingDir * sweepSpeed * Time.deltaTime, EffectiveMinX(), EffectiveMaxX());
-                if (Mathf.Abs(nextX - transform.position.x) > 0.0001f) _moveSpeedAbs = sweepSpeed;
-                transform.position = new Vector3(nextX, transform.position.y, transform.position.z);
-            }
+            _moveSpeedAbs = 0f;
 
             if (_jetFlames != null)
             {
+                bool hasJetAnim = jetAnimFrames != null && jetAnimFrames.Length > 0;
+                int baseFrame = hasJetAnim ? Mathf.FloorToInt(Time.time * 12f) % jetAnimFrames.Length : 0;
+                if (baseFrame < 0) baseFrame += jetAnimFrames.Length;
+
                 for (int i = 0; i < _jetFlames.Length; i++)
                 {
                     if (_jetFlames[i] == null) continue;
-                    float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * 24f + i);
-                    _jetFlames[i].color = Color.Lerp(new Color(1f, 0.45f, 0.18f, 0.9f), TelegraphAmber, wave);
+                    if (hasJetAnim)
+                    {
+                        _jetFlames[i].sprite = jetAnimFrames[(baseFrame + i) % jetAnimFrames.Length];
+                        float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * 20f + i);
+                        _jetFlames[i].color = Color.Lerp(new Color(1f, 0.96f, 0.92f, 1f), Color.white, wave);
+                    }
+                    else
+                    {
+                        float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * 24f + i);
+                        _jetFlames[i].color = Color.Lerp(new Color(1f, 0.45f, 0.18f, 0.9f), TelegraphAmber, wave);
+                    }
                 }
             }
 
@@ -505,8 +571,8 @@ namespace ProjectRimba.Enemy
             if (_jetDmgTimer <= 0f && _playerLayer >= 0)
             {
                 _jetDmgTimer = 0.22f;
-                Vector2 boxCenter = (Vector2)transform.position + new Vector2(_facingDir * 5.0f, 2.15f);
-                Collider2D hit = Physics2D.OverlapBox(boxCenter, new Vector2(9.5f, 2.5f), 0f, 1 << _playerLayer);
+                Vector2 boxCenter = (Vector2)transform.position + new Vector2(_facingDir * 6.0f, 2.35f);
+                Collider2D hit = Physics2D.OverlapBox(boxCenter, new Vector2(8.8f, 2.7f), 0f, 1 << _playerLayer);
                 if (hit != null && hit.TryGetComponent(out PlayerHealth ph) && ph.CurrentSegments > 0)
                 {
                     ph.TakeDamage(1f, new Vector2(_facingDir, 0.25f).normalized);
@@ -532,6 +598,12 @@ namespace ProjectRimba.Enemy
         private void UpdateBombTelegraph()
         {
             _stateTimer -= Time.deltaTime;
+            if (_stateTimer > AimLockBeforeFire)
+            {
+                FacePlayer();
+                _lockedBombVelocity = ComputeBombVelocity(GetBombOrigin(), 0f);
+            }
+            UpdateBombTelegraphArc();
             if (_sprite != null && _hitFlashRoutine == null)
             {
                 float shakeY = Mathf.Sin(Time.time * 48f) * 0.08f;
@@ -540,6 +612,7 @@ namespace ProjectRimba.Enemy
             }
             if (_stateTimer <= 0f)
             {
+                HideTelegraphLine();
                 if (_sprite != null)
                 {
                     _sprite.transform.localPosition = _visualOrigin;
@@ -612,22 +685,82 @@ namespace ProjectRimba.Enemy
             GameJuice.Play(SfxId.EnTorchThrow, 0.72f, 0.03f);
         }
 
+        private Vector2 GetBombOrigin()
+        {
+            return (Vector2)transform.position + new Vector2(_facingDir * 1.3f, 2.9f);
+        }
+
+        private Vector2 ComputeBombVelocity(Vector2 origin, float offsetX)
+        {
+            if (playerTransform == null) return new Vector2(_facingDir * 7f, 6f);
+            float gravity = Physics2D.gravity.y * 1.5f;
+            Vector2 target = (Vector2)playerTransform.position + new Vector2(offsetX, 0.6f);
+            target.x = Mathf.Clamp(target.x, EffectiveMinX() + 0.5f, EffectiveMaxX() - 0.5f);
+            Vector2 delta = target - origin;
+            float t = Mathf.Clamp(delta.magnitude / 10.5f, 0.65f, 1.25f);
+            return new Vector2(delta.x / t, (delta.y - 0.5f * gravity * t * t) / t);
+        }
+
+        private void UpdateJetTelegraphLine()
+        {
+            if (_telegraphLine == null) return;
+            Vector2 start = (Vector2)transform.position + new Vector2(_facingDir * 1.88f, 3.98f);
+            Vector2 end = (Vector2)transform.position + new Vector2(_facingDir * 10.2f, 1.45f);
+
+            bool locked = _stateTimer <= AimLockBeforeFire;
+            Color c = locked
+                ? Color.Lerp(JetTelegraphLineColor, Color.white, 0.45f + 0.35f * Mathf.Sin(Time.time * 28f))
+                : JetTelegraphLineColor;
+
+            _telegraphLine.enabled = true;
+            _telegraphLine.positionCount = 2;
+            _telegraphLine.startWidth = 0.10f;
+            _telegraphLine.endWidth = 0.32f;
+            _telegraphLine.startColor = c;
+            _telegraphLine.endColor = new Color(c.r, c.g, c.b, 0.18f);
+            _telegraphLine.SetPosition(0, new Vector3(start.x, start.y, 0f));
+            _telegraphLine.SetPosition(1, new Vector3(end.x, end.y, 0f));
+        }
+
+        private void UpdateBombTelegraphArc()
+        {
+            if (_telegraphLine == null) return;
+            Vector2 origin = GetBombOrigin();
+            float gravity = Physics2D.gravity.y * 1.5f;
+            const float previewTime = 0.72f;
+
+            bool locked = _stateTimer <= AimLockBeforeFire;
+            Color c = locked
+                ? Color.Lerp(BombTelegraphLineColor, Color.white, 0.45f + 0.35f * Mathf.Sin(Time.time * 28f))
+                : BombTelegraphLineColor;
+
+            _telegraphLine.enabled = true;
+            _telegraphLine.positionCount = TelegraphArcSegments;
+            _telegraphLine.startWidth = 0.09f;
+            _telegraphLine.endWidth = 0.03f;
+            _telegraphLine.startColor = c;
+            _telegraphLine.endColor = new Color(c.r, c.g, c.b, 0.15f);
+
+            for (int i = 0; i < TelegraphArcSegments; i++)
+            {
+                float t = (i / (float)(TelegraphArcSegments - 1)) * previewTime;
+                Vector2 pt = origin + _lockedBombVelocity * t + new Vector2(0f, 0.5f * gravity * t * t);
+                _telegraphLine.SetPosition(i, new Vector3(pt.x, pt.y, 0f));
+            }
+        }
+
         private void SpawnBombTowardOffset(float offsetX, bool isShinyParryCan)
         {
             if (aerosolBombPrefab == null || playerTransform == null) return;
-            Vector3 origin = transform.position + new Vector3(_facingDir * 1.3f, 2.9f, 0f);
-            float gravity = Physics2D.gravity.y * 1.5f;
+            Vector2 origin = GetBombOrigin();
+            Vector2 vel = Mathf.Approximately(offsetX, 0f) && _lockedBombVelocity.sqrMagnitude > 0.01f
+                ? _lockedBombVelocity
+                : ComputeBombVelocity(origin, offsetX);
 
-            Vector2 target = (Vector2)playerTransform.position + new Vector2(offsetX, 0.6f);
-            target.x = Mathf.Clamp(target.x, EffectiveMinX() + 0.5f, EffectiveMaxX() - 0.5f);
-            Vector2 delta = target - (Vector2)origin;
-            float t = Mathf.Clamp(delta.magnitude / 10.5f, 0.65f, 1.25f);
-            Vector2 vel = new Vector2(delta.x / t, (delta.y - 0.5f * gravity * t * t) / t);
-
-            var bombGo = Instantiate(aerosolBombPrefab, origin, Quaternion.identity);
+            var bombGo = Instantiate(aerosolBombPrefab, new Vector3(origin.x, origin.y, 0f), Quaternion.identity);
             if (bombGo.TryGetComponent(out AerosolBombProjectile bomb))
             {
-                bomb.Initialize(vel, this, firePoolSprite, isShinyParryCan);
+                bomb.Initialize(vel, this, firePoolSprite, isShinyParryCan, firePoolAnimFrames);
             }
         }
 
@@ -694,6 +827,7 @@ namespace ProjectRimba.Enemy
         private void EnterReloadCan(float duration)
         {
             if (_jetRig != null) _jetRig.SetActive(false);
+            HideTelegraphLine();
             _moveSpeedAbs = 0f;
             _state = State.ReloadCan;
             _stateTimer = duration;
@@ -704,6 +838,7 @@ namespace ProjectRimba.Enemy
         {
             if (_state == State.Defeated || _state == State.PhaseRoar) return;
             if (_jetRig != null) _jetRig.SetActive(false);
+            HideTelegraphLine();
             _chainCanopyAfterJet = false;
             _bombsRemainingInVolley = 0;
             _moveSpeedAbs = 0f;
@@ -720,6 +855,7 @@ namespace ProjectRimba.Enemy
         private void EnterStaggered(float duration)
         {
             if (_jetRig != null) _jetRig.SetActive(false);
+            HideTelegraphLine();
             _chainCanopyAfterJet = false;
             _bombsRemainingInVolley = 0;
             _moveSpeedAbs = 0f;
@@ -826,6 +962,7 @@ namespace ProjectRimba.Enemy
             _attacksSinceReload = 0;
             _moveSpeedAbs = 0f;
             if (_jetRig != null) _jetRig.SetActive(false);
+            HideTelegraphLine();
             if (_sprite != null) _sprite.transform.localPosition = _visualOrigin;
 
             _state = State.PhaseRoar;
@@ -896,9 +1033,12 @@ namespace ProjectRimba.Enemy
 
         private void EnsurePhase3EdgeFires()
         {
-            if (_phase3EdgeFiresRoot != null || firePoolSprite == null) return;
+            bool hasFrames = firePoolAnimFrames != null && firePoolAnimFrames.Length > 0;
+            Sprite basePoolSprite = hasFrames ? firePoolAnimFrames[0] : firePoolSprite;
+            if (_phase3EdgeFiresRoot != null || basePoolSprite == null) return;
             _phase3EdgeFiresRoot = new GameObject("Boss_Phase3_EdgeFires");
             float[] xs = { arenaMinX + 1.4f, arenaMaxX - 1.4f };
+            float yOff = hasFrames ? 0f : 0.65f;
             for (int side = 0; side < xs.Length; side++)
             {
                 var wall = new GameObject(side == 0 ? "EdgeFire_Left" : "EdgeFire_Right");
@@ -909,13 +1049,13 @@ namespace ProjectRimba.Enemy
                 {
                     var fl = new GameObject($"Flame_{i}");
                     fl.transform.SetParent(wall.transform, false);
-                    fl.transform.localPosition = new Vector3(i * 0.95f, 0.65f, 0f);
+                    fl.transform.localPosition = new Vector3(i * 0.95f, yOff, 0f);
                     fl.transform.localScale = new Vector3(1.35f, 1.55f, 1f);
                     var sr = fl.AddComponent<SpriteRenderer>();
-                    sr.sprite = firePoolSprite;
+                    sr.sprite = hasFrames ? firePoolAnimFrames[(i + 1) % firePoolAnimFrames.Length] : basePoolSprite;
                     sr.sortingOrder = 5;
                     sr.flipX = i == 0;
-                    sr.color = new Color(1f, 0.55f, 0.22f, 0.95f);
+                    sr.color = hasFrames ? Color.white : new Color(1f, 0.55f, 0.22f, 0.95f);
                 }
 
                 var col = wall.AddComponent<BoxCollider2D>();
@@ -924,7 +1064,7 @@ namespace ProjectRimba.Enemy
                 col.size = new Vector2(3.0f, 2.6f);
 
                 var pool = wall.AddComponent<TimedFirePool>();
-                pool.Initialize(-1f);
+                pool.Initialize(-1f, firePoolAnimFrames);
             }
             _phase3EdgeFiresRoot.SetActive(false);
         }
@@ -946,6 +1086,7 @@ namespace ProjectRimba.Enemy
             _state = State.Defeated;
             _moveSpeedAbs = 0f;
             if (_jetRig != null) _jetRig.SetActive(false);
+            HideTelegraphLine();
             if (_phase3EdgeFiresRoot != null) _phase3EdgeFiresRoot.SetActive(false);
             ClearArenaProjectilesAndPools();
             if (_col != null) _col.enabled = false;

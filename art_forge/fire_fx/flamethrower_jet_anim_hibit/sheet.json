@@ -1,0 +1,115 @@
+{
+  "frames": [
+    {
+      "filename": "flamethrower_jet_anim 0",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 68
+      },
+      "duration": 80
+    },
+    {
+      "filename": "flamethrower_jet_anim 1",
+      "frame": {
+        "x": 144,
+        "y": 0,
+        "w": 144,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 68
+      },
+      "duration": 80
+    },
+    {
+      "filename": "flamethrower_jet_anim 2",
+      "frame": {
+        "x": 288,
+        "y": 0,
+        "w": 144,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 68
+      },
+      "duration": 80
+    },
+    {
+      "filename": "flamethrower_jet_anim 3",
+      "frame": {
+        "x": 432,
+        "y": 0,
+        "w": 144,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 68
+      },
+      "duration": 80
+    }
+  ],
+  "meta": {
+    "app": "agent-sprite-forge hibit_fx",
+    "image": "sheet.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 576,
+      "h": 68
+    },
+    "scale": "1",
+    "frameTags": [
+      {
+        "name": "flamethrower_jet_anim",
+        "from": 0,
+        "to": 3,
+        "direction": "forward"
+      }
+    ],
+    "anchor": [
+      72.0,
+      34.0
+    ],
+    "loop": true
+  }
+}

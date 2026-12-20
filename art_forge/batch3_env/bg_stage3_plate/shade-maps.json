@@ -1,0 +1,52 @@
+{
+  "schema": "generate2dmap.hibit_shades.v1",
+  "colors": [
+    "#201418",
+    "#2f1a1c",
+    "#3d1e1e",
+    "#4c2320",
+    "#5c2a23",
+    "#6d2d23",
+    "#833224",
+    "#753b2b",
+    "#963b27",
+    "#a1462a",
+    "#b24f2b",
+    "#c25c2f",
+    "#d46b33",
+    "#e99043"
+  ],
+  "dark": [
+    0,
+    0,
+    0,
+    1,
+    2,
+    3,
+    4,
+    3,
+    5,
+    5,
+    6,
+    6,
+    8,
+    10
+  ],
+  "light": [
+    7,
+    7,
+    7,
+    3,
+    4,
+    10,
+    11,
+    7,
+    12,
+    13,
+    13,
+    13,
+    13,
+    13
+  ],
+  "note": "dark[i] / light[i]: the palette index one step darker / lighter than colour i (itself when none is close); light a plate or flash a sprite without new colours"
+}

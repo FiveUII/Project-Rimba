@@ -20,6 +20,10 @@ namespace ProjectRimba.Systems
         [SerializeField] private float wallDamage = 3f;
         [SerializeField] private float contactCooldown = 1.0f;
 
+        [Header("Animated Fire Wall")]
+        [SerializeField] private Sprite[] wallAnimFrames;
+        [SerializeField] private float wallAnimFps = 10f;
+
         private bool _active;
         private float _currentSpeed;
         private float _nextContactTime;
@@ -86,12 +90,25 @@ namespace ProjectRimba.Systems
         {
             if (_fireRenderers == null) return;
             float t = Time.time;
+            bool hasAnim = wallAnimFrames != null && wallAnimFrames.Length > 0;
+            int baseFrame = hasAnim ? Mathf.FloorToInt(t * wallAnimFps) % wallAnimFrames.Length : 0;
+            if (baseFrame < 0) baseFrame += wallAnimFrames.Length;
+
             for (int i = 0; i < _fireRenderers.Length; i++)
             {
                 var sr = _fireRenderers[i];
                 if (sr == null) continue;
-                float wave = 0.5f + 0.5f * Mathf.Sin(t * 10.5f + i * 0.9f);
-                sr.color = Color.Lerp(new Color(1f, 0.72f, 0.42f, 0.95f), Color.white, wave);
+                if (hasAnim)
+                {
+                    sr.sprite = wallAnimFrames[(baseFrame + i) % wallAnimFrames.Length];
+                    float wave = 0.5f + 0.5f * Mathf.Sin(t * 9f + i * 0.9f);
+                    sr.color = Color.Lerp(new Color(1f, 0.88f, 0.80f, 0.98f), Color.white, wave);
+                }
+                else
+                {
+                    float wave = 0.5f + 0.5f * Mathf.Sin(t * 10.5f + i * 0.9f);
+                    sr.color = Color.Lerp(new Color(1f, 0.72f, 0.42f, 0.95f), Color.white, wave);
+                }
             }
         }
 

@@ -63,7 +63,7 @@ namespace ProjectRimba.Systems
 
         private static IEnumerator ShowActivationBannerRoutine()
         {
-            TutorialZone.SetOverrideBanner("CHECKPOINT RIMBA AKTIF", "Jika tumbang di Zona C, kamu bangkit di sini!");
+            TutorialZone.SetOverrideBanner("CHECKPOINT RIMBA AKTIF", "Jika tumbang, kamu bangkit di totem ini!");
             yield return new WaitForSecondsRealtime(2.5f);
             TutorialZone.ClearOverrideBanner();
         }

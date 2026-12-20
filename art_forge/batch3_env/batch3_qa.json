@@ -1,0 +1,382 @@
+{
+  "bg_stage3_plate": {
+    "exitCode": 0,
+    "size": [
+      480,
+      270
+    ],
+    "colors": 14,
+    "warnings": [],
+    "stdout": "{\"status\": \"needs-visual-review\", \"output\": \"C:\\\\Users\\\\favia\\\\.gemini\\\\antigravity\\\\scratch\\\\game-project\\\\art_forge\\\\batch3_env\\\\bg_stage3_plate\", \"plate\": \"C:\\\\Users\\\\favia\\\\.gemini\\\\antigravity\\\\scratch\\\\game-project\\\\art_forge\\\\batch3_env\\\\bg_stage3_plate\\\\plate.png\", \"preview\": \"C:\\\\Users\\\\favia\\\\.gemini\\\\antigravity\\\\scratch\\\\game-project\\\\art_forge\\\\batch3_env\\\\bg_stage3_plate\\\\plate-x4.png\", \"palette\": \"C:\\\\Users\\\\favia\\\\.gemini\\\\antigravity\\\\scratch\\\\game-project\\\\art_forge\\\\batch3_env\\\\bg_stage3_plate\\\\palette.json\", \"metadata\": \"C:\\\\Users\\\\favia\\\\.gemini\\\\antigravity\\\\scratch\\\\game-project\\\\art_forge\\\\batch3_env\\\\bg_stage3_plate\\\\plate.json\", \"size\": [480, 270], \"colors\": 14, \"crop\": [0, 0, 1344, 756]}"
+  },
+  "stilt_hut_charred": {
+    "size": [
+      160,
+      104
+    ],
+    "alphaBinary": true,
+    "finishExit": 0,
+    "matteQa": {
+      "key": [
+        8.0,
+        253.0,
+        0.0
+      ],
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.07333305689169016,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 48232,
+      "outer_ring_px": 2451,
+      "thresholds": {
+        "key_tolerance": 48.0,
+        "spill_threshold": 20.0,
+        "min_pocket_area": 16,
+        "opaque_alpha": 128,
+        "spill_hue_balance": 0.5
+      },
+      "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced"
+    },
+    "finishQa": {
+      "status": "warn",
+      "method": "finish_frames hibit v1 (the hi-bit studio recipe, forge_hibit): the hd registration; one palette per character (given, or k-means++ on luminance-weighted RGB of up to 200000 opaque source pixels, 16 colours by default); every sub-pixel of an 8x8 supersampled box downscale takes its nearest palette colour and every output pixel the colour covering most of its cell (a majority vote, never a blend; under 45% coverage transparent; the previous frame's colour kept while it holds 80% of the winner, an opaque cell kept down to 33%); forge_palette.quantize_sequence and cleanup_alpha; forge_hibit.clean_isolated (a lone pixel takes its 4-neighbours' majority unless 90 apart in luminance-weighted RGB, so eyes and glints stay; 1 px islands dropped), 2 passes; a 1 px outline outside the 4-connected silhouette in a colour taken from the image (auto: the dominant saturated hue, OKLab L 0.22), a given #RRGGBB, the palette's dark shade (selective) or its darkest colour (dark); the target height includes the outline; no lift, no dither, binary alpha; flicker counted against the smooth box frames, held vs the same majority without hysteresis",
+      "notProven": [
+        "identity, pose and readability at the finished size (look at review-contact.png and the frames)",
+        "that the target height suits the game camera and the rest of the cast (run lineup)",
+        "loop seams and timing (gait_loop, retime); finished frames keep the source names",
+        "hysteresis follows file order: the seam pair of a loop window chosen later is not held",
+        "the palette's fit to the character's other clips (finish them with --palette and this clip's palette.json)",
+        "that the outline colour reads against the game's backgrounds (auto takes it from the sprite)"
+      ],
+      "checks": [
+        {
+          "id": "no-upscale",
+          "status": "pass",
+          "value": 0.30719,
+          "threshold": 1.0
+        },
+        {
+          "id": "rest-height",
+          "status": "pass",
+          "value": 0.0,
+          "threshold": 1.5,
+          "note": "|measured - nominal| rest-pose body height at 1x (outline included), output px"
+        },
+        {
+          "id": "empty-frames",
+          "status": "pass",
+          "value": [],
+          "threshold": 0
+        },
+        {
+          "id": "flicker",
+          "status": "skipped",
+          "value": null,
+          "threshold": null
+        },
+        {
+          "id": "pixel-reduction",
+          "status": "warn",
+          "value": 3.255,
+          "threshold": 4.0,
+          "note": "source px per output px; pixel art comes from about 8-12x"
+        },
+        {
+          "id": "alpha-binary",
+          "status": "pass",
+          "value": true,
+          "threshold": true
+        },
+        {
+          "id": "palette-fit",
+          "status": "pass",
+          "value": {
+            "colorsUsed": 15,
+            "paletteColors": 15,
+            "offPaletteColors": 0,
+            "coloursPerFrameMax": 15
+          },
+          "threshold": 0
+        }
+      ],
+      "inputs": [
+        {
+          "path": "../stilt_hut_charred_proc/clean.png",
+          "sha256": "5c16f01452ec2a375e4574cb6452d61306c322d123be46cdeb3817033c89a556"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "frames/clean.png",
+          "sha256": "3c381038039d63d347a6531acba37ad24ea18f108972a7c052264fe0ea699c94",
+          "bytes": 7767
+        },
+        {
+          "path": "review-contact.png",
+          "sha256": "e7ba4f2afb46c10a4b35a49bd3867836fc80fbb1430e1b52fb196057c09e626e",
+          "bytes": 20366
+        },
+        {
+          "path": "palette.json",
+          "sha256": "c7d5e78aa17977cd95632f737dbb129da75718e82d51103d19a676aa4c32fd66",
+          "bytes": 833
+        }
+      ],
+      "tool": {
+        "name": "finish_frames",
+        "version": "0.6.0"
+      }
+    },
+    "measurements": {
+      "widthPx": 140,
+      "heightPx": 96,
+      "roofTopWorldY": 6.062
+    }
+  },
+  "checkpoint_totem": {
+    "size": [
+      32,
+      48
+    ],
+    "alphaBinary": true,
+    "finishExit": 0,
+    "matteQa": {
+      "key": [
+        255.0,
+        2.0,
+        252.0
+      ],
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.05584559062452613,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 46163,
+      "outer_ring_px": 1836,
+      "thresholds": {
+        "key_tolerance": 48.0,
+        "spill_threshold": 20.0,
+        "min_pocket_area": 16,
+        "opaque_alpha": 128,
+        "spill_hue_balance": 0.5
+      },
+      "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced"
+    },
+    "finishQa": {
+      "status": "needs-visual-review",
+      "method": "finish_frames hibit v1 (the hi-bit studio recipe, forge_hibit): the hd registration; one palette per character (given, or k-means++ on luminance-weighted RGB of up to 200000 opaque source pixels, 16 colours by default); every sub-pixel of an 8x8 supersampled box downscale takes its nearest palette colour and every output pixel the colour covering most of its cell (a majority vote, never a blend; under 45% coverage transparent; the previous frame's colour kept while it holds 80% of the winner, an opaque cell kept down to 33%); forge_palette.quantize_sequence and cleanup_alpha; forge_hibit.clean_isolated (a lone pixel takes its 4-neighbours' majority unless 90 apart in luminance-weighted RGB, so eyes and glints stay; 1 px islands dropped), 2 passes; a 1 px outline outside the 4-connected silhouette in a colour taken from the image (auto: the dominant saturated hue, OKLab L 0.22), a given #RRGGBB, the palette's dark shade (selective) or its darkest colour (dark); the target height includes the outline; no lift, no dither, binary alpha; flicker counted against the smooth box frames, held vs the same majority without hysteresis",
+      "notProven": [
+        "identity, pose and readability at the finished size (look at review-contact.png and the frames)",
+        "that the target height suits the game camera and the rest of the cast (run lineup)",
+        "loop seams and timing (gait_loop, retime); finished frames keep the source names",
+        "hysteresis follows file order: the seam pair of a loop window chosen later is not held",
+        "the palette's fit to the character's other clips (finish them with --palette and this clip's palette.json)",
+        "that the outline colour reads against the game's backgrounds (auto takes it from the sprite)"
+      ],
+      "checks": [
+        {
+          "id": "no-upscale",
+          "status": "pass",
+          "value": 0.093886,
+          "threshold": 1.0
+        },
+        {
+          "id": "rest-height",
+          "status": "pass",
+          "value": 1.0,
+          "threshold": 1.5,
+          "note": "|measured - nominal| rest-pose body height at 1x (outline included), output px"
+        },
+        {
+          "id": "empty-frames",
+          "status": "pass",
+          "value": [],
+          "threshold": 0
+        },
+        {
+          "id": "flicker",
+          "status": "skipped",
+          "value": null,
+          "threshold": null
+        },
+        {
+          "id": "pixel-reduction",
+          "status": "pass",
+          "value": 10.651,
+          "threshold": 4.0,
+          "note": "source px per output px; pixel art comes from about 8-12x"
+        },
+        {
+          "id": "alpha-binary",
+          "status": "pass",
+          "value": true,
+          "threshold": true
+        },
+        {
+          "id": "palette-fit",
+          "status": "pass",
+          "value": {
+            "colorsUsed": 13,
+            "paletteColors": 13,
+            "offPaletteColors": 0,
+            "coloursPerFrameMax": 13
+          },
+          "threshold": 0
+        }
+      ],
+      "inputs": [
+        {
+          "path": "../checkpoint_totem_proc/clean.png",
+          "sha256": "1473cb0a08cd52e0314f156fd7ce979105bc5bd8ce3b22ff6e374bd65fc4bc31"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "frames/clean.png",
+          "sha256": "268d446fe979644738a01d64fe74ff9b1944c412b9a17c8892d4e5cf7fdcee67",
+          "bytes": 898
+        },
+        {
+          "path": "review-contact.png",
+          "sha256": "749e2c17799f5539c48d6b608f85b7bf467e6b74bda61888ee6dbfb0e912eeb7",
+          "bytes": 2265
+        },
+        {
+          "path": "palette.json",
+          "sha256": "8d9c54eaeaf533f8ce83f6bc5269b76fe632d5ffa9125abf9cefde83675230a8",
+          "bytes": 761
+        }
+      ],
+      "tool": {
+        "name": "finish_frames",
+        "version": "0.6.0"
+      }
+    },
+    "measurements": {
+      "nicheCenterYPx": 28.0,
+      "flameLocalY": 1.75
+    }
+  },
+  "checkpoint_flame": {
+    "size": [
+      16,
+      16
+    ],
+    "alphaBinary": true,
+    "finishExit": 0,
+    "matteQa": {
+      "key": [
+        255.0,
+        1.0,
+        254.0
+      ],
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.055359838953195774,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 5961,
+      "outer_ring_px": 321,
+      "thresholds": {
+        "key_tolerance": 48.0,
+        "spill_threshold": 20.0,
+        "min_pocket_area": 16,
+        "opaque_alpha": 128,
+        "spill_hue_balance": 0.5
+      },
+      "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced"
+    },
+    "finishQa": {
+      "status": "needs-visual-review",
+      "method": "finish_frames hibit v1 (the hi-bit studio recipe, forge_hibit): the hd registration; one palette per character (given, or k-means++ on luminance-weighted RGB of up to 200000 opaque source pixels, 16 colours by default); every sub-pixel of an 8x8 supersampled box downscale takes its nearest palette colour and every output pixel the colour covering most of its cell (a majority vote, never a blend; under 45% coverage transparent; the previous frame's colour kept while it holds 80% of the winner, an opaque cell kept down to 33%); forge_palette.quantize_sequence and cleanup_alpha; forge_hibit.clean_isolated (a lone pixel takes its 4-neighbours' majority unless 90 apart in luminance-weighted RGB, so eyes and glints stay; 1 px islands dropped), 2 passes; a 1 px outline outside the 4-connected silhouette in a colour taken from the image (auto: the dominant saturated hue, OKLab L 0.22), a given #RRGGBB, the palette's dark shade (selective) or its darkest colour (dark); the target height includes the outline; no lift, no dither, binary alpha; flicker counted against the smooth box frames, held vs the same majority without hysteresis",
+      "notProven": [
+        "identity, pose and readability at the finished size (look at review-contact.png and the frames)",
+        "that the target height suits the game camera and the rest of the cast (run lineup)",
+        "loop seams and timing (gait_loop, retime); finished frames keep the source names",
+        "hysteresis follows file order: the seam pair of a loop window chosen later is not held",
+        "the palette's fit to the character's other clips (finish them with --palette and this clip's palette.json)",
+        "that the outline colour reads against the game's backgrounds (auto takes it from the sprite)"
+      ],
+      "checks": [
+        {
+          "id": "no-upscale",
+          "status": "pass",
+          "value": 0.052863,
+          "threshold": 1.0
+        },
+        {
+          "id": "rest-height",
+          "status": "pass",
+          "value": 1.0,
+          "threshold": 1.5,
+          "note": "|measured - nominal| rest-pose body height at 1x (outline included), output px"
+        },
+        {
+          "id": "empty-frames",
+          "status": "pass",
+          "value": [],
+          "threshold": 0
+        },
+        {
+          "id": "flicker",
+          "status": "skipped",
+          "value": null,
+          "threshold": null
+        },
+        {
+          "id": "pixel-reduction",
+          "status": "pass",
+          "value": 18.917,
+          "threshold": 4.0,
+          "note": "source px per output px; pixel art comes from about 8-12x"
+        },
+        {
+          "id": "alpha-binary",
+          "status": "pass",
+          "value": true,
+          "threshold": true
+        },
+        {
+          "id": "palette-fit",
+          "status": "pass",
+          "value": {
+            "colorsUsed": 3,
+            "paletteColors": 8,
+            "offPaletteColors": 0,
+            "coloursPerFrameMax": 3
+          },
+          "threshold": 0
+        }
+      ],
+      "inputs": [
+        {
+          "path": "../checkpoint_flame_proc/clean.png",
+          "sha256": "293b4c254bcea1f90dca85ee6993befdd8b6c9cacd7451b82d5922d521449429"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "frames/clean.png",
+          "sha256": "7a0c375ed5bb1f7ca0af19e20e2e2c7fb4667aa6c0c8aef14c10f66e76db1e02",
+          "bytes": 169
+        },
+        {
+          "path": "review-contact.png",
+          "sha256": "ee30f9f74013b4aa09ce9a4d2006e399d65c9df222c2cbf64fa45ecc15bb124f",
+          "bytes": 426
+        },
+        {
+          "path": "palette.json",
+          "sha256": "4cc8342a1c4736fbb01359a96d027152793cf891bffeea5f7186026b8bdcc04c",
+          "bytes": 544
+        }
+      ],
+      "tool": {
+        "name": "finish_frames",
+        "version": "0.6.0"
+      }
+    },
+    "measurements": {}
+  }
+}

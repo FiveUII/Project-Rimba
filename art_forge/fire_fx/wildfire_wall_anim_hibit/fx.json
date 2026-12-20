@@ -1,0 +1,182 @@
+{
+  "schema": "generate2dsprite.hibit_fx.v1",
+  "tool": {
+    "name": "hibit_fx",
+    "version": "0.6.0"
+  },
+  "route": "image",
+  "hibit": "forge.hibit.v1",
+  "artSource": "image generation (an FX sheet from route_media.py), made pixel art by the hibit finish",
+  "effect": {
+    "name": "wildfire_wall_anim",
+    "frames": 4,
+    "frameSize": [
+      80,
+      78
+    ],
+    "frameMs": 90.0,
+    "loop": true,
+    "anchor": [
+      40.0,
+      77
+    ],
+    "anchorAt": "bottom"
+  },
+  "scale": {
+    "targetPx": 76.0,
+    "axis": "h",
+    "crop": [
+      69,
+      105,
+      446,
+      474
+    ],
+    "scale": 0.20596205962059622,
+    "reduction": 4.855263157894736,
+    "size": [
+      80,
+      78
+    ]
+  },
+  "palette": {
+    "colors": [
+      "#241317",
+      "#422b30",
+      "#541c1c",
+      "#8f2d1e",
+      "#cc4b1e",
+      "#f26d24",
+      "#ff9d36",
+      "#ffd466",
+      "#fff4c2"
+    ],
+    "given": true,
+    "coverage": 0.4
+  },
+  "engine": {
+    "sampling": "nearest",
+    "pixelArt": true
+  },
+  "warnings": [],
+  "qa": {
+    "status": "needs-visual-review",
+    "method": "hibit_fx v1 (forge_hibit): union crop of every frame (alpha >= 128) and one scale; every source pixel indexed to its nearest palette colour (luminance-weighted RGB) and every output pixel the colour covering most of its cell (forge_hibit.mode_downsample, a majority vote, never a blend); forge_hibit.clean_isolated with islands kept (sparkles); binary alpha; 1 px transparent border",
+    "notProven": [
+      "That the effect reads at the game's scale and timing (look at preview.gif, then in the game).",
+      "That the frames were registered with one scale and one offset (process --scale-strategy registered); frames centred one by one jump around.",
+      "Smoothness: an image-generated 2x2 sheet has 4 frames; pixelfx effects have 16-90."
+    ],
+    "checks": [
+      {
+        "id": "frames",
+        "status": "pass",
+        "value": 4,
+        "threshold": null
+      },
+      {
+        "id": "palette-fit",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "alpha-binary",
+        "status": "pass",
+        "value": [
+          0,
+          255
+        ],
+        "threshold": [
+          0,
+          255
+        ]
+      },
+      {
+        "id": "empty-frames",
+        "status": "pass",
+        "value": [],
+        "threshold": []
+      },
+      {
+        "id": "reduction",
+        "status": "pass",
+        "value": 4.855,
+        "threshold": 3.0,
+        "note": "source px per output px; the majority vote wants about 4x or more"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../wildfire_wall_anim_proc/sheet-1.png",
+        "sha256": "36558d41abef92c120c4bda193d121fe96b4c48e85637a9f768c177116ed6189",
+        "bytes": 173445
+      },
+      {
+        "path": "../wildfire_wall_anim_proc/sheet-2.png",
+        "sha256": "129ef70a0ee1d2a71150f8108551bd119ef421950221fe7ff3c46cabdb40d322",
+        "bytes": 180383
+      },
+      {
+        "path": "../wildfire_wall_anim_proc/sheet-3.png",
+        "sha256": "d7b3959c8fbf548e2f116727eddb445d86e21271868842b9cf61f9d0243b4841",
+        "bytes": 179181
+      },
+      {
+        "path": "../wildfire_wall_anim_proc/sheet-4.png",
+        "sha256": "44b95548a11f036f35b26f26e09292206896adefda426731d5f54f9cbabab5be",
+        "bytes": 162917
+      },
+      {
+        "path": "../karhutla_fire_palette.json",
+        "sha256": "3bf9ae1fa5e46f025fe55a898c9b8c681f435fc84e0abb590e13343265a25967",
+        "bytes": 280
+      }
+    ],
+    "outputs": [
+      {
+        "path": "frames/wildfire_wall_anim_000.png",
+        "sha256": "fae9786bdf5107c3c539e7674751c28444e0770472f538d8b49ae50656e7800d",
+        "bytes": 1627
+      },
+      {
+        "path": "frames/wildfire_wall_anim_001.png",
+        "sha256": "4709c589746940e0c73ed40ce2e98e9882ffdaba05e53916b9e7e9004ab0c3fa",
+        "bytes": 1778
+      },
+      {
+        "path": "frames/wildfire_wall_anim_002.png",
+        "sha256": "1fa0d9c161680f9b4e7fdbdc37a103f0b41ff13f91032b2303e10ddd0078f99e",
+        "bytes": 1851
+      },
+      {
+        "path": "frames/wildfire_wall_anim_003.png",
+        "sha256": "33494448f32890bc6475a862a2ab177aa479f81659f55764a3eb88322d280ef6",
+        "bytes": 1614
+      },
+      {
+        "path": "sheet.png",
+        "sha256": "38a186b6c5030c509a142a7ec5109c30408b41120f6253bb42d867be6aefa936",
+        "bytes": 5353
+      },
+      {
+        "path": "sheet.json",
+        "sha256": "32e58019f06ece53c279e2d8e77b3bf17b2ceabfaa16470c46f7690718ba0844",
+        "bytes": 1938
+      },
+      {
+        "path": "preview.gif",
+        "sha256": "44579713c9c44f91d879e774041455a9f919a94844aabdf146827fe5e64ff1eb",
+        "bytes": 23252
+      },
+      {
+        "path": "palette.json",
+        "sha256": "df3c36017ed32543d78f240ebc00df70bcc78d3b837b824d8ec9009954e77e12",
+        "bytes": 478
+      }
+    ],
+    "tool": {
+      "name": "hibit_fx",
+      "version": "0.6.0"
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "schema": "generate2dsprite.hibit_fx.v1",
+  "tool": {
+    "name": "hibit_fx",
+    "version": "0.6.0"
+  },
+  "route": "image",
+  "hibit": "forge.hibit.v1",
+  "artSource": "image generation (an FX sheet from route_media.py), made pixel art by the hibit finish",
+  "effect": {
+    "name": "peat_fire_anim",
+    "frames": 4,
+    "frameSize": [
+      26,
+      26
+    ],
+    "frameMs": 90.0,
+    "loop": true,
+    "anchor": [
+      13.0,
+      25
+    ],
+    "anchorAt": "bottom"
+  },
+  "scale": {
+    "targetPx": 24.0,
+    "axis": "h",
+    "crop": [
+      80,
+      121,
+      431,
+      473
+    ],
+    "scale": 0.06818181818181818,
+    "reduction": 14.666666666666668,
+    "size": [
+      26,
+      26
+    ]
+  },
+  "palette": {
+    "colors": [
+      "#241317",
+      "#422b30",
+      "#541c1c",
+      "#8f2d1e",
+      "#cc4b1e",
+      "#f26d24",
+      "#ff9d36",
+      "#ffd466",
+      "#fff4c2"
+    ],
+    "given": true,
+    "coverage": 0.4
+  },
+  "engine": {
+    "sampling": "nearest",
+    "pixelArt": true
+  },
+  "warnings": [],
+  "qa": {
+    "status": "needs-visual-review",
+    "method": "hibit_fx v1 (forge_hibit): union crop of every frame (alpha >= 128) and one scale; every source pixel indexed to its nearest palette colour (luminance-weighted RGB) and every output pixel the colour covering most of its cell (forge_hibit.mode_downsample, a majority vote, never a blend); forge_hibit.clean_isolated with islands kept (sparkles); binary alpha; 1 px transparent border",
+    "notProven": [
+      "That the effect reads at the game's scale and timing (look at preview.gif, then in the game).",
+      "That the frames were registered with one scale and one offset (process --scale-strategy registered); frames centred one by one jump around.",
+      "Smoothness: an image-generated 2x2 sheet has 4 frames; pixelfx effects have 16-90."
+    ],
+    "checks": [
+      {
+        "id": "frames",
+        "status": "pass",
+        "value": 4,
+        "threshold": null
+      },
+      {
+        "id": "palette-fit",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "alpha-binary",
+        "status": "pass",
+        "value": [
+          0,
+          255
+        ],
+        "threshold": [
+          0,
+          255
+        ]
+      },
+      {
+        "id": "empty-frames",
+        "status": "pass",
+        "value": [],
+        "threshold": []
+      },
+      {
+        "id": "reduction",
+        "status": "pass",
+        "value": 14.667,
+        "threshold": 3.0,
+        "note": "source px per output px; the majority vote wants about 4x or more"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../peat_fire_anim_proc/sheet-1.png",
+        "sha256": "4553a3dd743dcd75cbba72010a023135cb101f11a01258ac45e65b0d8b7ff164",
+        "bytes": 111629
+      },
+      {
+        "path": "../peat_fire_anim_proc/sheet-2.png",
+        "sha256": "399704f7e0f4a423123be7ba4a7b736f3fbba314e4ced28a9236f32d46683fc8",
+        "bytes": 111441
+      },
+      {
+        "path": "../peat_fire_anim_proc/sheet-3.png",
+        "sha256": "4644931c2dd5c15698e8b75630bda72be44dbf1239841c25b73a6cc0934bd9f8",
+        "bytes": 117011
+      },
+      {
+        "path": "../peat_fire_anim_proc/sheet-4.png",
+        "sha256": "a4c60a4efa1ce7125f161dc9cb320e9cf219fab5e7bb79f1b2d1475ff78ca9b1",
+        "bytes": 106722
+      },
+      {
+        "path": "../karhutla_fire_palette.json",
+        "sha256": "3bf9ae1fa5e46f025fe55a898c9b8c681f435fc84e0abb590e13343265a25967",
+        "bytes": 280
+      }
+    ],
+    "outputs": [
+      {
+        "path": "frames/peat_fire_anim_000.png",
+        "sha256": "a2ffdcfb174baa2789e81dd2c70b3ae4490002386a3e210cff8668fccecb9af2",
+        "bytes": 414
+      },
+      {
+        "path": "frames/peat_fire_anim_001.png",
+        "sha256": "e09cd514d2ade15058470ef397baa383c55d2ec8df8e4cf79eab019ad45db3dd",
+        "bytes": 403
+      },
+      {
+        "path": "frames/peat_fire_anim_002.png",
+        "sha256": "4f99798a001778477cf47764d33002b9bea377a477d5bd97cb078b535eb2d8da",
+        "bytes": 425
+      },
+      {
+        "path": "frames/peat_fire_anim_003.png",
+        "sha256": "526fe4ee0a19216005558ebb103122148eae7c643ddb4170b266a4ba0469eae4",
+        "bytes": 395
+      },
+      {
+        "path": "sheet.png",
+        "sha256": "a0d31db573e0635ff561a021053c5645f611e54cc7f5fd8f8ed7b3d6527a5558",
+        "bytes": 1028
+      },
+      {
+        "path": "sheet.json",
+        "sha256": "6c31fb4ee424a66929c08e58ce06182d9793a81b442957b912eb37291f3ea97d",
+        "bytes": 1916
+      },
+      {
+        "path": "preview.gif",
+        "sha256": "489d377e794e6fab44518b4502b5a468800ff9d4de94eb1b6583e696d0d20283",
+        "bytes": 3775
+      },
+      {
+        "path": "palette.json",
+        "sha256": "df3c36017ed32543d78f240ebc00df70bcc78d3b837b824d8ec9009954e77e12",
+        "bytes": 478
+      }
+    ],
+    "tool": {
+      "name": "hibit_fx",
+      "version": "0.6.0"
+    }
+  }
+}

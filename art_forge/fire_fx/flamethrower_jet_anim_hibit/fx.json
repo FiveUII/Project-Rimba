@@ -1,0 +1,184 @@
+{
+  "schema": "generate2dsprite.hibit_fx.v1",
+  "tool": {
+    "name": "hibit_fx",
+    "version": "0.6.0"
+  },
+  "route": "image",
+  "hibit": "forge.hibit.v1",
+  "artSource": "image generation (an FX sheet from route_media.py), made pixel art by the hibit finish",
+  "effect": {
+    "name": "flamethrower_jet_anim",
+    "frames": 4,
+    "frameSize": [
+      144,
+      68
+    ],
+    "frameMs": 80.0,
+    "loop": true,
+    "anchor": [
+      72.0,
+      34.0
+    ],
+    "anchorAt": "center"
+  },
+  "scale": {
+    "targetPx": 142.0,
+    "axis": "w",
+    "crop": [
+      80,
+      177,
+      446,
+      346
+    ],
+    "scale": 0.3879781420765027,
+    "reduction": 2.5774647887323945,
+    "size": [
+      144,
+      68
+    ]
+  },
+  "palette": {
+    "colors": [
+      "#241317",
+      "#422b30",
+      "#541c1c",
+      "#8f2d1e",
+      "#cc4b1e",
+      "#f26d24",
+      "#ff9d36",
+      "#ffd466",
+      "#fff4c2"
+    ],
+    "given": true,
+    "coverage": 0.4
+  },
+  "engine": {
+    "sampling": "nearest",
+    "pixelArt": true
+  },
+  "warnings": [
+    "reduction: 2.577"
+  ],
+  "qa": {
+    "status": "needs-visual-review",
+    "method": "hibit_fx v1 (forge_hibit): union crop of every frame (alpha >= 128) and one scale; every source pixel indexed to its nearest palette colour (luminance-weighted RGB) and every output pixel the colour covering most of its cell (forge_hibit.mode_downsample, a majority vote, never a blend); forge_hibit.clean_isolated with islands kept (sparkles); binary alpha; 1 px transparent border",
+    "notProven": [
+      "That the effect reads at the game's scale and timing (look at preview.gif, then in the game).",
+      "That the frames were registered with one scale and one offset (process --scale-strategy registered); frames centred one by one jump around.",
+      "Smoothness: an image-generated 2x2 sheet has 4 frames; pixelfx effects have 16-90."
+    ],
+    "checks": [
+      {
+        "id": "frames",
+        "status": "pass",
+        "value": 4,
+        "threshold": null
+      },
+      {
+        "id": "palette-fit",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "alpha-binary",
+        "status": "pass",
+        "value": [
+          0,
+          255
+        ],
+        "threshold": [
+          0,
+          255
+        ]
+      },
+      {
+        "id": "empty-frames",
+        "status": "pass",
+        "value": [],
+        "threshold": []
+      },
+      {
+        "id": "reduction",
+        "status": "warn",
+        "value": 2.577,
+        "threshold": 3.0,
+        "note": "source px per output px; the majority vote wants about 4x or more"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../flamethrower_jet_anim_proc/sheet-1.png",
+        "sha256": "d2b0c072aa599b8e76787e88ce32f3e01aa79300f619dd4c29eb137c90fba5a2",
+        "bytes": 50743
+      },
+      {
+        "path": "../flamethrower_jet_anim_proc/sheet-2.png",
+        "sha256": "c5b7ed87d95885d49ac09cf25f384b1bf5ca74e4f107f5a3d97011ca84fc5c53",
+        "bytes": 60473
+      },
+      {
+        "path": "../flamethrower_jet_anim_proc/sheet-3.png",
+        "sha256": "750143013d020b8e8b348ec0114f01028be36050f4852ee7b10b778132f1b7cf",
+        "bytes": 63145
+      },
+      {
+        "path": "../flamethrower_jet_anim_proc/sheet-4.png",
+        "sha256": "7477c819cc3bc203e18e9a26959978db91e59b7885e5aae31d42860e357ed473",
+        "bytes": 71214
+      },
+      {
+        "path": "../karhutla_fire_palette.json",
+        "sha256": "3bf9ae1fa5e46f025fe55a898c9b8c681f435fc84e0abb590e13343265a25967",
+        "bytes": 280
+      }
+    ],
+    "outputs": [
+      {
+        "path": "frames/flamethrower_jet_anim_000.png",
+        "sha256": "020cb16de103e94838a58579edb00829936c52c34485d5461a40e9274dc1b208",
+        "bytes": 1627
+      },
+      {
+        "path": "frames/flamethrower_jet_anim_001.png",
+        "sha256": "ef3cc427bbdb2add0fd9e65b95c7e433ab84da87bb18e0cb401bd18214c190be",
+        "bytes": 1818
+      },
+      {
+        "path": "frames/flamethrower_jet_anim_002.png",
+        "sha256": "94466d137bd87a5e4ae0a3183f5818d5ace030dbe8abf7108b6fa17447c12014",
+        "bytes": 1857
+      },
+      {
+        "path": "frames/flamethrower_jet_anim_003.png",
+        "sha256": "48cef2530c8629d382734cc5023c5b6b348b497800160ef3f68632f7ebdfb022",
+        "bytes": 2028
+      },
+      {
+        "path": "sheet.png",
+        "sha256": "a0a457abd5c74cfa85ce4d9ddc19a82f2740dfa52684ffd2b5c5af0642a1a0d8",
+        "bytes": 5416
+      },
+      {
+        "path": "sheet.json",
+        "sha256": "c99fc06edf45a1b533acc3fe966e493f3843b4db6dba78f6e35a1ba456dd1d4f",
+        "bytes": 1968
+      },
+      {
+        "path": "preview.gif",
+        "sha256": "6261cea1ab94752c12efd139295af4396464ba16c8aa5772c69556daa8dcfe1a",
+        "bytes": 20528
+      },
+      {
+        "path": "palette.json",
+        "sha256": "df3c36017ed32543d78f240ebc00df70bcc78d3b837b824d8ec9009954e77e12",
+        "bytes": 478
+      }
+    ],
+    "tool": {
+      "name": "hibit_fx",
+      "version": "0.6.0"
+    }
+  }
+}

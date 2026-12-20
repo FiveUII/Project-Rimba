@@ -56,6 +56,8 @@ namespace ProjectRimba.Editor
             ConfigureSingleSprite(ArtRoot + "/Backgrounds/bg_stage1_plate.png", new Vector2(0.5f, 0.5f));
             ConfigureSingleSprite(ArtRoot + "/Environment/borneo_tree.png", new Vector2(0.5f, 0f));
             ConfigureSingleSprite(ArtRoot + "/Environment/stilt_hut.png", new Vector2(0.5f, 0f));
+            ConfigureSingleSprite(ArtRoot + "/Environment/checkpoint_totem.png", new Vector2(0.5f, 0f));
+            ConfigureSingleSprite(ArtRoot + "/Environment/checkpoint_flame.png", new Vector2(0.5f, 0.5f));
             ConfigureSingleSprite(ArtRoot + "/Environment/python_cage.png", new Vector2(0.5f, 0f));
             ConfigureSingleSprite(ArtRoot + "/Environment/borneo_python.png", new Vector2(0.5f, 0f));
             ConfigureSingleSprite(ArtRoot + "/Environment/borneo_python_grapple.png", new Vector2(0.5f, 0.5f));
@@ -109,6 +111,9 @@ namespace ProjectRimba.Editor
 
             var structBackGo = CreateTilemapLayer("Structure_Back_Tilemap", gridGo.transform, 0, -3);
             var structBackTm = structBackGo.GetComponent<Tilemap>();
+            var wallBackGo = CreateTilemapLayer("Building_Wall_Tilemap", gridGo.transform, 0, -6);
+            var wallBackTm = wallBackGo.GetComponent<Tilemap>();
+            wallBackTm.color = new Color(0.72f, 0.68f, 0.64f, 1f);
             var caveBackGo = CreateTilemapLayer("Cave_Back_Tilemap", gridGo.transform, 0, -5);
             var caveBackTm = caveBackGo.GetComponent<Tilemap>();
             caveBackTm.color = new Color(0.34f, 0.30f, 0.32f, 1f);
@@ -140,8 +145,8 @@ namespace ProjectRimba.Editor
             pe.useOneWay = true;
             pe.surfaceArc = 160f;
 
-            PaintStageGeometry(groundTm, oneWayTm, structBackTm, caveBackTm, foliageBackTm, foliageFrontTm, tiles);
-            foreach (var tm in new[] { groundTm, oneWayTm, structBackTm, caveBackTm, foliageBackTm, foliageFrontTm })
+            PaintStageGeometry(groundTm, oneWayTm, structBackTm, wallBackTm, caveBackTm, foliageBackTm, foliageFrontTm, tiles);
+            foreach (var tm in new[] { groundTm, oneWayTm, structBackTm, wallBackTm, caveBackTm, foliageBackTm, foliageFrontTm })
             {
                 tm.CompressBounds();
                 tm.RefreshAllTiles();
@@ -457,7 +462,7 @@ namespace ProjectRimba.Editor
             Debug.Log("[Stage1_1Builder] Built and saved Stage_1_1.unity successfully.");
         }
 
-        private static void PaintStageGeometry(Tilemap ground, Tilemap oneWay, Tilemap structBack, Tilemap caveBack, Tilemap foliageBack, Tilemap foliageFront, Dictionary<string, Tile> t)
+        private static void PaintStageGeometry(Tilemap ground, Tilemap oneWay, Tilemap structBack, Tilemap wallBack, Tilemap caveBack, Tilemap foliageBack, Tilemap foliageFront, Dictionary<string, Tile> t)
         {
             static bool SkipFloorFoliage(int x)
             {
@@ -573,15 +578,15 @@ namespace ProjectRimba.Editor
                 ground.SetTile(new Vector3Int(98, y, 0), t["wood_wall_mid"]);
             }
 
-            // Right Exterior Wall below & above 2F Exit Chute (opening y = 9..11)
+            // Right Exterior Wall below 2F Exit Chute (opening y = 9..13) with clean timber exit posts
             for (int y = 2; y <= 8; y++) ground.SetTile(new Vector3Int(138, y, 0), t["wood_wall_mid"]);
-            for (int y = 12; y <= 13; y++) ground.SetTile(new Vector3Int(138, y, 0), t["wood_wall_mid"]);
+            for (int y = 9; y <= 13; y++) structBack.SetTile(new Vector3Int(138, y, 0), t["stilt_post"]);
 
             // 2F Mezzanine Office Floor (x = 119..137, y = 8 -> top surface y = 9)
             for (int x = 119; x <= 137; x++) ground.SetTile(new Vector3Int(x, 8, 0), t["wood_deck"]);
 
-            // Open Timber Truss Framework (StructBack) aligned with all 4 warehouse rafters (83, 91, 107, 124)
-            foreach (int px in new[] { 77, 83, 91, 97, 107, 113, 119, 124, 131, 137 })
+            // Open Timber Truss Framework (StructBack) kept clear of all 4 warehouse grapple rafters (83.5, 91.5, 107.5, 124.5)
+            foreach (int px in new[] { 77, 87, 97, 103, 112, 119, 129, 137 })
             {
                 int baseY = (px >= 83 && px <= 89) ? 1 : 2;
                 structBack.SetTile(new Vector3Int(px, baseY, 0), t["stilt_post_base"]);
@@ -591,13 +596,15 @@ namespace ProjectRimba.Editor
             }
             for (int x = 77; x <= 137; x++) structBack.SetTile(new Vector3Int(x, 13, 0), t["deck_under_beam"]);
 
-            // Enclosed timber paneling inside the 2F Mezzanine Office (x = 120..137, y = 9..13)
-            for (int x = 120; x <= 137; x++)
+            // Full grounded warehouse interior back wall (1F + 2F across x = 77..137) on Building_Wall_Tilemap (-6)
+            for (int x = 77; x <= 137; x++)
             {
-                for (int y = 9; y <= 13; y++)
+                int baseY = (x >= 83 && x <= 89) ? 1 : 2;
+                for (int y = baseY; y <= 13; y++)
                 {
-                    bool isWin = y == 11 && (x == 123 || x == 128 || x == 133);
-                    structBack.SetTile(new Vector3Int(x, y, 0), t[isWin ? "house_bg_window" : "house_bg_wall"]);
+                    bool isWinLow = y == 5 && (x == 80 || x == 90 || x == 101 || x == 108 || x == 116 || x == 123 || x == 133);
+                    bool isWinHigh = y == 11 && (x == 81 || x == 91 || x == 101 || x == 109 || x == 123 || x == 128 || x == 133);
+                    wallBack.SetTile(new Vector3Int(x, y, 0), t[(isWinLow || isWinHigh) ? "house_bg_window" : "house_bg_wall"]);
                 }
             }
 
@@ -1086,18 +1093,21 @@ namespace ProjectRimba.Editor
 
         internal static void PlaceCheckpointTotem(string name, Vector3 pos, Dictionary<string, Sprite> sprites)
         {
+            var totemSprite = LoadSprite(ArtRoot + "/Environment/checkpoint_totem.png");
+            var flameSprite = LoadSprite(ArtRoot + "/Environment/checkpoint_flame.png");
+
             var go = new GameObject(name);
             go.transform.position = pos;
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = sprites["prop_stump"];
+            sr.sprite = totemSprite != null ? totemSprite : sprites["prop_stump"];
             sr.sortingOrder = 2;
 
             var glowGo = new GameObject("FlameGlow");
             glowGo.transform.SetParent(go.transform, false);
-            glowGo.transform.localPosition = new Vector3(0f, 1.65f, 0f);
-            glowGo.transform.localScale = new Vector3(0.75f, 0.75f, 1f);
+            glowGo.transform.localPosition = new Vector3(0f, totemSprite != null ? 1.81f : 1.65f, 0f);
+            glowGo.transform.localScale = flameSprite != null ? Vector3.one : new Vector3(0.75f, 0.75f, 1f);
             var gsr = glowGo.AddComponent<SpriteRenderer>();
-            gsr.sprite = sprites["proto_crane_knot"];
+            gsr.sprite = flameSprite != null ? flameSprite : sprites["proto_crane_knot"];
             gsr.sortingOrder = 3;
 
             var col = go.AddComponent<BoxCollider2D>();
@@ -1329,10 +1339,10 @@ namespace ProjectRimba.Editor
             cc.isTrigger = true;
             cc.radius = 0.72f;
 
-            if (protoSprites.TryGetValue("proto_rafter_chain", out var chainSpr) && chainSpr != null && roofY > worldPos.y + 0.45f)
+            if (protoSprites.TryGetValue("proto_rafter_chain", out var chainSpr) && chainSpr != null && roofY > worldPos.y + 0.35f)
             {
-                float topY = roofY;
-                float botY = worldPos.y + 0.45f;
+                float topY = roofY + 0.25f;
+                float botY = worldPos.y + 0.35f;
                 float chainH = Mathf.Max(0.4f, topY - botY);
                 var chainGo = new GameObject("HangerChain");
                 chainGo.transform.SetParent(node.transform, false);
@@ -1340,7 +1350,7 @@ namespace ProjectRimba.Editor
                 chainGo.transform.localScale = new Vector3(1f, chainH, 1f);
                 var csr = chainGo.AddComponent<SpriteRenderer>();
                 csr.sprite = chainSpr;
-                csr.sortingOrder = 2;
+                csr.sortingOrder = -4;
             }
 
             if (lampOffset != Vector3.zero)
@@ -1423,28 +1433,29 @@ namespace ProjectRimba.Editor
             var craneRoot = new GameObject(name);
             craneRoot.transform.position = knotWorldPos;
 
+            float anchorRoofY = roofY + 0.25f;
             float minRopeY = Mathf.Abs(bundleWorldPos.x - knotWorldPos.x) < 0.35f
                 ? Mathf.Min(bundleWorldPos.y, knotWorldPos.y)
                 : bundleWorldPos.y;
-            float ropeHeight = Mathf.Max(0.5f, roofY - minRopeY);
+            float ropeHeight = Mathf.Max(0.5f, anchorRoofY - minRopeY);
             var ropeGo = new GameObject("RopeVisual");
             ropeGo.transform.SetParent(craneRoot.transform, true);
-            ropeGo.transform.position = new Vector3(bundleWorldPos.x, (roofY + minRopeY) * 0.5f, 0f);
+            ropeGo.transform.position = new Vector3(bundleWorldPos.x, (anchorRoofY + minRopeY) * 0.5f, 0f);
             ropeGo.transform.localScale = new Vector3(1f, ropeHeight, 1f);
             var rsr = ropeGo.AddComponent<SpriteRenderer>();
             rsr.sprite = protoSprites["proto_rope_seg"];
-            rsr.sortingOrder = 2;
+            rsr.sortingOrder = -4;
 
             if (Mathf.Abs(bundleWorldPos.x - knotWorldPos.x) >= 0.35f)
             {
-                float knotRopeH = Mathf.Max(0.5f, roofY - knotWorldPos.y);
+                float knotRopeH = Mathf.Max(0.5f, anchorRoofY - knotWorldPos.y);
                 var knotRopeGo = new GameObject("KnotRopeVisual");
-                knotRopeGo.transform.position = new Vector3(knotWorldPos.x, (roofY + knotWorldPos.y) * 0.5f, 0f);
+                knotRopeGo.transform.position = new Vector3(knotWorldPos.x, (anchorRoofY + knotWorldPos.y) * 0.5f, 0f);
                 knotRopeGo.transform.localScale = new Vector3(1f, knotRopeH, 1f);
                 knotRopeGo.transform.SetParent(ropeGo.transform, true);
                 var krsr = knotRopeGo.AddComponent<SpriteRenderer>();
                 krsr.sprite = protoSprites["proto_rope_seg"];
-                krsr.sortingOrder = 2;
+                krsr.sortingOrder = -4;
             }
 
             var bundleGo = new GameObject("LogBundle") { layer = groundLayer };
@@ -2703,6 +2714,55 @@ namespace ProjectRimba.Editor
             {
                 var tile = AssetDatabase.LoadAssetAtPath<Tile>($"{dir}/{key}.asset");
                 if (tile != null) result[key] = tile;
+            }
+            return result;
+        }
+
+        public static Sprite[] SliceHorizontalAnimStrip(string assetPath, int frameCount, Vector2 pivot, string prefix = "fx_")
+        {
+            AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath);
+            if (tex == null) return new Sprite[0];
+
+            int cellW = tex.width / Mathf.Max(1, frameCount);
+            int cellH = tex.height;
+
+            var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Multiple;
+            importer.spritePixelsPerUnit = 16f;
+            importer.filterMode = FilterMode.Point;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+
+            var factory = new SpriteDataProviderFactories();
+            factory.Init();
+            var dp = factory.GetSpriteEditorDataProviderFromObject(importer);
+            dp.InitSpriteEditorDataProvider();
+
+            var rects = new List<SpriteRect>(frameCount);
+            for (int i = 0; i < frameCount; i++)
+            {
+                rects.Add(new SpriteRect
+                {
+                    name = $"{prefix}{i:00}",
+                    spriteID = GUID.Generate(),
+                    rect = new Rect(i * cellW, 0, cellW, cellH),
+                    alignment = SpriteAlignment.Custom,
+                    pivot = pivot
+                });
+            }
+            dp.SetSpriteRects(rects.ToArray());
+            dp.Apply();
+            importer.SaveAndReimport();
+
+            var result = new Sprite[frameCount];
+            foreach (var obj in AssetDatabase.LoadAllAssetsAtPath(assetPath))
+            {
+                if (obj is Sprite sp && sp.name.StartsWith(prefix) && int.TryParse(sp.name.Substring(prefix.Length), out int idx) && idx >= 0 && idx < frameCount)
+                {
+                    result[idx] = sp;
+                }
             }
             return result;
         }

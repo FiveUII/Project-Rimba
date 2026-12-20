@@ -42,10 +42,12 @@ namespace ProjectRimba.Editor
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Characters/Hero/orangutan_idle.png", new Vector2(0.5f, 0.5f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Characters/Boss/arsonist_boss.png", new Vector2(0.5f, 0f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Characters/Enemies/fire_projectile.png", new Vector2(0.5f, 0.5f));
-            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Backgrounds/bg_stage2_plate.png", new Vector2(0.5f, 0.5f));
+            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Backgrounds/bg_stage3_plate.png", new Vector2(0.5f, 0.5f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/borneo_tall_tree_abyss_charred.png", new Vector2(0.5f, 0f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/borneo_giant_canopy_tree_abyss_charred.png", new Vector2(0.5f, 0f));
-            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/stilt_hut.png", new Vector2(0.5f, 0f));
+            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/stilt_hut_charred.png", new Vector2(0.5f, 0f));
+            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/checkpoint_totem.png", new Vector2(0.5f, 0f));
+            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/checkpoint_flame.png", new Vector2(0.5f, 0.5f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/breakable_door.png", new Vector2(0.5f, 0.5f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/peat_fire.png", new Vector2(0.5f, 0f));
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/burning_branch_glow.png", new Vector2(0.5f, 0.5f));
@@ -82,6 +84,9 @@ namespace ProjectRimba.Editor
             var grid = gridGo.AddComponent<Grid>();
             grid.cellSize = Vector3.one;
 
+            var wallBackGo = Stage1_1Builder.CreateTilemapLayer("Building_Wall_Tilemap", gridGo.transform, 0, -6);
+            var wallBackTm = wallBackGo.GetComponent<Tilemap>();
+            wallBackTm.color = new Color(0.64f, 0.54f, 0.52f, 1f);
             var structBackGo = Stage1_1Builder.CreateTilemapLayer("Structure_Back_Tilemap", gridGo.transform, 0, -3);
             var structBackTm = structBackGo.GetComponent<Tilemap>();
             structBackTm.color = new Color(0.90f, 0.80f, 0.76f, 1f);
@@ -111,8 +116,8 @@ namespace ProjectRimba.Editor
             pe.useOneWay = true;
             pe.surfaceArc = 160f;
 
-            PaintStage3Geometry(groundTm, oneWayTm, structBackTm, foliageBackTm, tiles);
-            foreach (var tm in new[] { groundTm, oneWayTm, structBackTm, foliageBackTm })
+            PaintStage3Geometry(groundTm, oneWayTm, structBackTm, wallBackTm, foliageBackTm, tiles);
+            foreach (var tm in new[] { groundTm, oneWayTm, structBackTm, wallBackTm, foliageBackTm })
             {
                 tm.CompressBounds();
                 tm.RefreshAllTiles();
@@ -141,7 +146,7 @@ namespace ProjectRimba.Editor
             var camFollow = camGo.AddComponent<CameraFollow2D>();
             camFollow.SetBounds(15f, 433f, 3.5f, 22f);
 
-            var bgSprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Backgrounds/bg_stage2_plate.png");
+            var bgSprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Backgrounds/bg_stage3_plate.png");
             for (int i = -1; i <= 1; i++)
             {
                 var bgTile = new GameObject($"BG_Plate_{i + 1}");
@@ -149,7 +154,7 @@ namespace ProjectRimba.Editor
                 bgTile.transform.localPosition = new Vector3(i * 30f, 0f, 12f);
                 var sr = bgTile.AddComponent<SpriteRenderer>();
                 sr.sprite = bgSprite;
-                sr.color = new Color(1.0f, 0.88f, 0.80f, 1f);
+                sr.color = Color.white;
                 sr.sortingOrder = -20;
             }
 
@@ -203,8 +208,8 @@ namespace ProjectRimba.Editor
             Stage1_1Builder.PlaceBreakableBarrier("Breakable_Door_O5", new Vector3(302.5f, 4.5f, 0f), doorSprite,
                 enemyLayer, groundLayer, maxHp: 50f, breakOnDash: true, new Vector2(1.3f, 3.0f), new Vector2(0.85f, 3.0f));
 
-            var hutSprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Environment/stilt_hut.png");
-            Stage1_1Builder.PlaceStiltHut("StiltHut_O1", new Vector3(79.0f, 2.92f, 0f), hutSprite, groundLayer, flipX: false, scale: 1.0f, roofOffsetY: 5.70f, roofWidth: 8.6f);
+            var hutSprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Environment/stilt_hut_charred.png");
+            Stage1_1Builder.PlaceStiltHut("StiltHut_O1", new Vector3(79.0f, 2.92f, 0f), hutSprite, groundLayer, flipX: false, scale: 1.0f, roofOffsetY: 5.82f, roofWidth: 8.6f);
 
             Sprite thornA = sprites["sawit_thorns"];
             Sprite thornB = sprites["sawit_thorns_b"];
@@ -228,18 +233,21 @@ namespace ProjectRimba.Editor
             Stage1_2Builder.PlaceBurningRafterGrapple("BurningRafter_O2", new Vector3(256.5f, 9.6f, 0f), grabLayer, protoSprites, emberGlowSprite, roofY: 14.0f);
             Stage1_2Builder.PlaceBurningRafterGrapple("BurningRafter_O3", new Vector3(317.5f, 12.8f, 0f), grabLayer, protoSprites, emberGlowSprite, roofY: 14.0f);
 
-            var peatFireSprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Environment/peat_fire.png");
-            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O1_Intro", 17, 25, 0f, peatFireSprite);
-            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O2_Chasm", 59, 66, 0f, peatFireSprite);
-            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O3_Tree1", 87, 98, 0f, peatFireSprite);
-            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O4_Canyon", 109, 132, 0f, peatFireSprite);
-            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O5_Climb", 141, 164, 0f, peatFireSprite);
-            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O6_Giant", 176, 196, 0f, peatFireSprite);
-            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O7_SawmillGap", 245, 268, 0f, peatFireSprite);
-            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O8_TripleL", 278, 283, 0f, peatFireSprite);
-            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O9_TripleR", 291, 296, 0f, peatFireSprite);
-            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O10_Scaffold", 309, 344, 0f, peatFireSprite);
-            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O11_Finale", 355, 371, 0f, peatFireSprite);
+            var peatFireFrames = Stage1_1Builder.SliceHorizontalAnimStrip(ArtRoot + "/FX/peat_fire_anim.png", 4, new Vector2(0.5f, 0f), "peat_fire_");
+            var wildfireWallFrames = Stage1_1Builder.SliceHorizontalAnimStrip(ArtRoot + "/FX/wildfire_wall_anim.png", 4, new Vector2(0.5f, 0f), "wildfire_wall_");
+            var flamethrowerJetFrames = Stage1_1Builder.SliceHorizontalAnimStrip(ArtRoot + "/FX/flamethrower_jet_anim.png", 4, new Vector2(0.01042f, 0.96324f), "flamethrower_jet_");
+
+            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O1_Intro", 17, 25, 0f, peatFireFrames);
+            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O2_Chasm", 59, 66, 0f, peatFireFrames);
+            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O3_Tree1", 87, 98, 0f, peatFireFrames);
+            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O4_Canyon", 109, 132, 0f, peatFireFrames);
+            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O5_Climb", 141, 164, 0f, peatFireFrames);
+            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O6_Giant", 176, 196, 0f, peatFireFrames);
+            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O7_SawmillGap", 245, 268, 0f, peatFireFrames);
+            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O8_TripleL", 278, 283, 0f, peatFireFrames);
+            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O9_TripleR", 291, 296, 0f, peatFireFrames);
+            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O10_Scaffold", 309, 344, 0f, peatFireFrames);
+            Stage1_2Builder.PlacePeatFireCluster("PeatFire_O11_Finale", 355, 371, 0f, peatFireFrames);
 
             // --- Resource Crates (Zero Checkpoints inside Obby!) ---
             Stage1_1Builder.PlaceBreakableCrate("Crate_O1_Act1", new Vector3(102.5f, 2.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 45f, heal: true);
@@ -252,7 +260,7 @@ namespace ProjectRimba.Editor
             Stage1_1Builder.PlaceBreakableCrate("Crate_PreBoss_2", new Vector3(396.5f, 2.94f, 0f), protoSprites["prop_logger_crate"], enemyLayer, adrenaline: 60f, heal: true);
 
             // --- Advancing Wildfire Wall (2-Hit KO = 3 HP damage per touch) ---
-            PlaceFireChaseWall(heroGo.transform, peatFireSprite, emberGlowSprite);
+            PlaceFireChaseWall(heroGo.transform, wildfireWallFrames);
 
             // --- Building & Scaffolds Visual Decor ---
             PlaceStage3Decor(protoSprites);
@@ -322,8 +330,20 @@ namespace ProjectRimba.Editor
             branchesProp.GetArrayElementAtIndex(1).objectReferenceValue = branchMid;
             branchesProp.GetArrayElementAtIndex(2).objectReferenceValue = branchRight;
             soBoss.FindProperty("aerosolBombPrefab").objectReferenceValue = aerosolPrefab;
-            soBoss.FindProperty("firePoolSprite").objectReferenceValue = peatFireSprite;
+            soBoss.FindProperty("firePoolSprite").objectReferenceValue = peatFireFrames.Length > 0 ? peatFireFrames[0] : null;
             soBoss.FindProperty("jetGlowSprite").objectReferenceValue = emberGlowSprite;
+            var poolFramesProp = soBoss.FindProperty("firePoolAnimFrames");
+            poolFramesProp.arraySize = peatFireFrames.Length;
+            for (int i = 0; i < peatFireFrames.Length; i++)
+            {
+                poolFramesProp.GetArrayElementAtIndex(i).objectReferenceValue = peatFireFrames[i];
+            }
+            var jetFramesProp = soBoss.FindProperty("jetAnimFrames");
+            jetFramesProp.arraySize = flamethrowerJetFrames.Length;
+            for (int i = 0; i < flamethrowerJetFrames.Length; i++)
+            {
+                jetFramesProp.GetArrayElementAtIndex(i).objectReferenceValue = flamethrowerJetFrames[i];
+            }
             if (bossHudRoot != null) soBoss.FindProperty("bossHudRoot").objectReferenceValue = bossHudRoot;
             if (bossHpFill != null) soBoss.FindProperty("bossHpFillImage").objectReferenceValue = bossHpFill;
             if (bossNameText != null) soBoss.FindProperty("bossNameText").objectReferenceValue = bossNameText;
@@ -361,7 +381,7 @@ namespace ProjectRimba.Editor
             return prefab;
         }
 
-        private static void PlaceFireChaseWall(Transform player, Sprite peatFireSprite, Sprite emberGlowSprite)
+        private static void PlaceFireChaseWall(Transform player, Sprite[] wildfireWallFrames)
         {
             var wall = new GameObject("Fire_Chase_Wall");
             wall.transform.position = new Vector3(-10.5f, 3.0f, 0f);
@@ -371,19 +391,18 @@ namespace ProjectRimba.Editor
             box.offset = new Vector2(-1.5f, 8.0f);
             box.size = new Vector2(8.0f, 32.0f);
 
-            for (int col = 0; col < 3; col++)
+            float[] colXs = { 1.6f, -1.8f, -5.2f };
+            float[] scales = { 3.1f, 3.4f, 3.7f };
+            for (int col = 0; col < colXs.Length; col++)
             {
-                for (int row = -2; row <= 18; row += 2)
-                {
-                    var flame = new GameObject($"WallFlame_{col}_{row}");
-                    flame.transform.SetParent(wall.transform, false);
-                    flame.transform.localPosition = new Vector3(2.0f - col * 2.1f, row, 0f);
-                    flame.transform.localScale = new Vector3(2.4f + col * 0.4f, 2.8f, 1f);
-                    var sr = flame.AddComponent<SpriteRenderer>();
-                    sr.sprite = (row + col) % 2 == 0 ? peatFireSprite : emberGlowSprite;
-                    sr.sortingOrder = 15 - col;
-                    sr.color = col == 0 ? Color.white : new Color(1f, 0.55f, 0.22f, 0.9f);
-                }
+                var flame = new GameObject($"WallFlame_{col}");
+                flame.transform.SetParent(wall.transform, false);
+                flame.transform.localPosition = new Vector3(colXs[col], -1.6f, 0f);
+                flame.transform.localScale = new Vector3(2.3f + col * 0.25f, scales[col], 1f);
+                var sr = flame.AddComponent<SpriteRenderer>();
+                sr.sprite = wildfireWallFrames[col % wildfireWallFrames.Length];
+                sr.sortingOrder = 15 - col;
+                sr.color = col == 0 ? Color.white : new Color(0.92f, 0.72f, 0.62f, 0.96f);
             }
 
             var chase = wall.AddComponent<FireChaseWall>();
@@ -395,6 +414,13 @@ namespace ProjectRimba.Editor
             so.FindProperty("minSpeed").floatValue = 6.0f;
             so.FindProperty("catchUpSpeed").floatValue = 10.5f;
             so.FindProperty("wallDamage").floatValue = 3f;
+            var animProp = so.FindProperty("wallAnimFrames");
+            animProp.arraySize = wildfireWallFrames.Length;
+            for (int f = 0; f < wildfireWallFrames.Length; f++)
+            {
+                animProp.GetArrayElementAtIndex(f).objectReferenceValue = wildfireWallFrames[f];
+            }
+            so.FindProperty("wallAnimFps").floatValue = 10f;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -466,7 +492,7 @@ namespace ProjectRimba.Editor
             return (panel, fillImg, titleTxt);
         }
 
-        private static void PaintStage3Geometry(Tilemap ground, Tilemap oneWay, Tilemap structBack, Tilemap foliageBack, Dictionary<string, Tile> t)
+        private static void PaintStage3Geometry(Tilemap ground, Tilemap oneWay, Tilemap structBack, Tilemap wallBack, Tilemap foliageBack, Dictionary<string, Tile> t)
         {
             void FillColumn(int x, int topY, string edgeTile = null, bool decorate = true)
             {
@@ -571,17 +597,27 @@ namespace ProjectRimba.Editor
             for (int x = 229; x <= 236; x++) oneWay.SetTile(new Vector3Int(x, 7, 0), t["wood_stair_plank"]);
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 216, 224, 7, 3, groundedBase: true, addVines: false);
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 229, 236, 7, 3, groundedBase: true, addVines: false);
-            PaintRoofAndPosts(208, 243, 14, 3, new[] { 209, 217, 226, 235, 242 });
+            PaintRoofAndPosts(208, 243, 14, 3, new[] { 209, 217, 222, 230, 235, 242 });
+            for (int x = 210; x <= 240; x++)
+            {
+                for (int y = 3; y <= 13; y++)
+                {
+                    bool isWin = y == 10 && (x == 214 || x == 220 || x == 232 || x == 238);
+                    wallBack.SetTile(new Vector3Int(x, y, 0), t[isWin ? "house_bg_window" : "house_bg_wall"]);
+                }
+            }
 
             for (int x = 245; x <= 268; x++) FillColumn(x, -1, null, false);
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 249, 251, 3, 0, groundedBase: true, addVines: true);
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 261, 263, 3, 0, groundedBase: true, addVines: true);
-            for (int x = 245; x <= 268; x++) structBack.SetTile(new Vector3Int(x, 14, 0), t["deck_under_beam"]);
+            for (int x = 244; x <= 269; x++) structBack.SetTile(new Vector3Int(x, 14, 0), t["wood_deck"]);
             foreach (int px in new[] { 244, 269 })
             {
                 structBack.SetTile(new Vector3Int(px, 3, 0), t["stilt_post_base"]);
                 for (int y = 4; y <= 13; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
             }
+            structBack.SetTile(new Vector3Int(245, 13, 0), t["stilt_brace_r"]);
+            structBack.SetTile(new Vector3Int(268, 13, 0), t["stilt_brace_l"]);
 
             for (int x = 269; x <= 277; x++) FillColumn(x, 2, x == 269 ? "top_left_corner" : x == 277 ? "top_right_corner" : null);
             PaintWallLeft(269, -14, 1);
@@ -615,10 +651,10 @@ namespace ProjectRimba.Editor
             Stage1_1Builder.PaintAbandonedWoodenBridge(structBack, foliageBack, t, 340, 342, 10, 0, groundedBase: true, addVines: true);
 
             // Overhead BurningRafter_O3 support rising cleanly from the (316, 320) bridge posts (zero floating sticks)
-            for (int x = 316; x <= 320; x++) structBack.SetTile(new Vector3Int(x, 14, 0), t["deck_under_beam"]);
+            for (int x = 316; x <= 320; x++) structBack.SetTile(new Vector3Int(x, 14, 0), t["wood_deck"]);
             foreach (int px in new[] { 316, 320 })
             {
-                for (int y = 9; y <= 14; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
+                for (int y = 9; y <= 13; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
             }
 
             for (int x = 345; x <= 354; x++) FillColumn(x, 9, x == 345 ? "top_left_corner" : x == 354 ? "top_right_corner" : null);
@@ -642,12 +678,14 @@ namespace ProjectRimba.Editor
                 foliageBack.SetTile(new Vector3Int(rootX, topY, 0), t["cliff_root_top_l"]);
             }
 
-            // Boss Arena Overhead Steel Gantry (y = 14) supporting 3 toggleable grapple rafters
-            for (int x = 400; x <= 446; x++) structBack.SetTile(new Vector3Int(x, 14, 0), t["deck_under_beam"]);
+            // Boss Arena Overhead Timber Gantry (y = 14) supporting 3 toggleable grapple rafters
+            for (int x = 400; x <= 446; x++) structBack.SetTile(new Vector3Int(x, 14, 0), t["wood_deck"]);
             foreach (int px in new[] { 400, 415, 430, 446 })
             {
                 structBack.SetTile(new Vector3Int(px, 3, 0), t["stilt_post_base"]);
                 for (int y = 4; y <= 13; y++) structBack.SetTile(new Vector3Int(px, y, 0), t["stilt_post"]);
+                if (px - 1 >= 401) structBack.SetTile(new Vector3Int(px - 1, 13, 0), t["stilt_brace_l"]);
+                if (px + 1 <= 445) structBack.SetTile(new Vector3Int(px + 1, 13, 0), t["stilt_brace_r"]);
             }
         }
 

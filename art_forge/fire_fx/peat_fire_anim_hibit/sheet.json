@@ -1,0 +1,115 @@
+{
+  "frames": [
+    {
+      "filename": "peat_fire_anim 0",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "duration": 90
+    },
+    {
+      "filename": "peat_fire_anim 1",
+      "frame": {
+        "x": 26,
+        "y": 0,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "duration": 90
+    },
+    {
+      "filename": "peat_fire_anim 2",
+      "frame": {
+        "x": 52,
+        "y": 0,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "duration": 90
+    },
+    {
+      "filename": "peat_fire_anim 3",
+      "frame": {
+        "x": 78,
+        "y": 0,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "duration": 90
+    }
+  ],
+  "meta": {
+    "app": "agent-sprite-forge hibit_fx",
+    "image": "sheet.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 104,
+      "h": 26
+    },
+    "scale": "1",
+    "frameTags": [
+      {
+        "name": "peat_fire_anim",
+        "from": 0,
+        "to": 3,
+        "direction": "forward"
+      }
+    ],
+    "anchor": [
+      13.0,
+      25
+    ],
+    "loop": true
+  }
+}

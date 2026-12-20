@@ -21,6 +21,7 @@ namespace ProjectRimba.Enemy
         private SpriteRenderer _sr;
         private ArsonistBoss _boss;
         private Sprite _firePoolSprite;
+        private Sprite[] _firePoolFrames;
         private int _groundLayer;
         private float _spawnTime;
         private float _fuseTimer;
@@ -40,10 +41,15 @@ namespace ProjectRimba.Enemy
             _groundLayer = LayerMask.NameToLayer("Ground");
         }
 
-        public void Initialize(Vector2 initialVelocity, ArsonistBoss owner, Sprite firePoolSprite, bool isShinyParryCan = false)
+        public void Initialize(Vector2 initialVelocity, ArsonistBoss owner, Sprite firePoolSprite, bool isShinyParryCan = false, Sprite[] firePoolFrames = null)
         {
             _boss = owner;
             _firePoolSprite = firePoolSprite;
+            _firePoolFrames = firePoolFrames;
+            if (_firePoolSprite == null && _firePoolFrames != null && _firePoolFrames.Length > 0)
+            {
+                _firePoolSprite = _firePoolFrames[0];
+            }
             _spawnTime = Time.time;
             _landed = false;
             _deflected = false;
@@ -182,7 +188,9 @@ namespace ProjectRimba.Enemy
 
         private void SpawnFirePool(Vector3 centerPos)
         {
-            if (_firePoolSprite == null) return;
+            bool hasFrames = _firePoolFrames != null && _firePoolFrames.Length > 0;
+            Sprite baseSp = hasFrames ? _firePoolFrames[0] : _firePoolSprite;
+            if (baseSp == null) return;
 
             var poolGo = new GameObject("Aerosol_FirePool");
             float floorY = centerPos.y;
@@ -193,13 +201,14 @@ namespace ProjectRimba.Enemy
             }
             poolGo.transform.position = new Vector3(centerPos.x, floorY, 0f);
 
+            float yOff = hasFrames ? 0f : 0.42f;
             for (int i = -1; i <= 1; i++)
             {
                 var flame = new GameObject($"PoolFlame_{i}") { layer = 0 };
                 flame.transform.SetParent(poolGo.transform, false);
-                flame.transform.localPosition = new Vector3(i * 0.95f, 0.42f, 0f);
+                flame.transform.localPosition = new Vector3(i * 0.95f, yOff, 0f);
                 var sr = flame.AddComponent<SpriteRenderer>();
-                sr.sprite = _firePoolSprite;
+                sr.sprite = hasFrames ? _firePoolFrames[(i + 1) % _firePoolFrames.Length] : baseSp;
                 sr.sortingOrder = 4;
                 sr.flipX = i == 0;
             }
@@ -210,7 +219,7 @@ namespace ProjectRimba.Enemy
             box.size = new Vector2(poolWidth, 0.75f);
 
             var pool = poolGo.AddComponent<TimedFirePool>();
-            pool.Initialize(poolDuration);
+            pool.Initialize(poolDuration, _firePoolFrames);
         }
 
         private bool IsSolidGround(Collider2D col)
@@ -225,17 +234,37 @@ namespace ProjectRimba.Enemy
         private float _remaining = 4.0f;
         private float _nextHitTime;
         private bool _permanent;
+        private Sprite[] _animFrames;
+        private SpriteRenderer[] _renderers;
 
         public bool IsPermanent => _permanent;
 
-        public void Initialize(float duration)
+        public void Initialize(float duration, Sprite[] animFrames = null)
         {
             _permanent = duration < 0f;
             _remaining = duration;
+            _animFrames = animFrames;
+            if (_animFrames != null && _animFrames.Length > 0)
+            {
+                _renderers = GetComponentsInChildren<SpriteRenderer>(true);
+            }
         }
 
         private void Update()
         {
+            if (_animFrames != null && _animFrames.Length > 0 && _renderers != null)
+            {
+                int baseFrame = Mathf.FloorToInt(Time.time * 10f) % _animFrames.Length;
+                if (baseFrame < 0) baseFrame += _animFrames.Length;
+                for (int i = 0; i < _renderers.Length; i++)
+                {
+                    if (_renderers[i] != null)
+                    {
+                        _renderers[i].sprite = _animFrames[(baseFrame + i) % _animFrames.Length];
+                    }
+                }
+            }
+
             if (_permanent) return;
             _remaining -= Time.deltaTime;
             if (_remaining <= 0f)

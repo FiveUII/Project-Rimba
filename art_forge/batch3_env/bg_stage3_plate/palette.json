@@ -1,0 +1,50 @@
+{
+  "schema": "generate2dsprite.palette.v1",
+  "colors": [
+    {
+      "hex": "#201418"
+    },
+    {
+      "hex": "#2f1a1c"
+    },
+    {
+      "hex": "#3d1e1e"
+    },
+    {
+      "hex": "#4c2320"
+    },
+    {
+      "hex": "#5c2a23"
+    },
+    {
+      "hex": "#6d2d23"
+    },
+    {
+      "hex": "#833224"
+    },
+    {
+      "hex": "#753b2b"
+    },
+    {
+      "hex": "#963b27"
+    },
+    {
+      "hex": "#a1462a"
+    },
+    {
+      "hex": "#b24f2b"
+    },
+    {
+      "hex": "#c25c2f"
+    },
+    {
+      "hex": "#d46b33"
+    },
+    {
+      "hex": "#e99043"
+    }
+  ],
+  "transparent_index": 255,
+  "locked": false,
+  "source": "hibit_plate: k-means++ on luminance-weighted RGB of bg_stage3_plate_raw.png, 14 colours, seed 0"
+}

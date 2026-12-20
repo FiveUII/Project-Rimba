@@ -1,0 +1,14 @@
+{
+  "schema": "generate2dsprite.palette.v1",
+  "colors": [
+    {"hex": "#241317"},
+    {"hex": "#422b30"},
+    {"hex": "#541c1c"},
+    {"hex": "#8f2d1e"},
+    {"hex": "#cc4b1e"},
+    {"hex": "#f26d24"},
+    {"hex": "#ff9d36"},
+    {"hex": "#ffd466"},
+    {"hex": "#fff4c2"}
+  ]
+}

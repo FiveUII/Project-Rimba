@@ -1,0 +1,32 @@
+{
+  "schema": "generate2dsprite.palette.v1",
+  "colors": [
+    {
+      "hex": "#29a557"
+    },
+    {
+      "hex": "#2bb15b"
+    },
+    {
+      "hex": "#52cd78"
+    },
+    {
+      "hex": "#6fec90"
+    },
+    {
+      "hex": "#78f097"
+    },
+    {
+      "hex": "#9cf1b4"
+    },
+    {
+      "hex": "#c3f7d3"
+    },
+    {
+      "hex": "#e7feee"
+    }
+  ],
+  "transparent_index": 255,
+  "locked": false,
+  "source": "finish_frames hibit: 8 body colour(s) (k-means++ on luminance-weighted RGB of 22901 opaque source pixel(s), seed 0); outline none"
+}

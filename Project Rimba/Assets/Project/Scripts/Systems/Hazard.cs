@@ -11,6 +11,8 @@ namespace ProjectRimba.Systems
         [SerializeField] private bool inflictBurn;
         [SerializeField] private bool allowPogo = true;
         [SerializeField] private bool enableFireFlicker;
+        [SerializeField] private Sprite[] fireAnimFrames;
+        [SerializeField] private float fireAnimFps = 10f;
 
         public bool AllowPogo => allowPogo;
 
@@ -53,11 +55,23 @@ namespace ProjectRimba.Systems
         {
             if (enableFireFlicker)
             {
-                float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * 11f + _glintPhase * 3.1f);
-                transform.localScale = new Vector3(_baseScale.x, _baseScale.y * Mathf.Lerp(0.90f, 1.14f, wave), _baseScale.z);
-                if (_selfRenderer != null)
+                if (fireAnimFrames != null && fireAnimFrames.Length > 0 && _selfRenderer != null)
                 {
-                    _selfRenderer.color = Color.Lerp(new Color(1f, 0.86f, 0.76f, 1f), Color.white, wave);
+                    int idx = Mathf.FloorToInt(Time.time * fireAnimFps + _glintPhase * 3.1f) % fireAnimFrames.Length;
+                    if (idx < 0) idx += fireAnimFrames.Length;
+                    _selfRenderer.sprite = fireAnimFrames[idx];
+                    float breath = 0.5f + 0.5f * Mathf.Sin(Time.time * 9f + _glintPhase * 2.5f);
+                    transform.localScale = new Vector3(_baseScale.x, _baseScale.y * Mathf.Lerp(0.96f, 1.05f, breath), _baseScale.z);
+                    _selfRenderer.color = Color.Lerp(new Color(1f, 0.92f, 0.86f, 1f), Color.white, breath);
+                }
+                else
+                {
+                    float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * 11f + _glintPhase * 3.1f);
+                    transform.localScale = new Vector3(_baseScale.x, _baseScale.y * Mathf.Lerp(0.90f, 1.14f, wave), _baseScale.z);
+                    if (_selfRenderer != null)
+                    {
+                        _selfRenderer.color = Color.Lerp(new Color(1f, 0.86f, 0.76f, 1f), Color.white, wave);
+                    }
                 }
             }
 
