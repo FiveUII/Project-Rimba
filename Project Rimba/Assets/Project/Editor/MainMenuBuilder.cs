@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -21,24 +22,16 @@ namespace ProjectRimba.Editor
         [MenuItem("Project Rimba/Build Main Menu (Lobby)")]
         public static void BuildMainMenu()
         {
-            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Backgrounds/bg_stage1_plate.png", new Vector2(0.5f, 0.5f));
-            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/borneo_tree.png", new Vector2(0.5f, 0f));
-            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Environment/borneo_tree_v2.png", new Vector2(0.5f, 0f));
+            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Backgrounds/bg_lobby_keyart.png", new Vector2(0.5f, 0.5f));
+            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/UI/ui_logo_jungle_revenge.png", new Vector2(0.5f, 0.5f));
+            ConfigureAppIcon(ArtRoot + "/UI/app_icon_jungle_revenge.png");
             Stage1_1Builder.ConfigureUiAssets();
             ConfigureBgmAudioAssets();
 
-            var heroFrames = Stage1_1Builder.SliceHeroAnimSheet(ArtRoot + "/Characters/Hero/orangutan_anim_sheet.png");
-            var heroController = Stage1_1Builder.BuildHeroAnimatorController(heroFrames);
-
-            var sprites = Stage1_1Builder.SliceAndConfigureGrid16(ArtRoot + "/Tiles/rimba_tileset_16x16.png", Stage1_1Builder.TileCoords, 4, true);
-            var foliageSprites = Stage1_1Builder.SliceAndConfigureGrid16(ArtRoot + "/Tiles/rimba_foliage_16x16.png", Stage1_1Builder.FoliageCoords, 3, true);
-            foreach (var kv in foliageSprites) sprites[kv.Key] = kv.Value;
-            Stage1_1Builder.CreateTileAssets(sprites);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var tiles = Stage1_1Builder.LoadTileAssets(sprites.Keys);
 
             // --- Camera (480x270 PixelPerfectCamera, 16 PPU, Unlit URP 2D) ---
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -49,59 +42,6 @@ namespace ProjectRimba.Editor
             cam.backgroundColor = new Color(0.102f, 0.149f, 0.169f, 1f); // #1A262B
             camGo.AddComponent<AudioListener>();
             camGo.AddComponent<UniversalAdditionalCameraData>();
-
-            var ppc = camGo.AddComponent<PixelPerfectCamera>();
-            ppc.assetsPPU = 16;
-            ppc.refResolutionX = 480;
-            ppc.refResolutionY = 270;
-            ppc.gridSnapping = PixelPerfectCamera.GridSnapping.UpscaleRenderTexture;
-
-            // --- Parallax Canopy Backdrop (seamless 3-tile wrap at 30 units) ---
-            var parallaxRoot = new GameObject("Parallax_Root");
-            parallaxRoot.transform.SetParent(camGo.transform, false);
-            parallaxRoot.transform.localPosition = new Vector3(0f, 0f, 12f);
-            var bgSprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Backgrounds/bg_stage1_plate.png");
-            for (int i = -1; i <= 1; i++)
-            {
-                var bgTile = new GameObject($"BG_Plate_{i + 1}");
-                bgTile.transform.SetParent(parallaxRoot.transform, false);
-                bgTile.transform.localPosition = new Vector3(i * 30f, 0f, 0f);
-                var sr = bgTile.AddComponent<SpriteRenderer>();
-                sr.sprite = bgSprite;
-                sr.sortingOrder = -20;
-            }
-
-            // --- Jungle Lookout Scene Tilemap (x = -18..18) ---
-            var gridGo = new GameObject("Stage_Grid");
-            var grid = gridGo.AddComponent<Grid>();
-            grid.cellSize = Vector3.one;
-
-            var foliageBackGo = Stage1_1Builder.CreateTilemapLayer("Foliage_Back_Tilemap", gridGo.transform, 0, -2);
-            foliageBackGo.transform.localPosition = new Vector3(0f, -0.0625f, 0f);
-            var foliageBackTm = foliageBackGo.GetComponent<Tilemap>();
-
-            var groundGo = Stage1_1Builder.CreateTilemapLayer("Ground_Tilemap", gridGo.transform, 0, 0);
-            var groundTm = groundGo.GetComponent<Tilemap>();
-
-            PaintLobbyGeometry(groundTm, foliageBackTm, tiles);
-            foreach (var tm in new[] { groundTm, foliageBackTm })
-            {
-                tm.CompressBounds();
-                tm.RefreshAllTiles();
-                EditorUtility.SetDirty(tm);
-            }
-
-            // --- Lush Borneo Canopy Trees & Animated Idle Orangutan Hero ---
-            AddProp("Lobby_Tree_Left", Stage1_1Builder.LoadSprite(ArtRoot + "/Environment/borneo_tree.png"), new Vector3(-12.5f, -0.15f, 0f), -4, flipX: false);
-            AddProp("Lobby_Tree_Right", Stage1_1Builder.LoadSprite(ArtRoot + "/Environment/borneo_tree_v2.png"), new Vector3(11.8f, -2.15f, 0f), -4, flipX: true);
-
-            var heroVis = new GameObject("Lobby_Orangutan");
-            heroVis.transform.position = new Vector3(-8.5f, 0.0f, 0f);
-            var heroSr = heroVis.AddComponent<SpriteRenderer>();
-            heroSr.sprite = heroFrames[0];
-            heroSr.sortingOrder = 5;
-            var heroAnim = heroVis.AddComponent<Animator>();
-            heroAnim.runtimeAnimatorController = heroController;
 
             // --- 4x Pixel-Art UI Canvas (1920x1080 Reference) ---
             var canvasGo = new GameObject("MainMenu_Canvas");
@@ -114,6 +54,22 @@ namespace ProjectRimba.Editor
             scaler.matchWidthOrHeight = 0.5f;
             scaler.referencePixelsPerUnit = 100f;
             canvasGo.AddComponent<GraphicRaycaster>();
+
+            // Fullscreen edge-to-edge Lobby Key Art (EnvelopeParent = zero letterboxing on any aspect ratio)
+            var keyArtGo = new GameObject("Lobby_KeyArt_Fullscreen");
+            keyArtGo.transform.SetParent(canvasGo.transform, false);
+            keyArtGo.transform.SetAsFirstSibling();
+            var kaRt = keyArtGo.AddComponent<RectTransform>();
+            kaRt.anchorMin = Vector2.zero;
+            kaRt.anchorMax = Vector2.one;
+            kaRt.offsetMin = Vector2.zero;
+            kaRt.offsetMax = Vector2.zero;
+            var keyArtImg = keyArtGo.AddComponent<Image>();
+            keyArtImg.sprite = Stage1_1Builder.LoadSprite(ArtRoot + "/Backgrounds/bg_lobby_keyart.png");
+            keyArtImg.raycastTarget = false;
+            var kaFitter = keyArtGo.AddComponent<AspectRatioFitter>();
+            kaFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            kaFitter.aspectRatio = 480f / 270f;
 
             Font fontBold = Stage1_1Builder.LoadPixelFont(ArtRoot + "/UI/Fonts/Silkscreen-Bold.ttf");
             Font fontReg = Stage1_1Builder.LoadPixelFont(ArtRoot + "/UI/Fonts/Silkscreen-Regular.ttf");
@@ -206,15 +162,27 @@ namespace ProjectRimba.Editor
             mainRootRt.offsetMin = Vector2.zero;
             mainRootRt.offsetMax = Vector2.zero;
 
-            AddText("Game_Title", mainRootGo.transform, new Vector2(210f, 250f), new Vector2(900f, 96f), "JUNGLE REVENGE", fontBold, 56, goldText, TextAnchor.MiddleCenter, shadowOffset: 4);
-            var subPlaque = AddSlicedPanel("Subtitle_Plaque", mainRootGo.transform, new Vector2(210f, 168f), new Vector2(560f, 52f), plaqueSpr);
-            AddText("Subtitle_Text", subPlaque.transform, Vector2.zero, new Vector2(530f, 40f), "RIMBA KALIMANTAN - EPISODE 1", fontBold, 20, mossText);
+            var logoGo = new GameObject("Game_Logo");
+            logoGo.transform.SetParent(mainRootGo.transform, false);
+            var logoRt = logoGo.AddComponent<RectTransform>();
+            logoRt.anchorMin = new Vector2(0.5f, 0.5f);
+            logoRt.anchorMax = new Vector2(0.5f, 0.5f);
+            logoRt.pivot = new Vector2(0.5f, 0.5f);
+            logoRt.anchoredPosition = new Vector2(340f, 265f);
+            logoRt.sizeDelta = new Vector2(680f, 220f);
+            var logoImg = logoGo.AddComponent<Image>();
+            logoImg.sprite = Stage1_1Builder.LoadSprite(ArtRoot + "/UI/ui_logo_jungle_revenge.png");
+            logoImg.preserveAspect = true;
+            logoImg.raycastTarget = false;
 
-            var startBtn = AddWoodButton("Btn_Start", mainRootGo.transform, new Vector2(210f, 84f), new Vector2(460f, 64f), "MULAI PETUALANGAN", 22);
-            var stageSelectBtn = AddWoodButton("Btn_StageSelect", mainRootGo.transform, new Vector2(210f, 8f), new Vector2(460f, 64f), "PILIH STAGE", 22);
-            var settingsBtn = AddWoodButton("Btn_Settings", mainRootGo.transform, new Vector2(210f, -68f), new Vector2(460f, 64f), "PENGATURAN", 22);
-            var controlsBtn = AddWoodButton("Btn_Controls", mainRootGo.transform, new Vector2(210f, -144f), new Vector2(460f, 64f), "KONTROL", 22);
-            var quitBtn = AddWoodButton("Btn_Quit", mainRootGo.transform, new Vector2(210f, -220f), new Vector2(460f, 64f), "KELUAR", 22);
+            var subPlaque = AddSlicedPanel("Subtitle_Plaque", mainRootGo.transform, new Vector2(340f, 125f), new Vector2(520f, 48f), plaqueSpr);
+            AddText("Subtitle_Text", subPlaque.transform, Vector2.zero, new Vector2(490f, 38f), "PULAU TEKKA - LATAR 1", fontBold, 20, mossText);
+
+            var startBtn = AddWoodButton("Btn_Start", mainRootGo.transform, new Vector2(340f, 48f), new Vector2(430f, 58f), "MULAI PETUALANGAN", 21);
+            var stageSelectBtn = AddWoodButton("Btn_StageSelect", mainRootGo.transform, new Vector2(340f, -24f), new Vector2(430f, 58f), "PILIH STAGE", 21);
+            var settingsBtn = AddWoodButton("Btn_Settings", mainRootGo.transform, new Vector2(340f, -96f), new Vector2(430f, 58f), "PENGATURAN", 21);
+            var controlsBtn = AddWoodButton("Btn_Controls", mainRootGo.transform, new Vector2(340f, -168f), new Vector2(430f, 58f), "KONTROL", 21);
+            var quitBtn = AddWoodButton("Btn_Quit", mainRootGo.transform, new Vector2(340f, -240f), new Vector2(430f, 58f), "KELUAR", 21);
 
             // Stage Select Sub-Panel (initially hidden)
             var stagePanelImg = AddSlicedPanel("StageSelect_Panel", canvasGo.transform, new Vector2(0f, 10f), new Vector2(760f, 540f), modalSpr);
@@ -241,9 +209,9 @@ namespace ProjectRimba.Editor
                 ("A / D", "Berjalan & kendali arah di udara"),
                 ("W / S", "Panjat akar tebing & batang pohon"),
                 ("SPACE", "Lompat & Double Jump (Kepak Enggang)"),
-                ("LEFT SHIFT", "Dash cepat & dobrak pintu kayu"),
-                ("KLIK KIRI", "Combo 3-Hit, Pogo sawit & Parry proyektil"),
-                ("KLIK KANAN / E", "Ayunan dahan [Kanan] & Heal/Padam [E]"),
+                ("LEFT SHIFT", "Dash cepat, Air Dash (Enggang) & dobrak pintu"),
+                ("KLIK KIRI", "Combo 3-Hit, Banting, Pogo sawit & Parry"),
+                ("KLIK KANAN / E", "Ayun & Tarik/Zip (Piton) | Heal/Padam [E]"),
                 ("Q", "Auman Rimba (40 Adrenalin, pantul proyektil)"),
             };
             for (int r = 0; r < controlRows.Length; r++)
@@ -281,15 +249,40 @@ namespace ProjectRimba.Editor
             soMenu.FindProperty("settingsControlsHudButton").objectReferenceValue = settingsControlsBtn;
             soMenu.FindProperty("settingsBackButton").objectReferenceValue = settingsBackBtn;
             soMenu.FindProperty("controlsBackButton").objectReferenceValue = controlsBackBtn;
-            soMenu.FindProperty("parallaxRoot").objectReferenceValue = parallaxRoot.transform;
-            soMenu.FindProperty("heroAnimator").objectReferenceValue = heroAnim;
-            soMenu.FindProperty("driftSpeed").floatValue = 0.65f;
+            soMenu.FindProperty("parallaxRoot").objectReferenceValue = null;
+            soMenu.FindProperty("heroAnimator").objectReferenceValue = null;
+            soMenu.FindProperty("driftSpeed").floatValue = 0f;
             soMenu.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             SetOrderedBuildSettings();
             AssetDatabase.SaveAssets();
             Debug.Log("[MainMenuBuilder] Built and saved MainMenu.unity at build index 0.");
+        }
+
+        private static void ConfigureAppIcon(string assetPath)
+        {
+            if (!File.Exists(assetPath)) return;
+            AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+            var imp = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+            if (imp != null)
+            {
+                imp.textureType = TextureImporterType.Default;
+                imp.isReadable = true;
+                imp.filterMode = FilterMode.Point;
+                imp.textureCompression = TextureImporterCompression.Uncompressed;
+                imp.mipmapEnabled = false;
+                imp.SaveAndReimport();
+            }
+            var iconTex = AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath);
+            if (iconTex != null)
+            {
+                PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { iconTex }, IconKind.Any);
+                int[] sizes = PlayerSettings.GetIconSizes(NamedBuildTarget.Standalone, IconKind.Any);
+                var arr = new Texture2D[sizes.Length];
+                for (int i = 0; i < arr.Length; i++) arr[i] = iconTex;
+                PlayerSettings.SetIcons(NamedBuildTarget.Standalone, arr, IconKind.Any);
+            }
         }
 
         public static void ConfigureBgmAudioAssets()

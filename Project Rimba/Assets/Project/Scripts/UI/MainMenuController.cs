@@ -45,6 +45,18 @@ namespace ProjectRimba.UI
         private Text _settingsMusicText;
         private Text _settingsControlsHudText;
 
+        private struct AmbientParticle
+        {
+            public RectTransform Rect;
+            public Image Img;
+            public Vector2 Vel;
+            public float Phase;
+            public bool IsEmber;
+            public float BaseAlpha;
+        }
+        private AmbientParticle[] _ambientParticles;
+        private RectTransform _particleParent;
+
         private void Awake()
         {
             Time.timeScale = 1f;
@@ -63,6 +75,57 @@ namespace ProjectRimba.UI
             if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(false);
             if (controlsPanel != null) controlsPanel.SetActive(false);
+            CreateLobbyAmbientParticles();
+        }
+
+        private void CreateLobbyAmbientParticles()
+        {
+            var canvas = Object.FindAnyObjectByType<Canvas>();
+            if (canvas == null) return;
+
+            var rootGo = new GameObject("Lobby_AmbientParticles");
+            rootGo.transform.SetParent(canvas.transform, false);
+            rootGo.transform.SetSiblingIndex(Mathf.Min(1, canvas.transform.childCount - 1));
+            _particleParent = rootGo.AddComponent<RectTransform>();
+            _particleParent.anchorMin = Vector2.zero;
+            _particleParent.anchorMax = Vector2.one;
+            _particleParent.offsetMin = Vector2.zero;
+            _particleParent.offsetMax = Vector2.zero;
+
+            const int count = 18;
+            _ambientParticles = new AmbientParticle[count];
+            for (int i = 0; i < count; i++)
+            {
+                bool isEmber = i >= 9;
+                var pGo = new GameObject(isEmber ? $"Ember_{i}" : $"Leaf_{i}");
+                pGo.transform.SetParent(_particleParent, false);
+                var rt = pGo.AddComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0.5f, 0.5f);
+                rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = isEmber ? new Vector2(8f, 8f) : new Vector2(12f, 8f);
+                rt.anchoredPosition = isEmber
+                    ? new Vector2(Random.Range(80f, 920f), Random.Range(-520f, 380f))
+                    : new Vector2(Random.Range(-920f, -60f), Random.Range(-360f, 520f));
+
+                var img = pGo.AddComponent<Image>();
+                img.raycastTarget = false;
+                Color col = isEmber
+                    ? (i % 2 == 0 ? new Color(1f, 0.62f, 0.20f, 0.85f) : new Color(1f, 0.34f, 0.14f, 0.80f))
+                    : (i % 2 == 0 ? new Color(0.45f, 0.78f, 0.38f, 0.80f) : new Color(0.62f, 0.88f, 0.44f, 0.75f));
+                img.color = col;
+
+                _ambientParticles[i] = new AmbientParticle
+                {
+                    Rect = rt,
+                    Img = img,
+                    IsEmber = isEmber,
+                    BaseAlpha = col.a,
+                    Phase = Random.Range(0f, Mathf.PI * 2f),
+                    Vel = isEmber
+                        ? new Vector2(Random.Range(-28f, -10f), Random.Range(32f, 68f))
+                        : new Vector2(Random.Range(16f, 34f), Random.Range(-42f, -20f))
+                };
+            }
         }
 
         private void OnEnable()
@@ -124,6 +187,41 @@ namespace ProjectRimba.UI
                 _parallaxOffset = Mathf.Repeat(_parallaxOffset + driftSpeed * Time.deltaTime, 30f);
                 Vector3 pos = parallaxRoot.localPosition;
                 parallaxRoot.localPosition = new Vector3(-_parallaxOffset, pos.y, pos.z);
+            }
+
+            if (_ambientParticles != null)
+            {
+                float dt = Time.deltaTime;
+                float t = Time.time;
+                for (int i = 0; i < _ambientParticles.Length; i++)
+                {
+                    var p = _ambientParticles[i];
+                    if (p.Rect == null) continue;
+                    Vector2 pos = p.Rect.anchoredPosition + p.Vel * dt;
+                    pos.x += Mathf.Sin(t * 2.2f + p.Phase) * (p.IsEmber ? 10f : 18f) * dt;
+                    if (p.IsEmber)
+                    {
+                        if (pos.y > 560f || pos.x < -120f)
+                        {
+                            pos = new Vector2(Random.Range(180f, 940f), Random.Range(-560f, -460f));
+                        }
+                        if (p.Img != null)
+                        {
+                            Color c = p.Img.color;
+                            c.a = p.BaseAlpha * (0.6f + 0.4f * Mathf.Sin(t * 6.5f + p.Phase));
+                            p.Img.color = c;
+                        }
+                    }
+                    else
+                    {
+                        if (pos.y < -560f || pos.x > 160f)
+                        {
+                            pos = new Vector2(Random.Range(-940f, -180f), Random.Range(480f, 560f));
+                        }
+                        p.Rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 2.8f + p.Phase) * 28f);
+                    }
+                    p.Rect.anchoredPosition = pos;
+                }
             }
 
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)

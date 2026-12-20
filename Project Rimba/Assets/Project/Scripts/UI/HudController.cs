@@ -557,7 +557,7 @@ namespace ProjectRimba.UI
                 _hasShownPopup = true;
                 StartAnimalDialogue(
                     pythonPortraitSprite != null ? pythonPortraitSprite : pythonPopupSprite,
-                    "ULAR PITON BORNEO",
+                    "ULAR PITON TEKKA",
                     new Color(0.490f, 0.910f, 0.549f, 1f),
                     new[]
                     {
@@ -579,7 +579,7 @@ namespace ProjectRimba.UI
                 _hasShownHornbillPopup = true;
                 StartAnimalDialogue(
                     hornbillPortraitSprite != null ? hornbillPortraitSprite : hornbillPopupSprite,
-                    "BURUNG ENGGANG BORNEO",
+                    "BURUNG ENGGANG TEKKA",
                     new Color(1f, 0.847f, 0.459f, 1f),
                     new[]
                     {
