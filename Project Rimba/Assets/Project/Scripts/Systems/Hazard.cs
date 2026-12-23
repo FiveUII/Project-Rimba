@@ -139,15 +139,16 @@ namespace ProjectRimba.Systems
                 {
                     burnPlayerCtrl.ResetMovementState();
                     burnPlayerCtrl.RefreshAirJump();
-                    Vector2 safePos = burnPlayerCtrl.GetSafeRespawnPosition() + Vector2.up * 0.2f;
-                    if (col.TryGetComponent(out Rigidbody2D burnRb))
+                    if (health != null) health.GrantBriefInvincibility(1.35f);
+
+                    float dir = col.transform.localScale.x < 0f ? -1f : 1f;
+                    float launchX = FireChaseWall.IsChaseActive ? 11.5f : dir * 6.5f;
+                    if (col.TryGetComponent(out Rigidbody2D bounceRb))
                     {
-                        burnRb.linearVelocity = Vector2.zero;
-                        burnRb.position = safePos;
+                        bounceRb.linearVelocity = new Vector2(launchX, 19.5f);
                     }
-                    col.transform.position = safePos;
-                    Physics2D.SyncTransforms();
-                    GameJuice.Burst(safePos, new Color(1f, 0.58f, 0.22f, 1f), 10, 4.5f, 0.16f);
+                    GameJuice.Play(SfxId.EnvFireHit, 0.78f, 0.04f);
+                    GameJuice.Burst(col.transform.position, new Color(1f, 0.58f, 0.22f, 1f), 14, 6.2f, 0.18f);
                 }
                 return;
             }

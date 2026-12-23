@@ -41,6 +41,11 @@ namespace ProjectRimba.Enemy
             if (_arcLine != null) _arcLine.enabled = false;
             _pullTarget = pullTargetWorld;
             _pullTimer = 0.22f;
+            if (pullTargetWorld.y < transform.position.y - 0.35f)
+            {
+                _dropThroughUntil = Time.time + 0.55f;
+                _fallVelY = Mathf.Min(_fallVelY, -4.0f);
+            }
             _state = State.Cooldown;
             _stateTimer = Mathf.Max(_stateTimer, stunDuration);
             if (_sprite != null)
@@ -89,6 +94,7 @@ namespace ProjectRimba.Enemy
         private float _dominoTimer;
         private float _pullTimer;
         private Vector2 _pullTarget;
+        private float _dropThroughUntil;
         private float _flinchTimer;
         private float _groupAlertUntil;
         private float _lastAlertPopTime;
@@ -139,7 +145,8 @@ namespace ProjectRimba.Enemy
         private void Update()
         {
             _currentMoveSpeed = 0f;
-            if (_pullTimer > 0f && _state != State.Defeated)
+            bool pulling = _pullTimer > 0f && _state != State.Defeated;
+            if (pulling)
             {
                 EnemyCombatHelper.StepPythonPull(this, _groundFilter, _losHits, _pullTarget, ref _pullTimer);
             }
@@ -161,19 +168,29 @@ namespace ProjectRimba.Enemy
                     (dmg, norm) => TakeDamage(dmg, norm));
             }
 
-            bool airborne = EnemyCombatHelper.StepVerticalGravity(
-                this,
-                _groundFilter,
-                _losHits,
-                _dominoHits,
-                ref _fallVelY,
-                _state != State.Defeated,
-                Mathf.Min(_startPos.y - 8.5f, -5.5f),
-                (dmg, norm) => TakeDamage(dmg, norm),
-                out bool justLanded);
-            if (justLanded && _state != State.Defeated)
+            bool airborne;
+            if (pulling)
             {
-                _startPos = transform.position;
+                airborne = true;
+            }
+            else
+            {
+                bool ignoreOneWay = _state != State.Defeated && Time.time < _dropThroughUntil && transform.position.y > _pullTarget.y + 0.25f;
+                airborne = EnemyCombatHelper.StepVerticalGravity(
+                    this,
+                    _groundFilter,
+                    _losHits,
+                    _dominoHits,
+                    ref _fallVelY,
+                    _state != State.Defeated,
+                    Mathf.Min(_startPos.y - 8.5f, -5.5f),
+                    (dmg, norm) => TakeDamage(dmg, norm),
+                    out bool justLanded,
+                    ignoreOneWay);
+                if (justLanded && _state != State.Defeated)
+                {
+                    _startPos = transform.position;
+                }
             }
             if (airborne && _state != State.Defeated)
             {
@@ -208,7 +225,15 @@ namespace ProjectRimba.Enemy
                 case State.Defeated:
                     if (Mathf.Abs(_koSlideVelX) > 0.01f)
                     {
-                        transform.Translate(_koSlideVelX * Time.deltaTime, 0f, 0f);
+                        float dx = _koSlideVelX * Time.deltaTime;
+                        if (!EnemyCombatHelper.HasSolidWallAhead(transform.position, _koSlideVelX >= 0f ? 1 : -1, Mathf.Abs(dx) + 0.55f, _groundFilter, _losHits))
+                        {
+                            transform.Translate(dx, 0f, 0f);
+                        }
+                        else
+                        {
+                            _koSlideVelX = 0f;
+                        }
                         _koSlideVelX = Mathf.MoveTowards(_koSlideVelX, 0f, 14f * Time.deltaTime);
                     }
                     break;
@@ -286,15 +311,17 @@ namespace ProjectRimba.Enemy
                         _facingDir = -_facingDir;
                         _patrolPauseTimer = patrolPauseDuration;
                     }
-                    else if (nextX >= maxX)
+                    else if (_facingDir > 0 && nextX >= maxX)
                     {
-                        transform.position = new Vector3(maxX, transform.position.y, transform.position.z);
+                        if (transform.position.x < maxX)
+                            transform.position = new Vector3(maxX, transform.position.y, transform.position.z);
                         _facingDir = -1;
                         _patrolPauseTimer = patrolPauseDuration;
                     }
-                    else if (nextX <= minX)
+                    else if (_facingDir < 0 && nextX <= minX)
                     {
-                        transform.position = new Vector3(minX, transform.position.y, transform.position.z);
+                        if (transform.position.x > minX)
+                            transform.position = new Vector3(minX, transform.position.y, transform.position.z);
                         _facingDir = 1;
                         _patrolPauseTimer = patrolPauseDuration;
                     }
@@ -398,6 +425,8 @@ namespace ProjectRimba.Enemy
             {
                 EnemyCombatHelper.ReleaseAttackSlot(this);
                 _state = State.Defeated;
+                _pullTimer = 0f;
+                _dropThroughUntil = 0f;
                 if (_arcLine != null) _arcLine.enabled = false;
                 var col = GetComponent<Collider2D>();
                 if (col != null) col.enabled = false;

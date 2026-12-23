@@ -12,7 +12,7 @@ namespace ProjectRimba.Systems
     public class BreakableBarrier : MonoBehaviour, IDamageable
     {
         [SerializeField] private float maxHp = 50f;
-        [SerializeField] private bool breakOnDash = false;
+        [SerializeField] private bool breakOnDash = true;
         [SerializeField] private float shakeIntensity = 0.22f;
         [SerializeField] private float shakeDuration = 0.14f;
 
@@ -49,7 +49,7 @@ namespace ProjectRimba.Systems
 
         private void TryDashBreak(Collider2D other)
         {
-            if (!breakOnDash || _broken) return;
+            if (_broken) return;
             if (other.TryGetComponent(out OrangutanController player) && player.IsDashing)
             {
                 Shatter();

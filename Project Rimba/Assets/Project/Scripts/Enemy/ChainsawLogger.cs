@@ -183,7 +183,15 @@ namespace ProjectRimba.Enemy
                 case State.Defeated:
                     if (Mathf.Abs(_koSlideVelX) > 0.01f)
                     {
-                        transform.Translate(_koSlideVelX * Time.deltaTime, 0f, 0f);
+                        float dx = _koSlideVelX * Time.deltaTime;
+                        if (!EnemyCombatHelper.HasSolidWallAhead(transform.position, _koSlideVelX >= 0f ? 1 : -1, Mathf.Abs(dx) + 0.60f, _groundFilter, _hits))
+                        {
+                            transform.Translate(dx, 0f, 0f);
+                        }
+                        else
+                        {
+                            _koSlideVelX = 0f;
+                        }
                         _koSlideVelX = Mathf.MoveTowards(_koSlideVelX, 0f, 14f * Time.deltaTime);
                     }
                     break;

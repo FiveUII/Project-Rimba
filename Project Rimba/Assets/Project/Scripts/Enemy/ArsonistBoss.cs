@@ -26,8 +26,8 @@ namespace ProjectRimba.Enemy
             WalkJetSweepActive,
             AerosolBombTelegraph,
             AerosolBombThrow,
-            CanopySweepTelegraph,
-            CanopySweepIgnite,
+            UpwardJetTelegraph,
+            UpwardJetActive,
             ReloadCan,
             Staggered,
             Defeated
@@ -81,8 +81,14 @@ namespace ProjectRimba.Enemy
         private int _facingDir = -1;
         private int _attacksSinceReload;
         private int _attackPatternIndex;
-        private bool _chainCanopyAfterJet;
-        private int _canopyIgniteCount = 1;
+        private bool _chainUpwardAfterJet;
+        private bool _upwardSpawnEmbers;
+        private bool _upwardEmbersDropped;
+        private float _antiPogoCooldownUntil;
+        private float _aerialHoverTimer;
+        private int _recentAirHits;
+        private float _airHitDecayUntil;
+        private float _roofEmberTimer;
         private bool _isTripleVolley;
         private int _bombsRemainingInVolley;
         private int _volleyTotal;
@@ -98,11 +104,23 @@ namespace ProjectRimba.Enemy
         private Color _baseColor = Color.white;
         private Coroutine _hitFlashRoutine;
         private Coroutine _victoryRoutine;
+        private bool _hasPlayedIntroDialogue;
+        private Sprite _runtimeBossPortrait;
         private GameObject _jetRig;
+        private Transform _jetMainTransform;
         private SpriteRenderer[] _jetFlames;
         private GameObject _phase3EdgeFiresRoot;
         private LineRenderer _telegraphLine;
         private Vector2 _lockedBombVelocity;
+        private GameObject _rainRoot;
+        private ParticleSystem _rainBackPs;
+        private ParticleSystem _rainAboveRoofPs;
+        private ParticleSystem _rainRoofSplashPs;
+        private ParticleSystem _rainWindowSplashPs;
+        private AudioSource _rainAudioSource;
+        private bool _rainActive;
+        private static Sprite _cachedRainSprite;
+        private static AudioClip _cachedRainClip;
 
         private static readonly Color TelegraphAmber = new Color(1f, 0.847f, 0.459f, 1f);
         private static readonly Color CanopyMagenta = new Color(1f, 0.42f, 0.17f, 1f);
@@ -143,6 +161,7 @@ namespace ProjectRimba.Enemy
 
             BuildAerosolJetRig();
             BuildTelegraphLine();
+            BuildBossRainEffect();
             if (entryGate != null) entryGate.SetActive(false);
             if (bossHudRoot != null) bossHudRoot.SetActive(false);
             if (bossNameText != null) bossNameText.text = "MANDOR KALENG API";
@@ -152,11 +171,186 @@ namespace ProjectRimba.Enemy
         private void OnDisable()
         {
             HideTelegraphLine();
+            SetBossRainActive(false);
         }
 
         private void OnDestroy()
         {
+            if (_rainRoot != null) Destroy(_rainRoot);
             if (ActiveInstance == this) ActiveInstance = null;
+        }
+
+        private void BuildBossRainEffect()
+        {
+            if (_cachedRainSprite == null)
+            {
+                var tex = new Texture2D(2, 10, TextureFormat.RGBA32, false)
+                {
+                    filterMode = FilterMode.Point,
+                    wrapMode = TextureWrapMode.Clamp
+                };
+                var pixels = new Color32[20];
+                for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(255, 255, 255, 255);
+                tex.SetPixels32(pixels);
+                tex.Apply();
+                _cachedRainSprite = Sprite.Create(tex, new Rect(0, 0, 2, 10), new Vector2(0.5f, 0.5f), 16f);
+            }
+
+            if (_cachedRainClip == null)
+            {
+                const int sampleRate = 22050;
+                const int length = (int)(sampleRate * 2.5f);
+                var data = new float[length];
+                var rng = new System.Random(1337);
+                float lp1 = 0f, lp2 = 0f;
+                for (int i = 0; i < length; i++)
+                {
+                    float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                    lp1 = lp1 * 0.88f + white * 0.12f;
+                    lp2 = lp2 * 0.65f + (white - lp1) * 0.35f;
+                    float patter = rng.NextDouble() > 0.992 ? white * 0.85f : 0f;
+                    data[i] = Mathf.Clamp((lp1 * 0.45f + lp2 * 0.40f + patter) * 0.90f, -1f, 1f);
+                }
+                int fadeLen = sampleRate / 10;
+                for (int i = 0; i < fadeLen; i++)
+                {
+                    float t = i / (float)fadeLen;
+                    data[i] = Mathf.Lerp(data[length - fadeLen + i], data[i], t);
+                }
+                _cachedRainClip = AudioClip.Create("BossMonsoonRain_Loop", length, 1, sampleRate, false);
+                _cachedRainClip.SetData(data, 0);
+            }
+
+            _rainRoot = new GameObject("BossMonsoonRain_Rig");
+            if (transform.parent != null) _rainRoot.transform.SetParent(transform.parent, false);
+            _rainRoot.transform.position = new Vector3((arenaMinX + arenaMaxX) * 0.5f, 15.5f, 0f);
+
+            ParticleSystem MakeStreakLayer(string name, float localY, int sortOrder, float speed, float lifetime, float rate, float width, Color color, float lengthScale = 3.2f, float velScale = 0.04f, float startSpeed = -1f)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(_rainRoot.transform, false);
+                go.transform.localPosition = new Vector3(0f, localY, 0f);
+                go.transform.localRotation = Quaternion.Euler(0f, 0f, -14f);
+                var ps = go.AddComponent<ParticleSystem>();
+                var main = ps.main;
+                main.playOnAwake = false;
+                main.loop = true;
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
+                main.startSpeed = startSpeed >= 0f ? startSpeed : speed;
+                main.startLifetime = lifetime;
+                main.startSize = 0.25f;
+                main.startColor = color;
+                main.maxParticles = 240;
+
+                var emission = ps.emission;
+                emission.rateOverTime = rate;
+
+                var shape = ps.shape;
+                shape.shapeType = ParticleSystemShapeType.Box;
+                shape.scale = new Vector3(width, 0.05f, 1f);
+
+                var vel = ps.velocityOverLifetime;
+                vel.enabled = true;
+                vel.space = ParticleSystemSimulationSpace.World;
+                vel.x = new ParticleSystem.MinMaxCurve(-5.5f, -5.5f);
+                vel.y = new ParticleSystem.MinMaxCurve(-speed, -speed);
+                vel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+
+                var renderer = go.GetComponent<ParticleSystemRenderer>();
+                renderer.renderMode = ParticleSystemRenderMode.Stretch;
+                renderer.lengthScale = lengthScale;
+                renderer.velocityScale = velScale;
+                renderer.sortingOrder = sortOrder;
+                var mat = new Material(Shader.Find("Sprites/Default"));
+                mat.mainTexture = _cachedRainSprite.texture;
+                renderer.sharedMaterial = mat;
+                return ps;
+            }
+
+            ParticleSystem MakeSplashLayer(string name, float localY, int sortOrder, float rate, float width, float minVy, float maxVy, float minLife, float maxLife, float size, Color color)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(_rainRoot.transform, false);
+                go.transform.localPosition = new Vector3(0f, localY, 0f);
+                var ps = go.AddComponent<ParticleSystem>();
+                var main = ps.main;
+                main.playOnAwake = false;
+                main.loop = true;
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0f, 0f);
+                main.startLifetime = new ParticleSystem.MinMaxCurve(minLife, maxLife);
+                main.startSize = size;
+                main.startColor = color;
+                main.gravityModifier = 1.4f;
+                main.maxParticles = 220;
+
+                var emission = ps.emission;
+                emission.rateOverTime = rate;
+
+                var shape = ps.shape;
+                shape.shapeType = ParticleSystemShapeType.Box;
+                shape.scale = new Vector3(width, 0.1f, 1f);
+
+                var vel = ps.velocityOverLifetime;
+                vel.enabled = true;
+                vel.space = ParticleSystemSimulationSpace.World;
+                vel.x = new ParticleSystem.MinMaxCurve(-1.2f, 1.2f);
+                vel.y = new ParticleSystem.MinMaxCurve(minVy, maxVy);
+                vel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+
+                var renderer = go.GetComponent<ParticleSystemRenderer>();
+                renderer.renderMode = ParticleSystemRenderMode.Billboard;
+                renderer.sortingOrder = sortOrder;
+                var mat = new Material(Shader.Find("Sprites/Default"));
+                mat.mainTexture = _cachedRainSprite.texture;
+                renderer.sharedMaterial = mat;
+                return ps;
+            }
+
+            // Strictly BEHIND Building_Wall_Tilemap (-6) so walls 100% block rain; visible only outside windows
+            _rainBackPs = MakeStreakLayer("BossRain_Back", 6.0f, -7, 24f, 0.72f, 95f, 56f, new Color(0.62f, 0.75f, 0.86f, 0.45f));
+            // Foreground rain STOPS strictly above the steel roof (y=22.0 -> 16.8, tip touches y=15.5)
+            _rainAboveRoofPs = MakeStreakLayer("BossRain_AboveRoof", 6.5f, 9, 26f, 0.20f, 85f, 48f, new Color(0.74f, 0.87f, 0.96f, 0.52f), lengthScale: 1.6f, velScale: 0.025f, startSpeed: 0f);
+            // Crisp rintik-rintik splashing off the corrugated steel roof (y=15.55)
+            _rainRoofSplashPs = MakeSplashLayer("BossRain_RoofSplash", 0.05f, 10, 135f, 46f, 1.6f, 3.0f, 0.15f, 0.25f, 0.16f, new Color(0.86f, 0.94f, 1.0f, 0.85f));
+            // Subtle rintik-rintik outside behind window frame (sortingOrder = -7)
+            _rainWindowSplashPs = MakeSplashLayer("BossRain_WindowSplash", -8.45f, -7, 45f, 38f, 1.2f, 2.2f, 0.16f, 0.26f, 0.12f, new Color(0.70f, 0.84f, 0.94f, 0.55f));
+
+            _rainAudioSource = _rainRoot.AddComponent<AudioSource>();
+            _rainAudioSource.clip = _cachedRainClip;
+            _rainAudioSource.loop = true;
+            _rainAudioSource.playOnAwake = false;
+            _rainAudioSource.spatialBlend = 0f;
+            _rainAudioSource.volume = 0f;
+            _rainRoot.SetActive(false);
+        }
+
+        private void SetBossRainActive(bool active)
+        {
+            _rainActive = active;
+            if (_rainRoot == null) return;
+            if (active)
+            {
+                _rainRoot.SetActive(true);
+                if (_rainBackPs != null && !_rainBackPs.isPlaying) _rainBackPs.Play();
+                if (_rainAboveRoofPs != null && !_rainAboveRoofPs.isPlaying) _rainAboveRoofPs.Play();
+                if (_rainRoofSplashPs != null && !_rainRoofSplashPs.isPlaying) _rainRoofSplashPs.Play();
+                if (_rainWindowSplashPs != null && !_rainWindowSplashPs.isPlaying) _rainWindowSplashPs.Play();
+                if (_rainAudioSource != null && !_rainAudioSource.isPlaying) _rainAudioSource.Play();
+            }
+            else
+            {
+                if (_rainBackPs != null) _rainBackPs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                if (_rainAboveRoofPs != null) _rainAboveRoofPs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                if (_rainRoofSplashPs != null) _rainRoofSplashPs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                if (_rainWindowSplashPs != null) _rainWindowSplashPs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                if (_rainAudioSource != null)
+                {
+                    _rainAudioSource.Stop();
+                    _rainAudioSource.volume = 0f;
+                }
+                _rainRoot.SetActive(false);
+            }
         }
 
         private void BuildTelegraphLine()
@@ -191,6 +385,7 @@ namespace ProjectRimba.Enemy
                 sr.sprite = jetAnimFrames[0];
                 sr.sortingOrder = 8;
                 sr.color = Color.white;
+                _jetMainTransform = f.transform;
                 _jetFlames[0] = sr;
             }
             else
@@ -212,6 +407,32 @@ namespace ProjectRimba.Enemy
             _jetRig.SetActive(false);
         }
 
+        private void SetJetRigPose(bool upward)
+        {
+            if (_jetRig == null) return;
+            _jetRig.transform.localScale = new Vector3(_facingDir, 1f, 1f);
+            if (_jetMainTransform != null)
+            {
+                _jetRig.transform.localRotation = Quaternion.identity;
+                if (upward)
+                {
+                    _jetMainTransform.localPosition = new Vector3(1.45f, 5.10f, 0f);
+                    _jetMainTransform.localRotation = Quaternion.Euler(0f, 0f, 100f);
+                }
+                else
+                {
+                    _jetMainTransform.localPosition = new Vector3(1.88f, 3.98f, 0f);
+                    _jetMainTransform.localRotation = Quaternion.identity;
+                }
+            }
+            else
+            {
+                _jetRig.transform.localRotation = upward
+                    ? Quaternion.Euler(0f, 0f, _facingDir > 0 ? 82f : -82f)
+                    : Quaternion.identity;
+            }
+        }
+
         public void ResetEncounter()
         {
             if (_hitFlashRoutine != null) { StopCoroutine(_hitFlashRoutine); _hitFlashRoutine = null; }
@@ -221,8 +442,14 @@ namespace ProjectRimba.Enemy
             _currentHp = maxHp;
             _phase = 1;
             _staggerDamageAccum = 0f;
-            _chainCanopyAfterJet = false;
-            _canopyIgniteCount = 1;
+            _chainUpwardAfterJet = false;
+            _upwardSpawnEmbers = false;
+            _upwardEmbersDropped = false;
+            _antiPogoCooldownUntil = 0f;
+            _aerialHoverTimer = 0f;
+            _recentAirHits = 0;
+            _airHitDecayUntil = 0f;
+            _roofEmberTimer = 0f;
             _isTripleVolley = false;
             _bombsRemainingInVolley = 0;
             _backstepCooldownUntil = 0f;
@@ -239,8 +466,13 @@ namespace ProjectRimba.Enemy
                 _sprite.transform.localRotation = Quaternion.identity;
                 _sprite.color = _baseColor;
             }
-            if (_jetRig != null) _jetRig.SetActive(false);
+            if (_jetRig != null)
+            {
+                SetJetRigPose(upward: false);
+                _jetRig.SetActive(false);
+            }
             HideTelegraphLine();
+            SetBossRainActive(false);
             if (_phase3EdgeFiresRoot != null) _phase3EdgeFiresRoot.SetActive(false);
             ClearArenaProjectilesAndPools();
             if (entryGate != null) entryGate.SetActive(false);
@@ -260,6 +492,12 @@ namespace ProjectRimba.Enemy
 
         private void Update()
         {
+            if (_rainAudioSource != null)
+            {
+                float targetVol = _rainActive ? 0.34f : 0f;
+                _rainAudioSource.volume = Mathf.MoveTowards(_rainAudioSource.volume, targetVol, Time.unscaledDeltaTime * 0.35f);
+            }
+
             if (_state == State.Defeated)
             {
                 SyncAnimator();
@@ -267,6 +505,34 @@ namespace ProjectRimba.Enemy
             }
 
             if (_state != State.IdleMove) _moveSpeedAbs = 0f;
+
+            if (_state != State.Dormant)
+            {
+                if (_phase >= 2)
+                {
+                    _roofEmberTimer -= Time.deltaTime;
+                    if (_roofEmberTimer <= 0f)
+                    {
+                        _roofEmberTimer = _phase >= 3 ? 0.11f : 0.22f;
+                        float ex = UnityEngine.Random.Range(arenaMinX, arenaMaxX);
+                        GameJuice.Burst(
+                            new Vector3(ex, _spawnPos.y + 10.8f, 0f),
+                            _phase >= 3 ? CanopyMagenta : TelegraphAmber,
+                            _phase >= 3 ? 3 : 2,
+                            3.2f,
+                            0.24f);
+                    }
+                }
+
+                if (playerTransform != null)
+                {
+                    if (Time.time > _airHitDecayUntil) _recentAirHits = 0;
+                    bool overhead = playerTransform.position.y >= transform.position.y + 3.6f
+                        && Mathf.Abs(playerTransform.position.x - transform.position.x) <= 3.6f;
+                    if (overhead) _aerialHoverTimer += Time.deltaTime;
+                    else _aerialHoverTimer = Mathf.MoveTowards(_aerialHoverTimer, 0f, Time.deltaTime * 2f);
+                }
+            }
 
             switch (_state)
             {
@@ -299,8 +565,11 @@ namespace ProjectRimba.Enemy
                 case State.AerosolBombThrow:
                     UpdateBombThrow();
                     break;
-                case State.CanopySweepTelegraph:
-                    UpdateCanopyTelegraph();
+                case State.UpwardJetTelegraph:
+                    UpdateUpwardJetTelegraph();
+                    break;
+                case State.UpwardJetActive:
+                    UpdateUpwardJetActive();
                     break;
                 case State.ReloadCan:
                 case State.Staggered:
@@ -336,13 +605,51 @@ namespace ProjectRimba.Enemy
             if (bossHudRoot != null) bossHudRoot.SetActive(true);
             SyncBossHpBar();
             OnEncounterStarted?.Invoke();
+            SetBossRainActive(true);
             BgmManager.PlayBossTheme();
             GameJuice.Play(SfxId.BossIntro, 0.90f, 0.01f);
+
+            if (!_hasPlayedIntroDialogue)
+            {
+                _hasPlayedIntroDialogue = true;
+                var hud = FindAnyObjectByType<ProjectRimba.UI.HudController>();
+                if (hud != null)
+                {
+                    if (_runtimeBossPortrait == null)
+                    {
+                        var tex = Resources.Load<Texture2D>("Cutscenes/portrait_boss");
+                        if (tex != null)
+                        {
+                            tex.filterMode = FilterMode.Point;
+                            _runtimeBossPortrait = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0f), 16f);
+                        }
+                    }
+                    hud.StartAnimalDialogue(
+                        _runtimeBossPortrait,
+                        "MANDOR KALENG API",
+                        new Color(1f, 0.42f, 0.17f, 1f),
+                        new[]
+                        {
+                            "HEH! JADI KAU ORANGUTAN YANG MENGACAUKAN KAMP KAMI DI TEKKA?",
+                            "LIHAT SEKELILINGMU — SEMUA POHON INI AKAN JADI ABU DALAM SEKEJAP!",
+                            "MARI KITA LIHAT SEBERAPA KUAT KAU MELAWAN APIKU!"
+                        });
+                }
+            }
         }
 
         private void UpdateIdleMove()
         {
             FacePlayer();
+            if (Time.time >= _antiPogoCooldownUntil && (_recentAirHits >= 2 || _aerialHoverTimer >= 0.65f))
+            {
+                _recentAirHits = 0;
+                _aerialHoverTimer = 0f;
+                _antiPogoCooldownUntil = Time.time + 3.2f;
+                StartUpwardJetAttack(durationTelegraph: _phase >= 3 ? 0.40f : 0.46f, spawnFallingEmbers: _phase >= 2);
+                return;
+            }
+
             _moveSpeedAbs = 0f;
             float speedMul = _phase >= 3 ? 1.25f : (_phase == 2 ? 1.12f : 1.0f);
             if (playerTransform != null)
@@ -457,16 +764,16 @@ namespace ProjectRimba.Enemy
                 }
                 else
                 {
-                    StartCanopySweep(igniteCount: 1, durationTelegraph: 0.65f);
+                    StartUpwardJetAttack(durationTelegraph: 0.50f, spawnFallingEmbers: true);
                 }
                 return;
             }
 
-            // Phase 3 (Overheat): Combo Walk-Jet -> Canopy Sweep, Triple Bomb Volley (with Shiny Parry Can), Fast AerosolJet
+            // Phase 3 (Overheat): Combo Walk-Jet -> Upward Flame Jet, Triple Bomb Volley (with Shiny Parry Can), Fast AerosolJet
             int p3Slot = pat % 3;
             if (p3Slot == 0)
             {
-                _chainCanopyAfterJet = arenaBranches != null && arenaBranches.Length > 0;
+                _chainUpwardAfterJet = true;
                 StartJetAttack(isWalkSweep: true, durationTelegraph: 0.48f);
             }
             else if (p3Slot == 1)
@@ -499,16 +806,14 @@ namespace ProjectRimba.Enemy
             GameJuice.Play(SfxId.BossCanAlert, 0.84f, 0.02f);
         }
 
-        private void StartCanopySweep(int igniteCount, float durationTelegraph)
+        private void StartUpwardJetAttack(float durationTelegraph, bool spawnFallingEmbers)
         {
-            if (arenaBranches == null || arenaBranches.Length == 0)
-            {
-                StartBombAttack(_phase >= 3, 0.50f);
-                return;
-            }
-            _canopyIgniteCount = igniteCount;
-            _state = State.CanopySweepTelegraph;
+            FacePlayer();
+            _upwardSpawnEmbers = spawnFallingEmbers;
+            _upwardEmbersDropped = false;
+            _state = State.UpwardJetTelegraph;
             _stateTimer = durationTelegraph;
+            UpdateUpwardJetTelegraphLine();
             GameJuice.Play(SfxId.BossJetCharge, 0.85f, 0.02f);
         }
 
@@ -538,10 +843,34 @@ namespace ProjectRimba.Enemy
                 _jetDmgTimer = 0f;
                 if (_jetRig != null)
                 {
-                    _jetRig.transform.localScale = new Vector3(_facingDir, 1f, 1f);
+                    SetJetRigPose(upward: false);
                     _jetRig.SetActive(true);
                 }
                 GameJuice.Play(SfxId.BossJetBlast, 0.88f, 0.02f);
+            }
+        }
+
+        private void AnimateJetFlames()
+        {
+            if (_jetFlames == null) return;
+            bool hasJetAnim = jetAnimFrames != null && jetAnimFrames.Length > 0;
+            int baseFrame = hasJetAnim ? Mathf.FloorToInt(Time.time * 12f) % jetAnimFrames.Length : 0;
+            if (baseFrame < 0) baseFrame += jetAnimFrames.Length;
+
+            for (int i = 0; i < _jetFlames.Length; i++)
+            {
+                if (_jetFlames[i] == null) continue;
+                if (hasJetAnim)
+                {
+                    _jetFlames[i].sprite = jetAnimFrames[(baseFrame + i) % jetAnimFrames.Length];
+                    float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * 20f + i);
+                    _jetFlames[i].color = Color.Lerp(new Color(1f, 0.96f, 0.92f, 1f), Color.white, wave);
+                }
+                else
+                {
+                    float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * 24f + i);
+                    _jetFlames[i].color = Color.Lerp(new Color(1f, 0.45f, 0.18f, 0.9f), TelegraphAmber, wave);
+                }
             }
         }
 
@@ -550,28 +879,7 @@ namespace ProjectRimba.Enemy
             _stateTimer -= Time.deltaTime;
             _moveSpeedAbs = 0f;
 
-            if (_jetFlames != null)
-            {
-                bool hasJetAnim = jetAnimFrames != null && jetAnimFrames.Length > 0;
-                int baseFrame = hasJetAnim ? Mathf.FloorToInt(Time.time * 12f) % jetAnimFrames.Length : 0;
-                if (baseFrame < 0) baseFrame += jetAnimFrames.Length;
-
-                for (int i = 0; i < _jetFlames.Length; i++)
-                {
-                    if (_jetFlames[i] == null) continue;
-                    if (hasJetAnim)
-                    {
-                        _jetFlames[i].sprite = jetAnimFrames[(baseFrame + i) % jetAnimFrames.Length];
-                        float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * 20f + i);
-                        _jetFlames[i].color = Color.Lerp(new Color(1f, 0.96f, 0.92f, 1f), Color.white, wave);
-                    }
-                    else
-                    {
-                        float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * 24f + i);
-                        _jetFlames[i].color = Color.Lerp(new Color(1f, 0.45f, 0.18f, 0.9f), TelegraphAmber, wave);
-                    }
-                }
-            }
+            AnimateJetFlames();
 
             _jetDmgTimer -= Time.deltaTime;
             if (_jetDmgTimer <= 0f && _playerLayer >= 0)
@@ -590,10 +898,10 @@ namespace ProjectRimba.Enemy
             {
                 if (_jetRig != null) _jetRig.SetActive(false);
                 _moveSpeedAbs = 0f;
-                if (_chainCanopyAfterJet)
+                if (_chainUpwardAfterJet)
                 {
-                    _chainCanopyAfterJet = false;
-                    StartCanopySweep(igniteCount: 2, durationTelegraph: 0.50f);
+                    _chainUpwardAfterJet = false;
+                    StartUpwardJetAttack(durationTelegraph: 0.42f, spawnFallingEmbers: true);
                     return;
                 }
                 _state = State.IdleMove;
@@ -808,25 +1116,111 @@ namespace ProjectRimba.Enemy
             return bestIdx;
         }
 
-        private void UpdateCanopyTelegraph()
+        private void UpdateUpwardJetTelegraphLine()
+        {
+            if (_telegraphLine == null) return;
+            Vector2 start = (Vector2)transform.position + new Vector2(_facingDir * 1.45f, 5.10f);
+            Vector2 end = (Vector2)transform.position + new Vector2(_facingDir * 2.75f, 12.60f);
+
+            bool locked = _stateTimer <= AimLockBeforeFire;
+            Color c = locked
+                ? Color.Lerp(JetTelegraphLineColor, Color.white, 0.45f + 0.35f * Mathf.Sin(Time.time * 28f))
+                : JetTelegraphLineColor;
+
+            _telegraphLine.enabled = true;
+            _telegraphLine.positionCount = 2;
+            _telegraphLine.startWidth = 0.14f;
+            _telegraphLine.endWidth = 0.46f;
+            _telegraphLine.startColor = c;
+            _telegraphLine.endColor = new Color(c.r, c.g, c.b, 0.22f);
+            _telegraphLine.SetPosition(0, new Vector3(start.x, start.y, 0f));
+            _telegraphLine.SetPosition(1, new Vector3(end.x, end.y, 0f));
+        }
+
+        private void UpdateUpwardJetTelegraph()
         {
             _stateTimer -= Time.deltaTime;
+            if (_stateTimer > AimLockBeforeFire)
+            {
+                FacePlayer();
+            }
+            UpdateUpwardJetTelegraphLine();
             if (_sprite != null && _hitFlashRoutine == null)
             {
                 _sprite.color = CanopyMagenta;
-                _sprite.transform.localPosition = _visualOrigin + new Vector3(0f, 0.08f, 0f);
+                _sprite.transform.localPosition = _visualOrigin + new Vector3(Mathf.Sin(Time.time * 58f) * 0.05f, 0.08f, 0f);
             }
             if (_stateTimer <= 0f)
             {
+                HideTelegraphLine();
                 if (_sprite != null)
                 {
                     _sprite.transform.localPosition = _visualOrigin;
                     if (_hitFlashRoutine == null) _sprite.color = _baseColor;
                 }
-                IgniteBestBranches(_canopyIgniteCount);
-                GameJuice.Play(SfxId.BossJetBlast, 0.88f, 0.02f);
+                _state = State.UpwardJetActive;
+                _stateTimer = _phase >= 3 ? 0.58f : 0.65f;
+                _jetDmgTimer = 0f;
+                if (_jetRig != null)
+                {
+                    SetJetRigPose(upward: true);
+                    _jetRig.SetActive(true);
+                }
+                GameJuice.Play(SfxId.BossJetBlast, 0.90f, 0.03f);
+            }
+        }
+
+        private void UpdateUpwardJetActive()
+        {
+            _stateTimer -= Time.deltaTime;
+            _moveSpeedAbs = 0f;
+            AnimateJetFlames();
+
+            _jetDmgTimer -= Time.deltaTime;
+            if (_jetDmgTimer <= 0f && _playerLayer >= 0)
+            {
+                _jetDmgTimer = 0.20f;
+                Vector2 boxCenter = (Vector2)transform.position + new Vector2(_facingDir * 2.0f, 8.6f);
+                Collider2D hit = Physics2D.OverlapBox(boxCenter, new Vector2(3.8f, 8.4f), _facingDir > 0 ? -9f : 9f, 1 << _playerLayer);
+                if (hit != null && hit.TryGetComponent(out PlayerHealth ph) && ph.CurrentSegments > 0)
+                {
+                    ph.TakeDamage(1f, new Vector2(_facingDir * 0.6f, 0.8f).normalized);
+                    ph.ApplyBurn();
+                }
+            }
+
+            if (_upwardSpawnEmbers && !_upwardEmbersDropped && _stateTimer <= 0.25f)
+            {
+                _upwardEmbersDropped = true;
+                SpawnUpwardFallingEmbers(_phase >= 3 ? 2 : 1);
+            }
+
+            if (_stateTimer <= 0f)
+            {
+                if (_jetRig != null)
+                {
+                    _jetRig.SetActive(false);
+                    SetJetRigPose(upward: false);
+                }
                 _state = State.IdleMove;
-                _stateTimer = _phase >= 3 ? 0.36f : 0.55f;
+                _stateTimer = _phase >= 3 ? 0.36f : 0.50f;
+            }
+        }
+
+        private void SpawnUpwardFallingEmbers(int count)
+        {
+            if (aerosolBombPrefab == null) return;
+            float spawnX = Mathf.Clamp(transform.position.x + _facingDir * 2.1f, EffectiveMinX() + 0.8f, EffectiveMaxX() - 0.8f);
+            Vector3 origin = new Vector3(spawnX, transform.position.y + 10.6f, 0f);
+            for (int i = 0; i < count; i++)
+            {
+                float dir = i == 0 ? _facingDir : -_facingDir;
+                Vector2 vel = new Vector2(dir * 4.5f, 2.5f);
+                var bombGo = Instantiate(aerosolBombPrefab, origin, Quaternion.identity);
+                if (bombGo.TryGetComponent(out AerosolBombProjectile bomb))
+                {
+                    bomb.Initialize(vel, this, firePoolSprite, false, firePoolAnimFrames);
+                }
             }
         }
 
@@ -845,7 +1239,7 @@ namespace ProjectRimba.Enemy
             if (_state == State.Defeated || _state == State.PhaseRoar) return;
             if (_jetRig != null) _jetRig.SetActive(false);
             HideTelegraphLine();
-            _chainCanopyAfterJet = false;
+            _chainUpwardAfterJet = false;
             _bombsRemainingInVolley = 0;
             _moveSpeedAbs = 0f;
             if (_sprite != null) _sprite.transform.localPosition = _visualOrigin;
@@ -862,7 +1256,7 @@ namespace ProjectRimba.Enemy
         {
             if (_jetRig != null) _jetRig.SetActive(false);
             HideTelegraphLine();
-            _chainCanopyAfterJet = false;
+            _chainUpwardAfterJet = false;
             _bombsRemainingInVolley = 0;
             _moveSpeedAbs = 0f;
             _staggerDamageAccum = 0f;
@@ -903,6 +1297,14 @@ namespace ProjectRimba.Enemy
         {
             if (_state == State.Defeated || _state == State.PhaseRoar) return;
             if (_state == State.Dormant) StartEncounter();
+
+            if (playerTransform != null
+                && playerTransform.position.y >= transform.position.y + 3.4f
+                && Mathf.Abs(playerTransform.position.x - transform.position.x) <= 3.8f)
+            {
+                _recentAirHits++;
+                _airHitDecayUntil = Time.time + 2.4f;
+            }
 
             float mul = _state == State.Staggered ? 1.35f : (_state == State.ReloadCan ? 1.25f : 1f);
             float dealt = amount * mul;
@@ -963,7 +1365,7 @@ namespace ProjectRimba.Enemy
         {
             _phase = newPhase;
             _staggerDamageAccum = 0f;
-            _chainCanopyAfterJet = false;
+            _chainUpwardAfterJet = false;
             _bombsRemainingInVolley = 0;
             _attacksSinceReload = 0;
             _moveSpeedAbs = 0f;
@@ -1093,6 +1495,7 @@ namespace ProjectRimba.Enemy
             _moveSpeedAbs = 0f;
             if (_jetRig != null) _jetRig.SetActive(false);
             HideTelegraphLine();
+            SetBossRainActive(false);
             if (_phase3EdgeFiresRoot != null) _phase3EdgeFiresRoot.SetActive(false);
             ClearArenaProjectilesAndPools();
             if (_col != null) _col.enabled = false;
@@ -1174,7 +1577,7 @@ namespace ProjectRimba.Enemy
             _animator.SetBool("IsJetTelegraph", _state == State.AerosolJetTelegraph || _state == State.WalkJetSweepTelegraph);
             _animator.SetBool("IsJetActive", _state == State.AerosolJetActive || _state == State.WalkJetSweepActive);
             _animator.SetBool("IsBombWindup", _state == State.AerosolBombTelegraph);
-            _animator.SetBool("IsCanopySweep", _state == State.CanopySweepTelegraph || _state == State.CanopySweepIgnite || _state == State.PhaseRoar);
+            _animator.SetBool("IsCanopySweep", _state == State.UpwardJetTelegraph || _state == State.UpwardJetActive || _state == State.PhaseRoar);
             _animator.SetBool("IsReloading", _state == State.ReloadCan);
             _animator.SetBool("IsStaggered", _state == State.Staggered);
             _animator.SetBool("IsDefeated", _state == State.Defeated);

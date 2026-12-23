@@ -52,6 +52,7 @@ namespace ProjectRimba.Systems
         [SerializeField] private GameObject[] modalKeyPills;
         [SerializeField] private Text[] modalKeySeps;
 
+        public static bool EnableCenterPauseModals = false;
         public static bool IsModalOpen => _modalOpen;
         public static bool IsModalBlockingInput => _modalOpen || Time.frameCount <= _lastDismissFrame + 1;
 
@@ -89,6 +90,7 @@ namespace ProjectRimba.Systems
             _overrideBadge = string.Empty;
             _overrideBody = string.Empty;
             _modalOpen = false;
+            EnableCenterPauseModals = false;
             _modalOpenedRealtime = 0f;
             _lastDismissFrame = -10;
             _bannerHoldUntil = 0f;
@@ -138,6 +140,7 @@ namespace ProjectRimba.Systems
         {
             if (!_modalOpen) return;
             _modalOpen = false;
+            EnableCenterPauseModals = false;
             _lastDismissFrame = Time.frameCount;
             if (_activeModalZone != null && _activeModalZone.modalRoot != null)
             {
@@ -176,6 +179,21 @@ namespace ProjectRimba.Systems
                 UpdateOpenModal();
                 if (bannerGroup != null) bannerGroup.alpha = 0f;
                 return;
+            }
+
+            if (_highlightRig != null && _highlightRig.activeSelf && !_modalOpen)
+            {
+                float t = Time.unscaledTime;
+                if (_arrowRenderer != null)
+                {
+                    _arrowRenderer.transform.localPosition = new Vector3(0f, _arrowBaseY + Mathf.Sin(t * 5.5f) * 0.16f, 0f);
+                }
+                float bAlpha = 0.65f + 0.30f * Mathf.Sin(t * 6f);
+                Color bc = new Color(_activeHighlightColor.r, _activeHighlightColor.g, _activeHighlightColor.b, bAlpha);
+                for (int i = 0; i < _bracketRenderers.Length; i++)
+                {
+                    if (_bracketRenderers[i] != null) _bracketRenderers[i].color = bc;
+                }
             }
 
             if (bannerGroup == null) return;
@@ -251,6 +269,7 @@ namespace ProjectRimba.Systems
             if (_activeZone != this) return;
 
             _activeZone = null;
+            HideTargetHighlight();
             if (_camFollow != null) _camFollow.ClearTutorialFocus();
         }
 
@@ -265,6 +284,10 @@ namespace ProjectRimba.Systems
             if (!_hasOverride) ApplyZoneBannerText();
 
             TryOpenCenterModal();
+            if (!EnableCenterPauseModals && useTargetHighlight)
+            {
+                ShowTargetHighlight(GetHighlightWorldPos(), highlightSize, highlightColor);
+            }
 
             if (_camFollow == null && Camera.main != null) Camera.main.TryGetComponent(out _camFollow);
             if (_camFollow != null) _camFollow.ClearTutorialFocus();
@@ -272,6 +295,7 @@ namespace ProjectRimba.Systems
 
         private void TryOpenCenterModal()
         {
+            if (!EnableCenterPauseModals) return;
             if (!showCenterModal || modalRoot == null) return;
             if (_modalOpen || EnemyIntroTutorial.IsSlowMoActive || Time.timeScale <= 0.01f) return;
 
@@ -502,16 +526,24 @@ namespace ProjectRimba.Systems
             }
         }
 
+        private static string ReplaceMouseTerms(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return s;
+            return s.Replace("LMB", "KLIK KIRI").Replace("RMB", "KLIK KANAN");
+        }
+
         private void ApplyZoneBannerText()
         {
             bool swapText = _lastUnlocked && !string.IsNullOrEmpty(afterPythonMessage);
             if (badgeText != null)
             {
-                badgeText.text = swapText && !string.IsNullOrEmpty(afterPythonKeyBadge) ? afterPythonKeyBadge : keyBadge;
+                string rawBadge = swapText && !string.IsNullOrEmpty(afterPythonKeyBadge) ? afterPythonKeyBadge : keyBadge;
+                badgeText.text = ReplaceMouseTerms(rawBadge);
             }
             if (bodyText != null)
             {
-                bodyText.text = swapText ? afterPythonMessage : messageText;
+                string rawBody = swapText ? afterPythonMessage : messageText;
+                bodyText.text = ReplaceMouseTerms(rawBody);
             }
         }
     }

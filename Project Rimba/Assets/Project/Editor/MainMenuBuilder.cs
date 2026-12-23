@@ -23,7 +23,7 @@ namespace ProjectRimba.Editor
         public static void BuildMainMenu()
         {
             Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/Backgrounds/bg_lobby_keyart.png", new Vector2(0.5f, 0.5f));
-            Stage1_1Builder.ConfigureSingleSprite(ArtRoot + "/UI/ui_logo_jungle_revenge.png", new Vector2(0.5f, 0.5f));
+            ConfigureSmoothLogoSprite(ArtRoot + "/UI/ui_logo_jungle_revenge.png");
             ConfigureAppIcon(ArtRoot + "/UI/app_icon_jungle_revenge.png");
             Stage1_1Builder.ConfigureUiAssets();
             ConfigureBgmAudioAssets();
@@ -168,15 +168,12 @@ namespace ProjectRimba.Editor
             logoRt.anchorMin = new Vector2(0.5f, 0.5f);
             logoRt.anchorMax = new Vector2(0.5f, 0.5f);
             logoRt.pivot = new Vector2(0.5f, 0.5f);
-            logoRt.anchoredPosition = new Vector2(340f, 265f);
-            logoRt.sizeDelta = new Vector2(680f, 220f);
+            logoRt.anchoredPosition = new Vector2(340f, 224f);
+            logoRt.sizeDelta = new Vector2(720f, 260f);
             var logoImg = logoGo.AddComponent<Image>();
             logoImg.sprite = Stage1_1Builder.LoadSprite(ArtRoot + "/UI/ui_logo_jungle_revenge.png");
             logoImg.preserveAspect = true;
             logoImg.raycastTarget = false;
-
-            var subPlaque = AddSlicedPanel("Subtitle_Plaque", mainRootGo.transform, new Vector2(340f, 125f), new Vector2(520f, 48f), plaqueSpr);
-            AddText("Subtitle_Text", subPlaque.transform, Vector2.zero, new Vector2(490f, 38f), "PULAU TEKKA - LATAR 1", fontBold, 20, mossText);
 
             var startBtn = AddWoodButton("Btn_Start", mainRootGo.transform, new Vector2(340f, 48f), new Vector2(430f, 58f), "MULAI PETUALANGAN", 21);
             var stageSelectBtn = AddWoodButton("Btn_StageSelect", mainRootGo.transform, new Vector2(340f, -24f), new Vector2(430f, 58f), "PILIH STAGE", 21);
@@ -185,12 +182,13 @@ namespace ProjectRimba.Editor
             var quitBtn = AddWoodButton("Btn_Quit", mainRootGo.transform, new Vector2(340f, -240f), new Vector2(430f, 58f), "KELUAR", 21);
 
             // Stage Select Sub-Panel (initially hidden)
-            var stagePanelImg = AddSlicedPanel("StageSelect_Panel", canvasGo.transform, new Vector2(0f, 10f), new Vector2(760f, 540f), modalSpr);
-            AddText("StageSelect_Title", stagePanelImg.transform, new Vector2(0f, 204f), new Vector2(680f, 52f), "PILIH STAGE", fontBold, 32, goldText, shadowOffset: 3);
-            var s1Btn = AddWoodButton("Btn_Stage_1_1", stagePanelImg.transform, new Vector2(0f, 106f), new Vector2(620f, 74f), "1-1  KANOPI TERKOYAK", 20);
-            var s2Btn = AddWoodButton("Btn_Stage_1_2", stagePanelImg.transform, new Vector2(0f, 14f), new Vector2(620f, 74f), "1-2  GAMBUT MEMBARA", 20);
-            var s3Btn = AddWoodButton("Btn_Stage_1_3", stagePanelImg.transform, new Vector2(0f, -78f), new Vector2(620f, 74f), "1-3  KEJARAN API & BOSS", 20);
-            var stageBackBtn = AddWoodButton("Btn_StageBack", stagePanelImg.transform, new Vector2(0f, -186f), new Vector2(280f, 64f), "KEMBALI", 20);
+            var stagePanelImg = AddSlicedPanel("StageSelect_Panel", canvasGo.transform, new Vector2(0f, 10f), new Vector2(760f, 620f), modalSpr);
+            AddText("StageSelect_Title", stagePanelImg.transform, new Vector2(0f, 244f), new Vector2(680f, 52f), "PILIH STAGE", fontBold, 32, goldText, shadowOffset: 3);
+            var s0Btn = AddWoodButton("Btn_Stage_0_Tutorial", stagePanelImg.transform, new Vector2(0f, 148f), new Vector2(620f, 68f), "0-0  HUTAN LATIHAN", 20);
+            var s1Btn = AddWoodButton("Btn_Stage_1_1", stagePanelImg.transform, new Vector2(0f, 64f), new Vector2(620f, 68f), "1-1  KANOPI TERKOYAK", 20);
+            var s2Btn = AddWoodButton("Btn_Stage_1_2", stagePanelImg.transform, new Vector2(0f, -20f), new Vector2(620f, 68f), "1-2  GAMBUT MEMBARA", 20);
+            var s3Btn = AddWoodButton("Btn_Stage_1_3", stagePanelImg.transform, new Vector2(0f, -104f), new Vector2(620f, 68f), "1-3  KEJARAN API & BOSS", 20);
+            var stageBackBtn = AddWoodButton("Btn_StageBack", stagePanelImg.transform, new Vector2(0f, -220f), new Vector2(280f, 64f), "KEMBALI", 20);
             stagePanelImg.gameObject.SetActive(false);
 
             // Settings Sub-Panel (initially hidden)
@@ -241,6 +239,7 @@ namespace ProjectRimba.Editor
             soMenu.FindProperty("settingsButton").objectReferenceValue = settingsBtn;
             soMenu.FindProperty("controlsButton").objectReferenceValue = controlsBtn;
             soMenu.FindProperty("quitButton").objectReferenceValue = quitBtn;
+            soMenu.FindProperty("stageTutorialButton").objectReferenceValue = s0Btn;
             soMenu.FindProperty("stage1Button").objectReferenceValue = s1Btn;
             soMenu.FindProperty("stage2Button").objectReferenceValue = s2Btn;
             soMenu.FindProperty("stage3Button").objectReferenceValue = s3Btn;
@@ -258,6 +257,21 @@ namespace ProjectRimba.Editor
             SetOrderedBuildSettings();
             AssetDatabase.SaveAssets();
             Debug.Log("[MainMenuBuilder] Built and saved MainMenu.unity at build index 0.");
+        }
+
+        private static void ConfigureSmoothLogoSprite(string assetPath)
+        {
+            var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+            if (importer == null) return;
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.maxTextureSize = 2048;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.spritePixelsPerUnit = 100f;
+            importer.SaveAndReimport();
         }
 
         private static void ConfigureAppIcon(string assetPath)
@@ -343,11 +357,12 @@ namespace ProjectRimba.Editor
             if (tint.HasValue) sr.color = tint.Value;
         }
 
-        private static void SetOrderedBuildSettings()
+        internal static void SetOrderedBuildSettings()
         {
             string[] orderedPaths =
             {
                 "Assets/Project/Scenes/MainMenu.unity",
+                "Assets/Project/Scenes/Stage_0_Tutorial.unity",
                 "Assets/Project/Scenes/Stage_1_1.unity",
                 "Assets/Project/Scenes/Stage_1_2.unity",
                 "Assets/Project/Scenes/Stage_1_3_Boss.unity",

@@ -190,6 +190,31 @@ namespace ProjectRimba.Systems
             inst.ApplySceneTheme(SceneManager.GetActiveScene().name);
         }
 
+        public static void SetCutscenePitch(float pitch)
+        {
+            var inst = EnsureInstance();
+            if (inst == null) return;
+            inst._targetPitch = pitch;
+        }
+
+        public static void PlayCutsceneIntroTheme()
+        {
+            var inst = EnsureInstance();
+            if (inst == null) return;
+            inst._fadedOutForVictory = false;
+            inst._targetPitch = 1.0f;
+            inst.CrossfadeTo("bgm_cutscene_intro", volume: 0.45f, pitch: 1.0f, fadeDuration: 0.50f);
+        }
+
+        public static void PlayCutsceneEndingTheme()
+        {
+            var inst = EnsureInstance();
+            if (inst == null) return;
+            inst._fadedOutForVictory = false;
+            inst._targetPitch = 1.0f;
+            inst.CrossfadeTo("bgm_cutscene_ending", volume: 0.46f, pitch: 1.0f, fadeDuration: 0.55f);
+        }
+
         private AudioSource ActiveSource => _usingA ? _sourceA : _sourceB;
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -205,6 +230,9 @@ namespace ProjectRimba.Systems
             {
                 case "MainMenu":
                     CrossfadeTo("bgm_lobby", volume: 0.44f, pitch: 1.0f, fadeDuration: 0.75f);
+                    break;
+                case "Stage_0_Tutorial":
+                    CrossfadeTo("bgm_stage1_1", volume: 0.38f, pitch: 1.0f, fadeDuration: 0.75f);
                     break;
                 case "Stage_1_1":
                     CrossfadeTo("bgm_stage1_1", volume: 0.44f, pitch: 1.0f, fadeDuration: 0.75f);

@@ -174,9 +174,9 @@ namespace ProjectRimba.Player
         private float _pogoWindowUntil;
         private bool _pogoConsumedThisSwing;
 
-        private const float PogoWindowDuration = 0.14f;
+        private const float PogoWindowDuration = 0.18f;
         private const float PogoCheckOffsetY = 1.45f;
-        private const float PogoCheckRadius = 1.35f;
+        private const float PogoCheckRadius = 1.55f;
         private float _facingDir = 1f;
         private float _defaultGravity;
         private int _coyoteTicks;
@@ -234,6 +234,8 @@ namespace ProjectRimba.Player
             transform.localScale = scale;
             if (slashVisual != null) slashVisual.enabled = false;
             if (_branchHighlightSr != null) _branchHighlightSr.enabled = false;
+            if (_grapplePreviewLine != null) _grapplePreviewLine.enabled = false;
+            if (_worldPromptSr != null) _worldPromptSr.enabled = false;
         }
 
         public void StopAutoWalk()
@@ -262,6 +264,8 @@ namespace ProjectRimba.Player
             _verticalInput = 0f;
             if (slashVisual != null) slashVisual.enabled = false;
             if (_branchHighlightSr != null) _branchHighlightSr.enabled = false;
+            if (_grapplePreviewLine != null) _grapplePreviewLine.enabled = false;
+            if (_worldPromptSr != null) _worldPromptSr.enabled = false;
         }
 
         public void ReviveAt(Vector2 pos)
@@ -295,6 +299,14 @@ namespace ProjectRimba.Player
         private Texture2D _fallbackHighlightTex;
         private Sprite _fallbackHighlightSprite;
         private SpriteRenderer _branchHighlightSr;
+        private LineRenderer _grapplePreviewLine;
+        private SpriteRenderer _worldPromptSr;
+        private Sprite _mouseLeftPromptSprite;
+        private Sprite _mouseRightPromptSprite;
+        private Sprite _keyWPromptSprite;
+        private bool _hasGrapplePreviewTarget;
+        private Vector2 _grapplePreviewTargetPos;
+        private Color _grapplePreviewColor;
         private ClimbableTree _currentTree;
         private BurningBranch _activeBurningBranch;
         private float _burningBranchHoldTimer;
@@ -357,6 +369,25 @@ namespace ProjectRimba.Player
             _branchHighlightSr = hlGo.AddComponent<SpriteRenderer>();
             _branchHighlightSr.enabled = false;
             _fallbackHighlightSprite = CreateDiamondSprite(out _fallbackHighlightTex);
+
+            _mouseLeftPromptSprite = Resources.Load<Sprite>("UI/ui_mouse_left");
+            _mouseRightPromptSprite = Resources.Load<Sprite>("UI/ui_mouse_right");
+            _keyWPromptSprite = Resources.Load<Sprite>("UI/ui_key_w");
+
+            var prevGo = new GameObject("GrapplePreview_Line");
+            _grapplePreviewLine = prevGo.AddComponent<LineRenderer>();
+            _grapplePreviewLine.useWorldSpace = true;
+            _grapplePreviewLine.positionCount = 2;
+            _grapplePreviewLine.startWidth = 0.06f;
+            _grapplePreviewLine.endWidth = 0.10f;
+            _grapplePreviewLine.sortingOrder = 10;
+            _grapplePreviewLine.material = new Material(Shader.Find("Sprites/Default"));
+            _grapplePreviewLine.enabled = false;
+
+            var promptGo = new GameObject("WorldPrompt_Icon");
+            _worldPromptSr = promptGo.AddComponent<SpriteRenderer>();
+            _worldPromptSr.sortingOrder = 22;
+            _worldPromptSr.enabled = false;
         }
 
         private void Start()
@@ -390,6 +421,8 @@ namespace ProjectRimba.Player
         {
             if (_adrenaline != null) _adrenaline.OnAdrenalineChanged -= HandleAdrenalineChanged;
             if (_branchHighlightSr != null) Destroy(_branchHighlightSr.gameObject);
+            if (_grapplePreviewLine != null) Destroy(_grapplePreviewLine.gameObject);
+            if (_worldPromptSr != null) Destroy(_worldPromptSr.gameObject);
             if (_fallbackHighlightSprite != null) Destroy(_fallbackHighlightSprite);
             if (_fallbackHighlightTex != null) Destroy(_fallbackHighlightTex);
         }
@@ -429,7 +462,7 @@ namespace ProjectRimba.Player
                 _verticalInput = 0f;
                 return;
             }
-            if (Time.timeScale <= 0.001f || TutorialZone.IsModalBlockingInput || StageFlowManager.IsPauseBlockingInput || ProjectRimba.UI.HudController.IsDialogueActive)
+            if (Time.timeScale <= 0.001f || TutorialZone.IsModalBlockingInput || StageFlowManager.IsPauseBlockingInput || ProjectRimba.UI.HudController.IsDialogueActive || ProjectRimba.UI.CutscenePlayer.IsPlaying)
             {
                 _moveInput = 0f;
                 _verticalInput = 0f;
@@ -747,6 +780,11 @@ namespace ProjectRimba.Player
                 TryStartClimbing();
                 if (IsClimbing) return;
             }
+            else if (!IsGrounded && Mathf.Abs(_moveInput) > 0.1f && Time.time >= _climbCooldownUntil)
+            {
+                TryStartClimbing(airPushOnly: true);
+                if (IsClimbing) return;
+            }
 
             RaycastHit2D slopeHit = Physics2D.Raycast(_rb.position, Vector2.down, slopeCheckDistance, groundLayers);
             float slopeAngle = slopeHit.collider != null ? Vector2.Angle(slopeHit.normal, Vector2.up) : 0f;
@@ -893,6 +931,7 @@ namespace ProjectRimba.Player
         {
             if (_branchHighlightSr == null) return;
 
+            _hasGrapplePreviewTarget = false;
             Collider2D branch = IsGrappling ? CurrentGrappledCollider : FindBestBranch();
             Collider2D enemyCol = null;
             IPythonTarget enemyTarget = null;
@@ -917,47 +956,139 @@ namespace ProjectRimba.Player
 
             if (enemyWins && enemyTarget != null && _fallbackHighlightSprite != null)
             {
+                Vector2 anchor = enemyTarget.GetPythonAnchorWorld();
+                _hasGrapplePreviewTarget = true;
+                _grapplePreviewTargetPos = anchor;
+                _grapplePreviewColor = enemyTarget.IsHeavyTarget
+                    ? new Color(1f, 0.72f, 0.28f, 0.55f)
+                    : new Color(0.35f, 1f, 0.72f, 0.55f);
+
                 _branchHighlightSr.enabled = true;
                 _branchHighlightSr.sprite = _fallbackHighlightSprite;
                 _branchHighlightSr.flipX = false;
                 _branchHighlightSr.sortingOrder = 12;
-                _branchHighlightSr.transform.SetPositionAndRotation(enemyTarget.GetPythonAnchorWorld(), Quaternion.identity);
+                _branchHighlightSr.transform.SetPositionAndRotation(anchor, Quaternion.identity);
                 float pulse = 0.85f + 0.16f * Mathf.Sin(Time.time * 12f);
                 _branchHighlightSr.transform.localScale = new Vector3(pulse, pulse, 1f);
                 _branchHighlightSr.color = enemyTarget.IsHeavyTarget
                     ? new Color(1f, 0.68f, 0.25f, 0.92f)
                     : new Color(0.35f, 1f, 0.70f, 0.92f);
-                return;
-            }
-
-            Collider2D target = branch;
-            Color col = IsGrappling ? new Color(0.4f, 1f, 0.5f, 0.9f) : new Color(0.85f, 1f, 0.35f, 0.85f);
-            if (target != null && target.TryGetComponent(out SpriteRenderer targetSr) && targetSr.sprite != null)
-            {
-                _branchHighlightSr.enabled = true;
-                _branchHighlightSr.sprite = targetSr.sprite;
-                _branchHighlightSr.flipX = targetSr.flipX;
-                _branchHighlightSr.sortingOrder = targetSr.sortingOrder - 1;
-                _branchHighlightSr.transform.SetPositionAndRotation(targetSr.transform.position, targetSr.transform.rotation);
-                float pulse = 1.12f + 0.04f * Mathf.Sin(Time.time * 8f);
-                _branchHighlightSr.transform.localScale = targetSr.transform.lossyScale * pulse;
-                _branchHighlightSr.color = col;
-            }
-            else if (target != null && _fallbackHighlightSprite != null)
-            {
-                _branchHighlightSr.enabled = true;
-                _branchHighlightSr.sprite = _fallbackHighlightSprite;
-                _branchHighlightSr.flipX = false;
-                _branchHighlightSr.sortingOrder = 8;
-                _branchHighlightSr.transform.SetPositionAndRotation(target.transform.position, Quaternion.identity);
-                float pulse = 0.72f + 0.14f * Mathf.Sin(Time.time * 8f);
-                _branchHighlightSr.transform.localScale = new Vector3(pulse, pulse, 1f);
-                _branchHighlightSr.color = col;
             }
             else
             {
-                _branchHighlightSr.enabled = false;
+                Collider2D target = branch;
+                Color col = IsGrappling ? new Color(0.4f, 1f, 0.5f, 0.9f) : new Color(0.85f, 1f, 0.35f, 0.85f);
+                if (!IsGrappling && target != null)
+                {
+                    _hasGrapplePreviewTarget = true;
+                    _grapplePreviewTargetPos = target.transform.position;
+                    _grapplePreviewColor = new Color(0.84f, 0.95f, 0.61f, 0.45f);
+                }
+
+                if (target != null && target.TryGetComponent(out SpriteRenderer targetSr) && targetSr.sprite != null)
+                {
+                    _branchHighlightSr.enabled = true;
+                    _branchHighlightSr.sprite = targetSr.sprite;
+                    _branchHighlightSr.flipX = targetSr.flipX;
+                    _branchHighlightSr.sortingOrder = targetSr.sortingOrder - 1;
+                    _branchHighlightSr.transform.SetPositionAndRotation(targetSr.transform.position, targetSr.transform.rotation);
+                    float pulse = 1.12f + 0.04f * Mathf.Sin(Time.time * 8f);
+                    _branchHighlightSr.transform.localScale = targetSr.transform.lossyScale * pulse;
+                    _branchHighlightSr.color = col;
+                }
+                else if (target != null && _fallbackHighlightSprite != null)
+                {
+                    _branchHighlightSr.enabled = true;
+                    _branchHighlightSr.sprite = _fallbackHighlightSprite;
+                    _branchHighlightSr.flipX = false;
+                    _branchHighlightSr.sortingOrder = 8;
+                    _branchHighlightSr.transform.SetPositionAndRotation(target.transform.position, Quaternion.identity);
+                    float pulse = 0.72f + 0.14f * Mathf.Sin(Time.time * 8f);
+                    _branchHighlightSr.transform.localScale = new Vector3(pulse, pulse, 1f);
+                    _branchHighlightSr.color = col;
+                }
+                else
+                {
+                    _branchHighlightSr.enabled = false;
+                }
             }
+
+            bool blockUi = _isDead || _isInCutscene || ProjectRimba.UI.CutscenePlayer.IsPlaying || ProjectRimba.UI.HudController.IsDialogueActive;
+            if (_grapplePreviewLine != null)
+            {
+                bool showPrev = _hasGrapplePreviewTarget && !IsGrappling && !blockUi;
+                _grapplePreviewLine.enabled = showPrev;
+                if (showPrev)
+                {
+                    Vector2 handPos = (Vector2)transform.position + Vector2.up * 0.75f;
+                    _grapplePreviewLine.SetPosition(0, new Vector3(handPos.x, handPos.y, 0f));
+                    _grapplePreviewLine.SetPosition(1, new Vector3(_grapplePreviewTargetPos.x, _grapplePreviewTargetPos.y, 0f));
+                    _grapplePreviewLine.startColor = new Color(_grapplePreviewColor.r, _grapplePreviewColor.g, _grapplePreviewColor.b, 0.18f);
+                    _grapplePreviewLine.endColor = _grapplePreviewColor;
+                }
+            }
+
+            UpdateWorldPromptIcon(blockUi);
+        }
+
+        private void UpdateWorldPromptIcon(bool blockUi)
+        {
+            if (_worldPromptSr == null) return;
+            if (blockUi)
+            {
+                _worldPromptSr.enabled = false;
+                return;
+            }
+
+            float bob = Mathf.Round(Mathf.Sin(Time.time * 6.5f) * 2f) / 16f;
+            if (_hasGrapplePreviewTarget && !IsGrappling && _mouseRightPromptSprite != null)
+            {
+                _worldPromptSr.enabled = true;
+                _worldPromptSr.sprite = _mouseRightPromptSprite;
+                _worldPromptSr.transform.position = new Vector3(_grapplePreviewTargetPos.x, _grapplePreviewTargetPos.y + 1.15f + bob, 0f);
+                _worldPromptSr.transform.localScale = Vector3.one;
+                _worldPromptSr.color = Color.white;
+                return;
+            }
+
+            if (!IsGrounded && !IsGrappling && !IsClimbing && _rb.linearVelocity.y < 1.5f && _mouseLeftPromptSprite != null && HasPogoTargetBelow())
+            {
+                _worldPromptSr.enabled = true;
+                _worldPromptSr.sprite = _mouseLeftPromptSprite;
+                _worldPromptSr.transform.position = new Vector3(_rb.position.x, _rb.position.y - 1.15f + bob, 0f);
+                _worldPromptSr.transform.localScale = Vector3.one;
+                _worldPromptSr.color = new Color(1f, 0.95f, 0.85f, 0.95f);
+                return;
+            }
+
+            if (!IsClimbing && !IsGrappling && _keyWPromptSprite != null && TryFindNearbyClimbable(out Vector2 climbPos))
+            {
+                _worldPromptSr.enabled = true;
+                _worldPromptSr.sprite = _keyWPromptSprite;
+                _worldPromptSr.transform.position = new Vector3(climbPos.x, _rb.position.y + 1.55f + bob, 0f);
+                _worldPromptSr.transform.localScale = Vector3.one;
+                _worldPromptSr.color = Color.white;
+                return;
+            }
+
+            _worldPromptSr.enabled = false;
+        }
+
+        private bool TryFindNearbyClimbable(out Vector2 climbPos)
+        {
+            climbPos = _rb.position;
+            int count = Physics2D.OverlapBox(_rb.position, treeCheckSize + new Vector2(0.8f, 0.4f), 0f, _treeFilter, _hitResults);
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D col = _hitResults[i];
+                if (col != null && col.TryGetComponent(out ClimbableTree tree))
+                {
+                    if (IsGrounded && tree.AutoMantleDir != 0 && _rb.position.y >= tree.ClimbBounds.max.y - 0.85f) continue;
+                    climbPos = new Vector2(tree.transform.position.x, _rb.position.y);
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void StartDash(bool isAirDash)
@@ -1484,7 +1615,7 @@ namespace ProjectRimba.Player
 
             if (!target.IsHeavyTarget)
             {
-                Vector2 pullDest = _rb.position + new Vector2(_facingDir * 1.65f, 0.05f);
+                Vector2 pullDest = new Vector2(_rb.position.x + _facingDir * 1.65f, _rb.position.y + groundCheckOffset.y + 0.05f);
                 int wallHits = Physics2D.Raycast(_rb.position + Vector2.up * 0.5f, new Vector2(_facingDir, 0f), _solidWallFilter, _linecastHits, 2.0f);
                 for (int i = 0; i < wallHits; i++)
                 {
@@ -1577,7 +1708,7 @@ namespace ProjectRimba.Player
             GameJuice.Burst(_grapplePoint, new Color(0.55f, 0.95f, 0.45f, 1f), 7, 4f, 0.14f);
         }
 
-        private void TryStartClimbing()
+        private void TryStartClimbing(bool airPushOnly = false)
         {
             int count = Physics2D.OverlapBox(_rb.position, treeCheckSize, 0f, _treeFilter, _hitResults);
             for (int i = 0; i < count; i++)
@@ -1585,6 +1716,7 @@ namespace ProjectRimba.Player
                 Collider2D col = _hitResults[i];
                 if (col != null && col.TryGetComponent(out ClimbableTree tree))
                 {
+                    if (airPushOnly && (tree.AutoMantleDir == 0 || Mathf.Sign(_moveInput) != Mathf.Sign(tree.AutoMantleDir))) continue;
                     if (IsGrounded && _verticalInput < -0.1f) return;
                     if (tree.AutoMantleDir != 0 && IsGrounded && _rb.position.y >= tree.ClimbBounds.max.y - 0.85f) continue;
                     IsClimbing = true;

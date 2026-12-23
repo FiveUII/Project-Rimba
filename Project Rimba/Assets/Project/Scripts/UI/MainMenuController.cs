@@ -26,6 +26,7 @@ namespace ProjectRimba.UI
         [SerializeField] private Button quitButton;
 
         [Header("Sub-Panel Buttons")]
+        [SerializeField] private Button stageTutorialButton;
         [SerializeField] private Button stage1Button;
         [SerializeField] private Button stage2Button;
         [SerializeField] private Button stage3Button;
@@ -51,11 +52,12 @@ namespace ProjectRimba.UI
             public Image Img;
             public Vector2 Vel;
             public float Phase;
-            public bool IsEmber;
+            public byte Kind; // 0 = leaf, 1 = ember, 2 = smoke
             public float BaseAlpha;
         }
         private AmbientParticle[] _ambientParticles;
         private RectTransform _particleParent;
+        private Image _lobbyFireGlow;
 
         private void Awake()
         {
@@ -92,38 +94,67 @@ namespace ProjectRimba.UI
             _particleParent.offsetMin = Vector2.zero;
             _particleParent.offsetMax = Vector2.zero;
 
-            const int count = 18;
+            // Subtle wildfire ambient glow pulsing behind particles
+            var glowGo = new GameObject("Lobby_FireGlow");
+            glowGo.transform.SetParent(_particleParent, false);
+            var glowRt = glowGo.AddComponent<RectTransform>();
+            glowRt.anchorMin = Vector2.zero;
+            glowRt.anchorMax = Vector2.one;
+            glowRt.offsetMin = Vector2.zero;
+            glowRt.offsetMax = Vector2.zero;
+            _lobbyFireGlow = glowGo.AddComponent<Image>();
+            _lobbyFireGlow.color = new Color(1f, 0.36f, 0.10f, 0.06f);
+            _lobbyFireGlow.raycastTarget = false;
+
+            const int count = 30;
             _ambientParticles = new AmbientParticle[count];
             for (int i = 0; i < count; i++)
             {
-                bool isEmber = i >= 9;
-                var pGo = new GameObject(isEmber ? $"Ember_{i}" : $"Leaf_{i}");
+                byte kind = i < 8 ? (byte)0 : (i < 22 ? (byte)1 : (byte)2);
+                var pGo = new GameObject(kind == 0 ? $"Leaf_{i}" : (kind == 1 ? $"Ember_{i}" : $"Smoke_{i}"));
                 pGo.transform.SetParent(_particleParent, false);
                 var rt = pGo.AddComponent<RectTransform>();
                 rt.anchorMin = new Vector2(0.5f, 0.5f);
                 rt.anchorMax = new Vector2(0.5f, 0.5f);
-                rt.sizeDelta = isEmber ? new Vector2(8f, 8f) : new Vector2(12f, 8f);
-                rt.anchoredPosition = isEmber
-                    ? new Vector2(Random.Range(80f, 920f), Random.Range(-520f, 380f))
-                    : new Vector2(Random.Range(-920f, -60f), Random.Range(-360f, 520f));
+                if (kind == 1)
+                {
+                    rt.sizeDelta = new Vector2(8f, 8f);
+                    rt.anchoredPosition = new Vector2(Random.Range(80f, 920f), Random.Range(-520f, 380f));
+                }
+                else if (kind == 2)
+                {
+                    rt.sizeDelta = new Vector2(Random.Range(40f, 76f), Random.Range(24f, 44f));
+                    rt.anchoredPosition = new Vector2(Random.Range(60f, 920f), Random.Range(-480f, 460f));
+                }
+                else
+                {
+                    rt.sizeDelta = new Vector2(12f, 8f);
+                    rt.anchoredPosition = new Vector2(Random.Range(-920f, -60f), Random.Range(-360f, 520f));
+                }
 
                 var img = pGo.AddComponent<Image>();
                 img.raycastTarget = false;
-                Color col = isEmber
-                    ? (i % 2 == 0 ? new Color(1f, 0.62f, 0.20f, 0.85f) : new Color(1f, 0.34f, 0.14f, 0.80f))
-                    : (i % 2 == 0 ? new Color(0.45f, 0.78f, 0.38f, 0.80f) : new Color(0.62f, 0.88f, 0.44f, 0.75f));
+                Color col = kind switch
+                {
+                    1 => i % 2 == 0 ? new Color(1f, 0.62f, 0.20f, 0.85f) : new Color(1f, 0.34f, 0.14f, 0.80f),
+                    2 => new Color(0.18f, 0.14f, 0.14f, 0.22f),
+                    _ => i % 2 == 0 ? new Color(0.45f, 0.78f, 0.38f, 0.80f) : new Color(0.62f, 0.88f, 0.44f, 0.75f)
+                };
                 img.color = col;
 
                 _ambientParticles[i] = new AmbientParticle
                 {
                     Rect = rt,
                     Img = img,
-                    IsEmber = isEmber,
+                    Kind = kind,
                     BaseAlpha = col.a,
                     Phase = Random.Range(0f, Mathf.PI * 2f),
-                    Vel = isEmber
-                        ? new Vector2(Random.Range(-28f, -10f), Random.Range(32f, 68f))
-                        : new Vector2(Random.Range(16f, 34f), Random.Range(-42f, -20f))
+                    Vel = kind switch
+                    {
+                        1 => new Vector2(Random.Range(-32f, -10f), Random.Range(38f, 86f)),
+                        2 => new Vector2(Random.Range(-22f, -8f), Random.Range(20f, 42f)),
+                        _ => new Vector2(Random.Range(16f, 34f), Random.Range(-42f, -20f))
+                    }
                 };
             }
         }
@@ -136,6 +167,7 @@ namespace ProjectRimba.UI
             if (controlsButton != null) controlsButton.onClick.AddListener(OpenControls);
             if (quitButton != null) quitButton.onClick.AddListener(QuitGame);
 
+            if (stageTutorialButton != null) stageTutorialButton.onClick.AddListener(LoadStageTutorial);
             if (stage1Button != null) stage1Button.onClick.AddListener(LoadStage1);
             if (stage2Button != null) stage2Button.onClick.AddListener(LoadStage2);
             if (stage3Button != null) stage3Button.onClick.AddListener(LoadStage3);
@@ -155,6 +187,7 @@ namespace ProjectRimba.UI
             if (controlsButton != null) controlsButton.onClick.RemoveListener(OpenControls);
             if (quitButton != null) quitButton.onClick.RemoveListener(QuitGame);
 
+            if (stageTutorialButton != null) stageTutorialButton.onClick.RemoveListener(LoadStageTutorial);
             if (stage1Button != null) stage1Button.onClick.RemoveListener(LoadStage1);
             if (stage2Button != null) stage2Button.onClick.RemoveListener(LoadStage2);
             if (stage3Button != null) stage3Button.onClick.RemoveListener(LoadStage3);
@@ -189,6 +222,13 @@ namespace ProjectRimba.UI
                 parallaxRoot.localPosition = new Vector3(-_parallaxOffset, pos.y, pos.z);
             }
 
+            if (_lobbyFireGlow != null)
+            {
+                float tGlow = Time.time;
+                float flicker = 0.5f + 0.5f * Mathf.Sin(tGlow * 4.2f) * Mathf.Cos(tGlow * 2.7f);
+                _lobbyFireGlow.color = new Color(1f, 0.36f, 0.10f, 0.04f + 0.07f * flicker);
+            }
+
             if (_ambientParticles != null)
             {
                 float dt = Time.deltaTime;
@@ -198,8 +238,8 @@ namespace ProjectRimba.UI
                     var p = _ambientParticles[i];
                     if (p.Rect == null) continue;
                     Vector2 pos = p.Rect.anchoredPosition + p.Vel * dt;
-                    pos.x += Mathf.Sin(t * 2.2f + p.Phase) * (p.IsEmber ? 10f : 18f) * dt;
-                    if (p.IsEmber)
+                    pos.x += Mathf.Sin(t * 2.2f + p.Phase) * (p.Kind == 1 ? 10f : 16f) * dt;
+                    if (p.Kind == 1)
                     {
                         if (pos.y > 560f || pos.x < -120f)
                         {
@@ -209,6 +249,19 @@ namespace ProjectRimba.UI
                         {
                             Color c = p.Img.color;
                             c.a = p.BaseAlpha * (0.6f + 0.4f * Mathf.Sin(t * 6.5f + p.Phase));
+                            p.Img.color = c;
+                        }
+                    }
+                    else if (p.Kind == 2)
+                    {
+                        if (pos.y > 580f || pos.x < -180f)
+                        {
+                            pos = new Vector2(Random.Range(120f, 940f), Random.Range(-580f, -480f));
+                        }
+                        if (p.Img != null)
+                        {
+                            Color c = p.Img.color;
+                            c.a = p.BaseAlpha * (0.75f + 0.25f * Mathf.Sin(t * 1.9f + p.Phase));
                             p.Img.color = c;
                         }
                     }
@@ -235,8 +288,14 @@ namespace ProjectRimba.UI
             }
         }
 
-        public void StartAdventure() => LoadStage("Stage_1_1");
+        public void StartAdventure()
+        {
+            if (_isLoading || CutscenePlayer.IsPlaying) return;
+            GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
+            CutscenePlayer.PlayOpeningCutscene(() => LoadStage("Stage_0_Tutorial"));
+        }
 
+        private void LoadStageTutorial() => LoadStage("Stage_0_Tutorial");
         private void LoadStage1() => LoadStage("Stage_1_1");
         private void LoadStage2() => LoadStage("Stage_1_2");
         private void LoadStage3() => LoadStage("Stage_1_3_Boss");
@@ -258,7 +317,7 @@ namespace ProjectRimba.UI
             if (settingsPanel != null) settingsPanel.SetActive(false);
             if (controlsPanel != null) controlsPanel.SetActive(false);
             if (stageSelectPanel != null) stageSelectPanel.SetActive(true);
-            FocusButton(stage1Button);
+            FocusButton(stageTutorialButton != null ? stageTutorialButton : stage1Button);
         }
 
         public void OpenSettings()

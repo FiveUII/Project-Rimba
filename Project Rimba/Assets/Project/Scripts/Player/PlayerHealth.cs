@@ -139,6 +139,26 @@ namespace ProjectRimba.Player
             }
         }
 
+        public void InstantKill()
+        {
+            if (CurrentSegments <= 0) return;
+
+            CurrentSegments = 0;
+            Debug.Log("[PlayerHealth] Orang Utan tumbang (tertelan inti tembok api)!");
+            OnHealthChanged?.Invoke(CurrentSegments, maxSegments);
+            OnDamaged?.Invoke();
+
+            GameJuice.Play(SfxId.OuDeath, 0.92f, 0.02f);
+            GameJuice.Burst(transform.position, new Color(1f, 0.3f, 0.25f, 1f), 16, 7f, 0.18f);
+            if (Camera.main != null && Camera.main.TryGetComponent(out CameraFollow2D camFollow))
+            {
+                camFollow.Shake(0.32f, 0.22f);
+            }
+
+            ExtinguishBurn();
+            OnDied?.Invoke();
+        }
+
         private IEnumerator BlinkRoutine()
         {
             float end = Time.time + 0.9f;

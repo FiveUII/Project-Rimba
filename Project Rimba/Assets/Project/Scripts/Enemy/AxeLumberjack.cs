@@ -55,6 +55,11 @@ namespace ProjectRimba.Enemy
             if (_trajectoryLine != null) _trajectoryLine.enabled = false;
             _pullTarget = pullTargetWorld;
             _pullTimer = 0.22f;
+            if (pullTargetWorld.y < transform.position.y - 0.35f)
+            {
+                _dropThroughUntil = Time.time + 0.55f;
+                _fallVelY = Mathf.Min(_fallVelY, -4.0f);
+            }
             _state = State.Cooldown;
             _stateTimer = Mathf.Max(_stateTimer, stunDuration);
             _patrolPauseTimer = 0f;
@@ -102,6 +107,7 @@ namespace ProjectRimba.Enemy
         private float _dominoTimer;
         private float _pullTimer;
         private Vector2 _pullTarget;
+        private float _dropThroughUntil;
         private float _flinchTimer;
         private float _groupAlertUntil;
         private float _lastAlertPopTime;
@@ -157,7 +163,8 @@ namespace ProjectRimba.Enemy
 
         private void Update()
         {
-            if (_pullTimer > 0f && _state != State.Defeated)
+            bool pulling = _pullTimer > 0f && _state != State.Defeated;
+            if (pulling)
             {
                 EnemyCombatHelper.StepPythonPull(this, _groundFilter, _losHits, _pullTarget, ref _pullTimer);
             }
@@ -167,20 +174,30 @@ namespace ProjectRimba.Enemy
                 UpdateDominoSlide();
             }
 
-            float fallKillY = Mathf.Min(_startPos.y - 8.5f, -5.5f);
-            bool airborne = EnemyCombatHelper.StepVerticalGravity(
-                this,
-                _groundFilter,
-                _losHits,
-                _dominoHits,
-                ref _fallVelY,
-                _state != State.Defeated,
-                fallKillY,
-                (dmg, norm) => TakeDamage(dmg, norm),
-                out bool justLanded);
-            if (justLanded && _state != State.Defeated)
+            bool airborne;
+            if (pulling)
             {
-                _startPos = transform.position;
+                airborne = true;
+            }
+            else
+            {
+                float fallKillY = Mathf.Min(_startPos.y - 8.5f, -5.5f);
+                bool ignoreOneWay = _state != State.Defeated && Time.time < _dropThroughUntil && transform.position.y > _pullTarget.y + 0.25f;
+                airborne = EnemyCombatHelper.StepVerticalGravity(
+                    this,
+                    _groundFilter,
+                    _losHits,
+                    _dominoHits,
+                    ref _fallVelY,
+                    _state != State.Defeated,
+                    fallKillY,
+                    (dmg, norm) => TakeDamage(dmg, norm),
+                    out bool justLanded,
+                    ignoreOneWay);
+                if (justLanded && _state != State.Defeated)
+                {
+                    _startPos = transform.position;
+                }
             }
             if (airborne && _state != State.Defeated) return;
 
@@ -217,8 +234,7 @@ namespace ProjectRimba.Enemy
                     if (Mathf.Abs(_koSlideVelX) > 0.01f)
                     {
                         float dx = _koSlideVelX * Time.deltaTime;
-                        Vector2 from = (Vector2)transform.position + Vector2.up * 0.8f;
-                        if (!HasSolidObstacleBetween(from, from + new Vector2(dx + Mathf.Sign(_koSlideVelX) * 0.55f, 0f), out _))
+                        if (!EnemyCombatHelper.HasSolidWallAhead(transform.position, _koSlideVelX >= 0f ? 1 : -1, Mathf.Abs(dx) + 0.55f, _groundFilter, _losHits))
                         {
                             transform.Translate(dx, 0f, 0f);
                         }
@@ -298,15 +314,17 @@ namespace ProjectRimba.Enemy
                         _patrolDir = -_patrolDir;
                         _patrolPauseTimer = patrolPauseDuration;
                     }
-                    else if (nextX >= maxX)
+                    else if (_patrolDir > 0 && nextX >= maxX)
                     {
-                        transform.position = new Vector3(maxX, transform.position.y, transform.position.z);
+                        if (transform.position.x < maxX)
+                            transform.position = new Vector3(maxX, transform.position.y, transform.position.z);
                         _patrolDir = -1;
                         _patrolPauseTimer = patrolPauseDuration;
                     }
-                    else if (nextX <= minX)
+                    else if (_patrolDir < 0 && nextX <= minX)
                     {
-                        transform.position = new Vector3(minX, transform.position.y, transform.position.z);
+                        if (transform.position.x > minX)
+                            transform.position = new Vector3(minX, transform.position.y, transform.position.z);
                         _patrolDir = 1;
                         _patrolPauseTimer = patrolPauseDuration;
                     }
@@ -406,10 +424,12 @@ namespace ProjectRimba.Enemy
                 if (canStep)
                 {
                     _patrolPauseTimer = 0f;
-                    float nextX = Mathf.Clamp(
-                        transform.position.x + desiredVx * Time.deltaTime,
-                        _startPos.x - effMaxChaseDist,
-                        _startPos.x + effMaxChaseDist);
+                    float rawNextX = transform.position.x + desiredVx * Time.deltaTime;
+                    float minLeash = _startPos.x - effMaxChaseDist;
+                    float maxLeash = _startPos.x + effMaxChaseDist;
+                    float nextX = rawNextX;
+                    if (desiredVx > 0f && transform.position.x <= maxLeash) nextX = Mathf.Min(rawNextX, maxLeash);
+                    else if (desiredVx < 0f && transform.position.x >= minLeash) nextX = Mathf.Max(rawNextX, minLeash);
                     transform.position = new Vector3(nextX, transform.position.y, transform.position.z);
                     return;
                 }
@@ -501,6 +521,8 @@ namespace ProjectRimba.Enemy
             {
                 EnemyCombatHelper.ReleaseAttackSlot(this);
                 _state = State.Defeated;
+                _pullTimer = 0f;
+                _dropThroughUntil = 0f;
                 _isThrowWindup = false;
                 if (_trajectoryLine != null) _trajectoryLine.enabled = false;
                 var col = GetComponent<Collider2D>();
@@ -665,6 +687,26 @@ namespace ProjectRimba.Enemy
             return false;
         }
 
+        public static bool HasSolidWallAhead(Vector2 feetPos, int dirX, float dist, ContactFilter2D groundFilter, RaycastHit2D[] rayHits)
+        {
+            if (!groundFilter.useLayerMask || dist <= 0.001f) return false;
+            Vector2 dir = new Vector2(dirX >= 0 ? 1f : -1f, 0f);
+            for (int row = 0; row < 2; row++)
+            {
+                Vector2 origin = feetPos + Vector2.up * (row == 0 ? 0.35f : 0.95f);
+                int wCount = Physics2D.Raycast(origin, dir, groundFilter, rayHits, dist);
+                for (int i = 0; i < wCount; i++)
+                {
+                    Collider2D wc = rayHits[i].collider;
+                    if (wc != null && !wc.usedByEffector && wc.GetComponent<PlatformEffector2D>() == null)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
         public static bool StepDominoSlide(
             Component self,
             int enemyLayer,
@@ -686,20 +728,7 @@ namespace ProjectRimba.Enemy
             Vector2 chest = (Vector2)self.transform.position + Vector2.up * 1.05f;
 
             // Check wall collision during heavy slide
-            bool hitWall = false;
-            if (groundFilter.useLayerMask)
-            {
-                int wCount = Physics2D.Raycast(chest, new Vector2(moveSign, 0f), groundFilter, rayHits, Mathf.Abs(dx) + 0.62f);
-                for (int i = 0; i < wCount; i++)
-                {
-                    Collider2D wc = rayHits[i].collider;
-                    if (wc != null && !wc.usedByEffector && wc.GetComponent<PlatformEffector2D>() == null)
-                    {
-                        hitWall = true;
-                        break;
-                    }
-                }
-            }
+            bool hitWall = HasSolidWallAhead(self.transform.position, (int)moveSign, Mathf.Abs(dx) + 0.62f, groundFilter, rayHits);
 
             if (hitWall)
             {
@@ -769,7 +798,8 @@ namespace ProjectRimba.Enemy
             bool alive,
             float fallKillY,
             System.Action<float, Vector2> killSelf,
-            out bool justLanded)
+            out bool justLanded,
+            bool ignoreOneWay = false)
         {
             justLanded = false;
             if (!groundFilter.useLayerMask) return false;
@@ -778,15 +808,20 @@ namespace ProjectRimba.Enemy
             Vector3 pos = self.transform.position;
             bool wasFalling = fallVelY < -0.5f;
 
-            float rayDist = Mathf.Max(0.44f, Mathf.Abs(fallVelY) * dt + 0.40f);
-            int count = Physics2D.Raycast((Vector2)pos + Vector2.up * 0.35f, Vector2.down, groundFilter, rayHits, rayDist);
+            float rayDist = Mathf.Max(1.05f, Mathf.Abs(fallVelY) * dt + 1.00f);
+            int count = Physics2D.Raycast((Vector2)pos + Vector2.up * 0.95f, Vector2.down, groundFilter, rayHits, rayDist);
             bool found = false;
             float closestDist = float.MaxValue;
             Vector2 closestPoint = Vector2.zero;
             for (int i = 0; i < count; i++)
             {
                 RaycastHit2D hit = rayHits[i];
-                if (hit.collider != null && hit.distance > 0.001f && hit.normal.y > 0.5f && hit.distance < closestDist)
+                if (hit.collider == null) continue;
+                bool isOneWay = hit.collider.usedByEffector || hit.collider.GetComponent<PlatformEffector2D>() != null;
+                if (ignoreOneWay && isOneWay) continue;
+                float maxSnapUp = isOneWay ? 0.18f : 0.70f;
+                if (hit.point.y > pos.y + maxSnapUp) continue;
+                if (hit.distance > 0.001f && hit.normal.y > 0.5f && hit.distance < closestDist)
                 {
                     closestDist = hit.distance;
                     closestPoint = hit.point;
@@ -874,15 +909,18 @@ namespace ProjectRimba.Enemy
 
             float step = Mathf.Min(dist, 24f * dt);
             Vector2 dir = delta / dist;
-            if (groundFilter.useLayerMask && Mathf.Abs(dir.x) > 0.1f)
+            float moveX = dir.x * step;
+            float moveY = dir.y * step;
+
+            if (groundFilter.useLayerMask && Mathf.Abs(moveX) > 0.001f)
             {
-                Vector2 chest = pos + Vector2.up * 0.9f;
-                float sign = Mathf.Sign(dir.x);
-                int hits = Physics2D.Raycast(chest, new Vector2(sign, 0f), groundFilter, rayHits, step + 0.5f);
-                for (int i = 0; i < hits; i++)
+                if (HasSolidWallAhead(pos, moveX >= 0f ? 1 : -1, Mathf.Abs(moveX) + 0.5f, groundFilter, rayHits))
                 {
-                    Collider2D wc = rayHits[i].collider;
-                    if (wc != null && !wc.usedByEffector && wc.GetComponent<PlatformEffector2D>() == null)
+                    if (dir.y < -0.15f)
+                    {
+                        moveX = 0f;
+                    }
+                    else
                     {
                         pullTimer = 0f;
                         return;
@@ -890,7 +928,30 @@ namespace ProjectRimba.Enemy
                 }
             }
 
-            self.transform.position = new Vector3(pos.x + dir.x * step, pos.y + dir.y * step, self.transform.position.z);
+            float nextY = pos.y + moveY;
+            if (groundFilter.useLayerMask && moveY < -0.001f)
+            {
+                int floorHits = Physics2D.Raycast(pos + Vector2.up * 0.55f, Vector2.down, groundFilter, rayHits, Mathf.Abs(moveY) + 0.60f);
+                bool foundSolidFloor = false;
+                float floorY = float.MinValue;
+                for (int i = 0; i < floorHits; i++)
+                {
+                    RaycastHit2D fh = rayHits[i];
+                    Collider2D wc = fh.collider;
+                    if (wc == null || wc.usedByEffector || wc.GetComponent<PlatformEffector2D>() != null) continue;
+                    if (fh.normal.y > 0.5f && fh.point.y <= pos.y + 0.35f && fh.point.y > floorY)
+                    {
+                        floorY = fh.point.y;
+                        foundSolidFloor = true;
+                    }
+                }
+                if (foundSolidFloor && nextY < floorY)
+                {
+                    nextY = floorY;
+                }
+            }
+
+            self.transform.position = new Vector3(pos.x + moveX, nextY, self.transform.position.z);
         }
 
         public static void BroadcastAlert(Vector2 origin, float radius, int enemyLayer, Collider2D[] buffer, GameObject source)

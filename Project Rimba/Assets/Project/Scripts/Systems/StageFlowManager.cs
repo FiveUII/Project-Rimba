@@ -140,7 +140,8 @@ namespace ProjectRimba.Systems
             if (!_resultShown && !_deathSequenceRunning && !_transitionSequenceRunning
                 && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame
                 && !TutorialZone.IsModalBlockingInput
-                && !ProjectRimba.UI.HudController.IsDialogueActive)
+                && !ProjectRimba.UI.HudController.IsDialogueActive
+                && !ProjectRimba.UI.CutscenePlayer.IsPlaying)
             {
                 TogglePause();
             }
@@ -160,7 +161,7 @@ namespace ProjectRimba.Systems
 
         public void PauseGame()
         {
-            if (IsPaused || _resultShown || _deathSequenceRunning || _transitionSequenceRunning || TutorialZone.IsModalBlockingInput || ProjectRimba.UI.HudController.IsDialogueActive)
+            if (IsPaused || _resultShown || _deathSequenceRunning || _transitionSequenceRunning || TutorialZone.IsModalBlockingInput || ProjectRimba.UI.HudController.IsDialogueActive || ProjectRimba.UI.CutscenePlayer.IsPlaying)
             {
                 return;
             }
@@ -314,7 +315,16 @@ namespace ProjectRimba.Systems
         {
             if (_resultShown || _deathSequenceRunning || _transitionSequenceRunning) return;
             ClearPauseForStateTransition();
-            StartCoroutine(WalkOutAndShowClearRoutine());
+            _transitionSequenceRunning = true;
+            _stageCleared = true;
+            TutorialZone.CloseModalImmediate();
+            GameJuice.Play(SfxId.UiStageClear, 0.88f, 0.0f);
+            ProjectRimba.UI.CutscenePlayer.PlayEndingCutscene(() =>
+            {
+                int curHp = playerHealth != null ? playerHealth.CurrentSegments : 5;
+                int maxHp = playerHealth != null ? playerHealth.MaxSegments : 5;
+                ShowResult("RIMBA TEKKA SELAMAT!\n" + StyleTracker.BuildStageClearSummary(curHp, maxHp));
+            });
         }
 
         private IEnumerator WalkInEntranceRoutine()
@@ -440,13 +450,30 @@ namespace ProjectRimba.Systems
 
             if (_stageCleared && !string.IsNullOrEmpty(nextSceneName))
             {
-                PendingStageWalkIn = nextSceneName != "MainMenu";
-                CheckpointTotem.ClearCheckpoint();
-                SceneManager.LoadScene(nextSceneName);
+                string targetScene = nextSceneName;
+                if (resultPanel != null) resultPanel.SetActive(false);
+                if (targetScene == "Stage_1_2")
+                {
+                    ProjectRimba.UI.CutscenePlayer.PlayStage1To2Cutscene(() => LoadClearedNextScene(targetScene));
+                    return;
+                }
+                if (targetScene == "Stage_1_3_Boss")
+                {
+                    ProjectRimba.UI.CutscenePlayer.PlayStage2To3Cutscene(() => LoadClearedNextScene(targetScene));
+                    return;
+                }
+                LoadClearedNextScene(targetScene);
                 return;
             }
 
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        private void LoadClearedNextScene(string targetScene)
+        {
+            PendingStageWalkIn = targetScene != "MainMenu";
+            CheckpointTotem.ClearCheckpoint();
+            SceneManager.LoadScene(targetScene);
         }
     }
 }
