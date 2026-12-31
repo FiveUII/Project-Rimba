@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using ProjectRimba.Player;
 using ProjectRimba.Systems;
@@ -115,8 +116,28 @@ namespace ProjectRimba.UI
         private static readonly Color HostilePanelTint = new Color(0.96f, 0.82f, 0.78f, 1f);
         private static readonly Color HostileTabTint = new Color(0.82f, 0.48f, 0.42f, 1f);
         private static readonly Color HostileFrameTint = new Color(0.95f, 0.74f, 0.68f, 1f);
-        private Text _stylePopupText;
-        private float _stylePopupTimer;
+        private struct WorldScoreSlot
+        {
+            public Text Label;
+            public RectTransform Rect;
+            public Vector3 WorldPos;
+            public float Timer;
+            public float Duration;
+            public float DriftX;
+            public Color BaseColor;
+        }
+        private CanvasGroup _stylePlaqueGroup;
+        private Image _stylePlaqueBg;
+        private Text _styleRankText;
+        private Text _styleScoreText;
+        private readonly WorldScoreSlot[] _worldPopups = new WorldScoreSlot[8];
+        private RectTransform _hudCanvasRect;
+        private string _sceneName = string.Empty;
+        private bool _isTutorialScene;
+        private string _currentLiveRank = "C";
+        private float _displayedStyleScore;
+        private int _lastDisplayedScoreInt = -1;
+        private float _styleFlashTimer;
         private Text _healReadyBadgeText;
         private Image _healReadyBadgeImage;
 
@@ -256,7 +277,7 @@ namespace ProjectRimba.UI
                 playerController.OnPythonUnlockedChanged += UpdatePythonSkill;
                 playerController.OnHornbillUnlockedChanged += UpdateHornbillSkill;
             }
-            StyleTracker.OnStylePopup += ShowStylePopup;
+            StyleTracker.OnStylePopupWorld += ShowStylePopupWorld;
         }
 
         private void Start()
@@ -296,7 +317,7 @@ namespace ProjectRimba.UI
                 playerController.OnPythonUnlockedChanged -= UpdatePythonSkill;
                 playerController.OnHornbillUnlockedChanged -= UpdateHornbillSkill;
             }
-            StyleTracker.OnStylePopup -= ShowStylePopup;
+            StyleTracker.OnStylePopupWorld -= ShowStylePopupWorld;
         }
 
         private void UpdateHealth(int current, int max)
@@ -332,6 +353,7 @@ namespace ProjectRimba.UI
                 for (int i = 0; i < leafIcons.Length; i++)
                 {
                     if (leafIcons[i] == null) continue;
+                    leafIcons[i].gameObject.SetActive(i < max);
                     bool filled = i < current;
                     if (useSprites)
                     {
@@ -514,52 +536,277 @@ namespace ProjectRimba.UI
                 }
             }
 
-            if (_stylePopupText != null && _stylePopupTimer > 0f)
+            UpdateStyleHud(dt);
+        }
+
+        private void UpdateStyleHud(float dt)
+        {
+            if (_stylePlaqueGroup != null)
             {
-                _stylePopupTimer -= dt;
-                float norm = Mathf.Clamp01(_stylePopupTimer / 1.35f);
-                float alpha = Mathf.Clamp01(norm * 2.2f);
-                Color c = _stylePopupText.color;
+                float targetAlpha = (!_isTutorialScene && StyleTracker.StyleScore > 0) ? 1f : 0f;
+                _stylePlaqueGroup.alpha = Mathf.MoveTowards(_stylePlaqueGroup.alpha, targetAlpha, dt * 6f);
+            }
+
+            if (_styleScoreText != null)
+            {
+                _displayedStyleScore = Mathf.MoveTowards(_displayedStyleScore, StyleTracker.StyleScore, Mathf.Max(260f, Mathf.Abs(StyleTracker.StyleScore - _displayedStyleScore) * 6f) * dt);
+                int scoreInt = Mathf.RoundToInt(_displayedStyleScore);
+                if (scoreInt != _lastDisplayedScoreInt)
+                {
+                    _lastDisplayedScoreInt = scoreInt;
+                    _styleScoreText.text = scoreInt.ToString();
+                }
+            }
+
+            if (_styleRankText != null)
+            {
+                Vector3 targetScale = _currentLiveRank == "S"
+                    ? Vector3.one * (1f + 0.05f * Mathf.Sin(Time.unscaledTime * 6f))
+                    : Vector3.one;
+                _styleRankText.transform.localScale = Vector3.Lerp(_styleRankText.transform.localScale, targetScale, Mathf.Clamp01(12f * dt));
+            }
+
+            if (_stylePlaqueBg != null && _styleFlashTimer > 0f)
+            {
+                _styleFlashTimer = Mathf.Max(0f, _styleFlashTimer - dt);
+                float t = Mathf.Clamp01(_styleFlashTimer / 0.35f);
+                _stylePlaqueBg.color = Color.Lerp(new Color(0.28f, 0.21f, 0.14f, 0.92f), new Color(1f, 0.85f, 0.35f, 0.95f), t);
+            }
+
+            Camera cam = Camera.main;
+            Vector2 canvasSize = _hudCanvasRect != null ? _hudCanvasRect.rect.size : new Vector2(1920f, 1080f);
+            for (int i = 0; i < _worldPopups.Length; i++)
+            {
+                if (_worldPopups[i].Label == null || _worldPopups[i].Timer <= 0f) continue;
+                _worldPopups[i].Timer -= dt;
+                if (_worldPopups[i].Timer <= 0f)
+                {
+                    _worldPopups[i].Label.enabled = false;
+                    continue;
+                }
+
+                float progress = 1f - Mathf.Clamp01(_worldPopups[i].Timer / Mathf.Max(0.01f, _worldPopups[i].Duration));
+                float alpha = progress > 0.6f ? Mathf.Clamp01(1f - (progress - 0.6f) / 0.4f) : 1f;
+                Color c = _worldPopups[i].BaseColor;
                 c.a = alpha;
-                _stylePopupText.color = c;
-                _stylePopupText.transform.localScale = Vector3.Lerp(_stylePopupText.transform.localScale, Vector3.one, Mathf.Clamp01(14f * dt));
-                if (_stylePopupTimer <= 0f) _stylePopupText.enabled = false;
+                _worldPopups[i].Label.color = c;
+                _worldPopups[i].Label.transform.localScale = Vector3.Lerp(_worldPopups[i].Label.transform.localScale, Vector3.one, Mathf.Clamp01(14f * dt));
+
+                if (cam != null)
+                {
+                    float rise = progress * 1.35f;
+                    Vector3 vp = cam.WorldToViewportPoint(_worldPopups[i].WorldPos + new Vector3(_worldPopups[i].DriftX * progress, rise, 0f));
+                    float cx = Mathf.Clamp((vp.x - 0.5f) * canvasSize.x, -canvasSize.x * 0.45f, canvasSize.x * 0.45f);
+                    float cy = Mathf.Clamp((vp.y - 0.5f) * canvasSize.y, -canvasSize.y * 0.45f, canvasSize.y * 0.45f);
+                    _worldPopups[i].Rect.anchoredPosition = new Vector2(cx, cy);
+                }
             }
         }
 
-        private void ShowStylePopup(string label, int points)
+        private void SpawnWorldScorePopup(string text, Vector3 worldPos, Color color, float duration = 0.90f, float startScale = 1.35f)
         {
-            if (_stylePopupText == null) return;
-            _stylePopupText.text = $"{label}  +{points}";
-            _stylePopupText.color = new Color(1f, 0.85f, 0.46f, 1f);
-            _stylePopupText.transform.localScale = new Vector3(1.25f, 1.25f, 1f);
-            _stylePopupText.enabled = true;
-            _stylePopupTimer = 1.35f;
+            int idx = -1;
+            float lowestTimer = float.MaxValue;
+            for (int i = 0; i < _worldPopups.Length; i++)
+            {
+                if (_worldPopups[i].Label == null) continue;
+                if (_worldPopups[i].Timer <= 0f)
+                {
+                    idx = i;
+                    break;
+                }
+                if (_worldPopups[i].Timer < lowestTimer)
+                {
+                    lowestTimer = _worldPopups[i].Timer;
+                    idx = i;
+                }
+            }
+            if (idx < 0) return;
+
+            _worldPopups[idx].WorldPos = worldPos;
+            _worldPopups[idx].DriftX = Random.Range(-0.35f, 0.35f);
+            _worldPopups[idx].Duration = duration;
+            _worldPopups[idx].Timer = duration;
+            _worldPopups[idx].BaseColor = color;
+            _worldPopups[idx].Label.text = text;
+            _worldPopups[idx].Label.color = color;
+            _worldPopups[idx].Label.transform.localScale = new Vector3(startScale, startScale, 1f);
+            _worldPopups[idx].Label.enabled = true;
+
+            Camera cam = Camera.main;
+            if (cam != null)
+            {
+                Vector2 canvasSize = _hudCanvasRect != null ? _hudCanvasRect.rect.size : new Vector2(1920f, 1080f);
+                Vector3 vp = cam.WorldToViewportPoint(worldPos);
+                float cx = Mathf.Clamp((vp.x - 0.5f) * canvasSize.x, -canvasSize.x * 0.45f, canvasSize.x * 0.45f);
+                float cy = Mathf.Clamp((vp.y - 0.5f) * canvasSize.y, -canvasSize.y * 0.45f, canvasSize.y * 0.45f);
+                _worldPopups[idx].Rect.anchoredPosition = new Vector2(cx, cy);
+            }
+        }
+
+        private void ShowStylePopupWorld(string label, int points, string category, Vector3 worldPos, bool hasWorldPos)
+        {
+            if (_isTutorialScene) return;
+
+            Vector3 spawnPos = hasWorldPos
+                ? worldPos
+                : (playerController != null ? playerController.transform.position + Vector3.up * 1.8f : Vector3.zero);
+
+            Color catColor = category switch
+            {
+                "parry" or "momentum" or "dash_strike" or "boss" or "roar" or "stagger" or "phase" => new Color(1f, 0.85f, 0.32f, 1f),
+                "python_pull" or "python_slam" or "python_zip" => new Color(0.36f, 0.96f, 0.64f, 1f),
+                "domino" or "hazard_kill" or "env" or "ring_out" => new Color(1f, 0.54f, 0.22f, 1f),
+                _ => new Color(1f, 0.89f, 0.58f, 1f)
+            };
+
+            SpawnWorldScorePopup($"{label} +{points}", spawnPos, catColor);
+            GameJuice.Burst(spawnPos, catColor, 5, 3.2f, 0.14f);
+
+            string newRank = StyleTracker.GetLiveStyleRank(_sceneName);
+            if (StyleTracker.RankToTier(newRank) > StyleTracker.RankToTier(_currentLiveRank))
+            {
+                _currentLiveRank = newRank;
+                Color rankCol = StyleTracker.GetRankColor(newRank);
+                if (_styleRankText != null)
+                {
+                    _styleRankText.text = newRank;
+                    _styleRankText.color = rankCol;
+                    _styleRankText.transform.localScale = new Vector3(1.7f, 1.7f, 1f);
+                }
+                _styleFlashTimer = 0.35f;
+                GameJuice.Play(SfxId.EnvCheckpoint, 0.55f, 0.06f);
+                Vector3 playerPos = playerController != null ? playerController.transform.position + Vector3.up * 2.2f : spawnPos + Vector3.up * 0.6f;
+                SpawnWorldScorePopup($"RANK UP! {newRank}", playerPos, rankCol, 1.15f, 1.55f);
+            }
         }
 
         private void CreateStylePopupText()
         {
-            var go = new GameObject("StylePopup_Text");
-            go.transform.SetParent(transform, false);
-            var rect = go.AddComponent<RectTransform>();
-            rect.anchorMin = new Vector2(1f, 1f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(1f, 1f);
-            rect.anchoredPosition = new Vector2(-32f, -92f);
-            rect.sizeDelta = new Vector2(520f, 40f);
+            _sceneName = SceneManager.GetActiveScene().name;
+            _isTutorialScene = _sceneName == "Stage_0_Tutorial";
+            _currentLiveRank = "C";
+            _displayedStyleScore = 0f;
+            _lastDisplayedScoreInt = -1;
 
-            _stylePopupText = go.AddComponent<Text>();
-            _stylePopupText.font = uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            _stylePopupText.fontSize = 24;
-            _stylePopupText.fontStyle = FontStyle.Normal;
-            _stylePopupText.alignment = TextAnchor.MiddleRight;
-            _stylePopupText.color = new Color(1f, 0.85f, 0.46f, 1f);
-            _stylePopupText.raycastTarget = false;
-            _stylePopupText.enabled = false;
+            Font fontBold = Resources.Load<Font>("UI/Silkscreen-Bold") ?? uiFont ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font fontReg = Resources.Load<Font>("UI/Silkscreen-Regular") ?? fontBold;
+            Sprite plaqueSprite = Resources.Load<Sprite>("UI/ui_panel_plaque");
 
-            var shadow = go.AddComponent<Shadow>();
-            shadow.effectColor = PixelShadowColor;
-            shadow.effectDistance = new Vector2(2f, -2f);
+            var plaqueGo = new GameObject("StyleHud_Plaque");
+            plaqueGo.transform.SetParent(transform, false);
+            _hudCanvasRect = transform as RectTransform;
+            var pRect = plaqueGo.AddComponent<RectTransform>();
+            pRect.anchorMin = new Vector2(1f, 1f);
+            pRect.anchorMax = new Vector2(1f, 1f);
+            pRect.pivot = new Vector2(1f, 1f);
+            pRect.anchoredPosition = new Vector2(-28f, -104f);
+            pRect.sizeDelta = new Vector2(232f, 64f);
+
+            _stylePlaqueGroup = plaqueGo.AddComponent<CanvasGroup>();
+            _stylePlaqueGroup.alpha = 0f;
+            _stylePlaqueGroup.blocksRaycasts = false;
+            _stylePlaqueGroup.interactable = false;
+
+            _stylePlaqueBg = plaqueGo.AddComponent<Image>();
+            if (plaqueSprite != null)
+            {
+                _stylePlaqueBg.sprite = plaqueSprite;
+                _stylePlaqueBg.type = Image.Type.Sliced;
+            }
+            _stylePlaqueBg.color = new Color(0.28f, 0.21f, 0.14f, 0.92f);
+            _stylePlaqueBg.raycastTarget = false;
+
+            var rankGo = new GameObject("StyleRank_Letter");
+            rankGo.transform.SetParent(plaqueGo.transform, false);
+            var rRect = rankGo.AddComponent<RectTransform>();
+            rRect.anchorMin = new Vector2(0f, 0.5f);
+            rRect.anchorMax = new Vector2(0f, 0.5f);
+            rRect.pivot = new Vector2(0.5f, 0.5f);
+            rRect.anchoredPosition = new Vector2(40f, 0f);
+            rRect.sizeDelta = new Vector2(56f, 52f);
+            _styleRankText = rankGo.AddComponent<Text>();
+            _styleRankText.font = fontBold;
+            _styleRankText.fontSize = 36;
+            _styleRankText.alignment = TextAnchor.MiddleCenter;
+            _styleRankText.color = StyleTracker.GetRankColor("C");
+            _styleRankText.text = "C";
+            _styleRankText.raycastTarget = false;
+            var rShadow = rankGo.AddComponent<Shadow>();
+            rShadow.effectColor = PixelShadowColor;
+            rShadow.effectDistance = new Vector2(2f, -2f);
+
+            var lblGo = new GameObject("Style_Label");
+            lblGo.transform.SetParent(plaqueGo.transform, false);
+            var lRect = lblGo.AddComponent<RectTransform>();
+            lRect.anchorMin = new Vector2(1f, 1f);
+            lRect.anchorMax = new Vector2(1f, 1f);
+            lRect.pivot = new Vector2(1f, 1f);
+            lRect.anchoredPosition = new Vector2(-14f, -8f);
+            lRect.sizeDelta = new Vector2(130f, 18f);
+            var lblText = lblGo.AddComponent<Text>();
+            lblText.font = fontReg;
+            lblText.fontSize = 12;
+            lblText.alignment = TextAnchor.MiddleRight;
+            lblText.color = new Color(0.86f, 0.80f, 0.64f, 0.90f);
+            lblText.text = "STYLE";
+            lblText.raycastTarget = false;
+
+            var scoreGo = new GameObject("Style_Score");
+            scoreGo.transform.SetParent(plaqueGo.transform, false);
+            var sRect = scoreGo.AddComponent<RectTransform>();
+            sRect.anchorMin = new Vector2(1f, 0f);
+            sRect.anchorMax = new Vector2(1f, 0f);
+            sRect.pivot = new Vector2(1f, 0f);
+            sRect.anchoredPosition = new Vector2(-14f, 8f);
+            sRect.sizeDelta = new Vector2(145f, 32f);
+            _styleScoreText = scoreGo.AddComponent<Text>();
+            _styleScoreText.font = fontBold;
+            _styleScoreText.fontSize = 22;
+            _styleScoreText.alignment = TextAnchor.MiddleRight;
+            _styleScoreText.color = new Color(1f, 0.92f, 0.68f, 1f);
+            _styleScoreText.text = "0";
+            _styleScoreText.raycastTarget = false;
+            var sShadow = scoreGo.AddComponent<Shadow>();
+            sShadow.effectColor = PixelShadowColor;
+            sShadow.effectDistance = new Vector2(2f, -2f);
+
+            for (int i = 0; i < _worldPopups.Length; i++)
+            {
+                var pGo = new GameObject($"WorldScorePopup_{i}");
+                pGo.transform.SetParent(transform, false);
+                var wpRect = pGo.AddComponent<RectTransform>();
+                wpRect.anchorMin = new Vector2(0.5f, 0.5f);
+                wpRect.anchorMax = new Vector2(0.5f, 0.5f);
+                wpRect.pivot = new Vector2(0.5f, 0.5f);
+                wpRect.anchoredPosition = Vector2.zero;
+                wpRect.sizeDelta = new Vector2(360f, 36f);
+
+                var pText = pGo.AddComponent<Text>();
+                pText.font = fontBold;
+                pText.fontSize = 18;
+                pText.alignment = TextAnchor.MiddleCenter;
+                pText.color = new Color(1f, 0.85f, 0.32f, 1f);
+                pText.raycastTarget = false;
+                pText.enabled = false;
+
+                var outline = pGo.AddComponent<Outline>();
+                outline.effectColor = new Color(0.11f, 0.08f, 0.06f, 0.95f);
+                outline.effectDistance = new Vector2(2f, -2f);
+
+                var pShadow = pGo.AddComponent<Shadow>();
+                pShadow.effectColor = PixelShadowColor;
+                pShadow.effectDistance = new Vector2(2f, -2f);
+
+                _worldPopups[i] = new WorldScoreSlot
+                {
+                    Label = pText,
+                    Rect = wpRect,
+                    Timer = 0f,
+                    Duration = 0.90f,
+                    BaseColor = pText.color
+                };
+            }
         }
 
         private void CreateRuntimeLowHpVignette()

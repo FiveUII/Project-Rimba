@@ -1,36 +1,72 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace ProjectRimba.Systems
 {
+    public struct StageRankResult
+    {
+        public string Rank;
+        public int CompositeScore;
+        public int StyleScore;
+        public int EnemiesDefeated;
+        public int Deaths;
+        public int Hp;
+        public int MaxHp;
+        public float ElapsedSeconds;
+        public bool SkipRank;
+    }
+
     /// <summary>
-    /// Tracks combat style bonuses, environmental kills, elapsed time, and final Stage Clear rank.
+    /// Tracks combat style bonuses, environmental kills, elapsed time, deaths, and final Stage Clear rank.
     /// </summary>
     public static class StyleTracker
     {
         public static event Action<string, int> OnStylePopup;
+        public static event Action<string, int, string> OnStylePopupDetail;
+        public static event Action<string, int, string, Vector3, bool> OnStylePopupWorld;
 
         public static float StartTime { get; private set; }
         public static int StyleScore { get; private set; }
         public static int EnemiesDefeated { get; private set; }
+        public static int DeathCount { get; private set; }
         public static int ParryCount { get; private set; }
         public static int MomentumStrikeCount { get; private set; }
         public static int EnvKillCount { get; private set; }
+        private static float _pausedAccumulated;
+        private static float _pauseStartRealtime = -1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetRun()
         {
             StartTime = Time.unscaledTime;
+            _pausedAccumulated = 0f;
+            _pauseStartRealtime = -1f;
             StyleScore = 0;
             EnemiesDefeated = 0;
+            DeathCount = 0;
             ParryCount = 0;
             MomentumStrikeCount = 0;
             EnvKillCount = 0;
         }
 
-        public static void RecordStyle(string label, int points, string category = "")
+        public static void SetPaused(bool paused)
         {
-            StyleScore += Mathf.Max(0, points);
+            if (paused)
+            {
+                if (_pauseStartRealtime < 0f) _pauseStartRealtime = Time.unscaledTime;
+            }
+            else if (_pauseStartRealtime >= 0f)
+            {
+                _pausedAccumulated += Mathf.Max(0f, Time.unscaledTime - _pauseStartRealtime);
+                _pauseStartRealtime = -1f;
+            }
+        }
+
+        public static void RecordStyle(string label, int points, string category = "", Vector3? worldPos = null)
+        {
+            int scaledPoints = Mathf.Max(0, Mathf.RoundToInt(points * GameDifficulty.StyleScoreMultiplier));
+            StyleScore += scaledPoints;
             switch (category)
             {
                 case "parry":
@@ -43,7 +79,10 @@ namespace ProjectRimba.Systems
                     EnvKillCount++;
                     break;
             }
-            OnStylePopup?.Invoke(label, points);
+            string cat = category ?? string.Empty;
+            OnStylePopup?.Invoke(label, scaledPoints);
+            OnStylePopupDetail?.Invoke(label, scaledPoints, cat);
+            OnStylePopupWorld?.Invoke(label, scaledPoints, cat, worldPos.GetValueOrDefault(), worldPos.HasValue);
         }
 
         public static void RecordEnemyDefeated()
@@ -51,19 +90,111 @@ namespace ProjectRimba.Systems
             EnemiesDefeated++;
         }
 
+        public static void RecordDeath()
+        {
+            DeathCount++;
+        }
+
+        public static void GetStageTargets(string sceneName, out float targetStyle, out float parSeconds)
+        {
+            switch (sceneName)
+            {
+                case "Stage_1_1":
+                    targetStyle = 1800f;
+                    parSeconds = 150f;
+                    break;
+                case "Stage_1_2":
+                    targetStyle = 1600f;
+                    parSeconds = 160f;
+                    break;
+                case "Stage_1_3_Boss":
+                    targetStyle = 1500f;
+                    parSeconds = 180f;
+                    break;
+                default:
+                    targetStyle = 1200f;
+                    parSeconds = 150f;
+                    break;
+            }
+        }
+
+        public static string GetLiveStyleRank(string sceneName)
+        {
+            GetStageTargets(sceneName, out float targetStyle, out _);
+            float ratio = StyleScore / Mathf.Max(1f, targetStyle);
+            if (ratio >= 1.0f) return "S";
+            if (ratio >= 0.65f) return "A";
+            if (ratio >= 0.35f) return "B";
+            return "C";
+        }
+
+        public static int RankToTier(string rank) => rank switch
+        {
+            "S" => 3,
+            "A" => 2,
+            "B" => 1,
+            _ => 0
+        };
+
+        public static Color GetRankColor(string rank) => rank switch
+        {
+            "S" => new Color(1f, 0.85f, 0.30f, 1f),
+            "A" => new Color(1f, 0.62f, 0.22f, 1f),
+            "B" => new Color(0.38f, 0.85f, 0.44f, 1f),
+            _ => new Color(0.72f, 0.74f, 0.70f, 1f)
+        };
+
+        public static StageRankResult EvaluateStageResult(string sceneName, int hp, int maxHp)
+        {
+            float activePause = _pauseStartRealtime >= 0f ? Mathf.Max(0f, Time.unscaledTime - _pauseStartRealtime) : 0f;
+            float elapsed = Mathf.Max(0f, Time.unscaledTime - StartTime - _pausedAccumulated - activePause);
+
+            var res = new StageRankResult
+            {
+                StyleScore = StyleScore,
+                EnemiesDefeated = EnemiesDefeated,
+                Deaths = DeathCount,
+                Hp = hp,
+                MaxHp = maxHp,
+                ElapsedSeconds = elapsed
+            };
+
+            if (sceneName == "Stage_0_Tutorial")
+            {
+                res.SkipRank = true;
+                res.Rank = string.Empty;
+                return res;
+            }
+
+            GetStageTargets(sceneName, out float targetStyle, out float parSeconds);
+            float stylePts = Mathf.Clamp01(StyleScore / Mathf.Max(1f, targetStyle)) * 35f;
+            float deathPts = Mathf.Max(0f, 30f - DeathCount * 15f);
+            float hpPts = Mathf.Clamp01((float)hp / Mathf.Max(1, maxHp)) * 20f;
+            float timePts = elapsed <= parSeconds
+                ? 15f
+                : Mathf.Clamp01(1f - (elapsed - parSeconds) / (parSeconds * 1.2f)) * 15f;
+
+            int total = Mathf.RoundToInt(stylePts + deathPts + hpPts + timePts);
+            res.CompositeScore = total;
+            res.Rank = (total >= 85 && DeathCount < 2) ? "S"
+                     : (total >= 68 ? "A"
+                     : (total >= 48 ? "B" : "C"));
+            return res;
+        }
+
         public static string BuildStageClearSummary(int hp, int maxHp)
         {
-            float elapsed = Mathf.Max(0f, Time.unscaledTime - StartTime);
-            int mins = (int)(elapsed / 60f);
-            int secs = (int)(elapsed % 60f);
+            StageRankResult res = EvaluateStageResult(SceneManager.GetActiveScene().name, hp, maxHp);
+            int mins = (int)(res.ElapsedSeconds / 60f);
+            int secs = (int)(res.ElapsedSeconds % 60f);
 
-            string rank;
-            if ((StyleScore >= 900 && hp >= maxHp - 1) || StyleScore >= 1200) rank = "S";
-            else if (StyleScore >= 500) rank = "A";
-            else if (StyleScore >= 200) rank = "B";
-            else rank = "C";
+            if (res.SkipRank)
+            {
+                return $"TUTORIAL SELESAI!\nWaktu {mins:00}:{secs:00}";
+            }
 
-            return $"STAGE CLEAR!  •  RANK {rank}\nWaktu {mins:00}:{secs:00}  |  KO {EnemiesDefeated}  |  Style {StyleScore}";
+            string noDeathTag = res.Deaths == 0 ? "  ★ NO DEATH!" : string.Empty;
+            return $"STAGE CLEAR!\nWaktu {mins:00}:{secs:00}  |  KO {res.EnemiesDefeated}  |  Style {res.StyleScore}\nHP {res.Hp}/{res.MaxHp}  |  Mati {res.Deaths}x{noDeathTag}";
         }
     }
 }

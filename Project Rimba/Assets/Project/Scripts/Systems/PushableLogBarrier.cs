@@ -147,7 +147,7 @@ namespace ProjectRimba.Systems
                     _hitTargets.Add(dmg);
                     if (col.TryGetComponent(out Enemy.AxeLumberjack logger) && !logger.IsDefeated)
                     {
-                        StyleTracker.RecordStyle("LOG BOWLING!", 200, "env");
+                        StyleTracker.RecordStyle("LOG BOWLING!", 200, "env", col.transform.position + Vector3.up * 1.8f);
                     }
                     dmg.TakeDamage(100f, new Vector2(_activeDir, 0f));
                 }

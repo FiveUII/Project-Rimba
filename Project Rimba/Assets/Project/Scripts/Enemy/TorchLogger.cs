@@ -109,6 +109,9 @@ namespace ProjectRimba.Enemy
 
         private void Awake()
         {
+            maxHp = Mathf.Round(maxHp * GameDifficulty.EnemyHpMultiplier);
+            moveSpeed *= GameDifficulty.EnemySpeedMultiplier;
+            attackCooldown *= GameDifficulty.EnemyCooldownMultiplier;
             _currentHp = maxHp;
             _startPos = transform.position;
             _sprite = GetComponentInChildren<SpriteRenderer>();

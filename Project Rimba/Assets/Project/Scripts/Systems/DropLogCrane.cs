@@ -105,7 +105,7 @@ namespace ProjectRimba.Systems
                     _crushed.Add(dmg);
                     if (col.TryGetComponent(out Enemy.AxeLumberjack logger) && !logger.IsDefeated)
                     {
-                        StyleTracker.RecordStyle("CRANE CRUSH!", 250, "env");
+                        StyleTracker.RecordStyle("CRANE CRUSH!", 250, "env", col.transform.position + Vector3.up * 1.8f);
                     }
                     dmg.TakeDamage(100f, Vector2.down);
                 }

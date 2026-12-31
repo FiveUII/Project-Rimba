@@ -45,6 +45,9 @@ namespace ProjectRimba.UI
         private bool _isLoading;
         private Text _settingsMusicText;
         private Text _settingsControlsHudText;
+        private Text _settingsDifficultyText;
+        private GameObject _difficultyModalRoot;
+        private readonly Button[] _difficultyButtons = new Button[3];
 
         private struct AmbientParticle
         {
@@ -58,6 +61,31 @@ namespace ProjectRimba.UI
         private AmbientParticle[] _ambientParticles;
         private RectTransform _particleParent;
         private Image _lobbyFireGlow;
+        private static Sprite _smokePuffSprite;
+
+        private static Sprite GetOrCreateSmokeSprite()
+        {
+            if (_smokePuffSprite != null) return _smokePuffSprite;
+            const int sz = 16;
+            var tex = new Texture2D(sz, sz, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            Vector2 center = new Vector2(7.5f, 7.5f);
+            for (int y = 0; y < sz; y++)
+            {
+                for (int x = 0; x < sz; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x, y), center) / 7.5f;
+                    float a = d >= 1f ? 0f : (d > 0.72f ? 0.35f : (d > 0.42f ? 0.72f : 1f));
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            }
+            tex.Apply();
+            _smokePuffSprite = Sprite.Create(tex, new Rect(0, 0, sz, sz), new Vector2(0.5f, 0.5f), 16f);
+            return _smokePuffSprite;
+        }
 
         private void Awake()
         {
@@ -71,13 +99,220 @@ namespace ProjectRimba.UI
 
             _settingsMusicText = settingsMusicButton != null ? settingsMusicButton.GetComponentInChildren<Text>(true) : null;
             _settingsControlsHudText = settingsControlsHudButton != null ? settingsControlsHudButton.GetComponentInChildren<Text>(true) : null;
+            CreateSettingsDifficultyButton();
+            CreateDifficultyModal();
             RefreshSettingsLabels();
 
             if (mainButtonsRoot != null) mainButtonsRoot.SetActive(true);
             if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(false);
             if (controlsPanel != null) controlsPanel.SetActive(false);
+            if (_difficultyModalRoot != null) _difficultyModalRoot.SetActive(false);
             CreateLobbyAmbientParticles();
+        }
+
+        private void CreateSettingsDifficultyButton()
+        {
+            if (settingsPanel == null || settingsControlsHudButton == null) return;
+            var cloneGo = Instantiate(settingsControlsHudButton.gameObject, settingsControlsHudButton.transform.parent);
+            cloneGo.name = "Settings_DifficultyButton";
+            var btn = cloneGo.GetComponent<Button>();
+            if (btn != null)
+            {
+                btn.onClick.RemoveAllListeners();
+                btn.onClick.AddListener(CycleDifficultySetting);
+            }
+            _settingsDifficultyText = cloneGo.GetComponentInChildren<Text>(true);
+
+            var layoutGroup = settingsControlsHudButton.transform.parent.GetComponent<LayoutGroup>();
+            if (layoutGroup != null)
+            {
+                cloneGo.transform.SetSiblingIndex(settingsControlsHudButton.transform.GetSiblingIndex() + 1);
+            }
+            else
+            {
+                var srcRt = settingsControlsHudButton.GetComponent<RectTransform>();
+                var cloneRt = cloneGo.GetComponent<RectTransform>();
+                if (srcRt != null && cloneRt != null)
+                {
+                    float step = srcRt.rect.height + 14f;
+                    cloneRt.anchoredPosition = srcRt.anchoredPosition + new Vector2(0f, -step);
+                    if (settingsBackButton != null)
+                    {
+                        var backRt = settingsBackButton.GetComponent<RectTransform>();
+                        if (backRt != null && backRt.anchoredPosition.y > cloneRt.anchoredPosition.y - step * 0.8f)
+                        {
+                            backRt.anchoredPosition += new Vector2(0f, -step);
+                        }
+                    }
+                }
+            }
+        }
+
+        private void CreateDifficultyModal()
+        {
+            var canvas = Object.FindAnyObjectByType<Canvas>();
+            if (canvas == null) return;
+
+            Font fontBold = Resources.Load<Font>("UI/Silkscreen-Bold") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font fontReg = Resources.Load<Font>("UI/Silkscreen-Regular") ?? fontBold;
+            Sprite modalSprite = Resources.Load<Sprite>("UI/ui_panel_modal");
+            Sprite woodBtnSprite = Resources.Load<Sprite>("UI/ui_button_wood");
+
+            _difficultyModalRoot = new GameObject("DifficultySelect_Modal");
+            _difficultyModalRoot.transform.SetParent(canvas.transform, false);
+            var rootRt = _difficultyModalRoot.AddComponent<RectTransform>();
+            rootRt.anchorMin = Vector2.zero;
+            rootRt.anchorMax = Vector2.one;
+            rootRt.offsetMin = Vector2.zero;
+            rootRt.offsetMax = Vector2.zero;
+            var scrim = _difficultyModalRoot.AddComponent<Image>();
+            scrim.color = new Color(0.05f, 0.04f, 0.03f, 0.72f);
+
+            var panelGo = new GameObject("Modal_Panel");
+            panelGo.transform.SetParent(_difficultyModalRoot.transform, false);
+            var pRt = panelGo.AddComponent<RectTransform>();
+            pRt.anchorMin = new Vector2(0.5f, 0.5f);
+            pRt.anchorMax = new Vector2(0.5f, 0.5f);
+            pRt.pivot = new Vector2(0.5f, 0.5f);
+            pRt.sizeDelta = new Vector2(680f, 440f);
+            var pImg = panelGo.AddComponent<Image>();
+            if (modalSprite != null)
+            {
+                pImg.sprite = modalSprite;
+                pImg.type = Image.Type.Sliced;
+            }
+            pImg.color = new Color(0.95f, 0.90f, 0.80f, 1f);
+
+            var titleGo = new GameObject("Title");
+            titleGo.transform.SetParent(panelGo.transform, false);
+            var tRt = titleGo.AddComponent<RectTransform>();
+            tRt.anchorMin = new Vector2(0.5f, 1f);
+            tRt.anchorMax = new Vector2(0.5f, 1f);
+            tRt.pivot = new Vector2(0.5f, 1f);
+            tRt.anchoredPosition = new Vector2(0f, -26f);
+            tRt.sizeDelta = new Vector2(600f, 42f);
+            var titleTxt = titleGo.AddComponent<Text>();
+            titleTxt.font = fontBold;
+            titleTxt.fontSize = 26;
+            titleTxt.alignment = TextAnchor.MiddleCenter;
+            titleTxt.color = new Color(1f, 0.89f, 0.59f, 1f);
+            titleTxt.text = "PILIH TINGKAT KESULITAN";
+            titleTxt.raycastTarget = false;
+            var tSh = titleGo.AddComponent<Shadow>();
+            tSh.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            tSh.effectDistance = new Vector2(2f, -2f);
+
+            string[] titles = { "SANTAI", "NORMAL", "GANAS" };
+            string[] descs =
+            {
+                "5 HP  •  Heal Cepat  •  Musuh & Api Lebih Pelan",
+                "5 HP  •  Pengalaman Standar Rimba Tekka",
+                "4 HP  •  Musuh Agresif  •  Api Cepat  •  Skor +25%"
+            };
+            Color[] colors =
+            {
+                new Color(0.36f, 0.88f, 0.48f, 1f),
+                new Color(1.00f, 0.89f, 0.59f, 1f),
+                new Color(1.00f, 0.38f, 0.26f, 1f)
+            };
+
+            for (int i = 0; i < 3; i++)
+            {
+                DifficultyLevel lvl = (DifficultyLevel)i;
+                var btnGo = new GameObject($"DiffBtn_{titles[i]}");
+                btnGo.transform.SetParent(panelGo.transform, false);
+                var bRt = btnGo.AddComponent<RectTransform>();
+                bRt.anchorMin = new Vector2(0.5f, 1f);
+                bRt.anchorMax = new Vector2(0.5f, 1f);
+                bRt.pivot = new Vector2(0.5f, 1f);
+                bRt.anchoredPosition = new Vector2(0f, -86f - i * 92f);
+                bRt.sizeDelta = new Vector2(580f, 78f);
+
+                var bImg = btnGo.AddComponent<Image>();
+                if (woodBtnSprite != null)
+                {
+                    bImg.sprite = woodBtnSprite;
+                    bImg.type = Image.Type.Sliced;
+                }
+                bImg.color = Color.white;
+
+                var btn = btnGo.AddComponent<Button>();
+                btn.targetGraphic = bImg;
+                btn.onClick.AddListener(() => SelectDifficultyAndStart(lvl));
+                _difficultyButtons[i] = btn;
+
+                var lGo = new GameObject("Name");
+                lGo.transform.SetParent(btnGo.transform, false);
+                var lRt = lGo.AddComponent<RectTransform>();
+                lRt.anchorMin = new Vector2(0.5f, 1f);
+                lRt.anchorMax = new Vector2(0.5f, 1f);
+                lRt.pivot = new Vector2(0.5f, 1f);
+                lRt.anchoredPosition = new Vector2(0f, -10f);
+                lRt.sizeDelta = new Vector2(540f, 30f);
+                var lTxt = lGo.AddComponent<Text>();
+                lTxt.font = fontBold;
+                lTxt.fontSize = 22;
+                lTxt.alignment = TextAnchor.MiddleCenter;
+                lTxt.color = colors[i];
+                lTxt.text = titles[i];
+                lTxt.raycastTarget = false;
+                var lSh = lGo.AddComponent<Shadow>();
+                lSh.effectColor = new Color(0f, 0f, 0f, 0.85f);
+                lSh.effectDistance = new Vector2(2f, -2f);
+
+                var dGo = new GameObject("Desc");
+                dGo.transform.SetParent(btnGo.transform, false);
+                var dRt = dGo.AddComponent<RectTransform>();
+                dRt.anchorMin = new Vector2(0.5f, 0f);
+                dRt.anchorMax = new Vector2(0.5f, 0f);
+                dRt.pivot = new Vector2(0.5f, 0f);
+                dRt.anchoredPosition = new Vector2(0f, 10f);
+                dRt.sizeDelta = new Vector2(540f, 24f);
+                var dTxt = dGo.AddComponent<Text>();
+                dTxt.font = fontReg;
+                dTxt.fontSize = 14;
+                dTxt.alignment = TextAnchor.MiddleCenter;
+                dTxt.color = new Color(0.92f, 0.88f, 0.78f, 0.95f);
+                dTxt.text = descs[i];
+                dTxt.raycastTarget = false;
+            }
+
+            var cancelGo = new GameObject("Cancel_Button");
+            cancelGo.transform.SetParent(panelGo.transform, false);
+            var cRt = cancelGo.AddComponent<RectTransform>();
+            cRt.anchorMin = new Vector2(0.5f, 0f);
+            cRt.anchorMax = new Vector2(0.5f, 0f);
+            cRt.pivot = new Vector2(0.5f, 0f);
+            cRt.anchoredPosition = new Vector2(0f, 20f);
+            cRt.sizeDelta = new Vector2(180f, 44f);
+            var cImg = cancelGo.AddComponent<Image>();
+            if (woodBtnSprite != null)
+            {
+                cImg.sprite = woodBtnSprite;
+                cImg.type = Image.Type.Sliced;
+            }
+            cImg.color = new Color(0.85f, 0.75f, 0.72f, 1f);
+            var cBtn = cancelGo.AddComponent<Button>();
+            cBtn.targetGraphic = cImg;
+            cBtn.onClick.AddListener(ShowMainButtons);
+
+            var cTxtGo = new GameObject("Label");
+            cTxtGo.transform.SetParent(cancelGo.transform, false);
+            var ctRt = cTxtGo.AddComponent<RectTransform>();
+            ctRt.anchorMin = Vector2.zero;
+            ctRt.anchorMax = Vector2.one;
+            ctRt.offsetMin = Vector2.zero;
+            ctRt.offsetMax = Vector2.zero;
+            var cTxt = cTxtGo.AddComponent<Text>();
+            cTxt.font = fontBold;
+            cTxt.fontSize = 16;
+            cTxt.alignment = TextAnchor.MiddleCenter;
+            cTxt.color = new Color(1f, 0.92f, 0.80f, 1f);
+            cTxt.text = "BATAL";
+            cTxt.raycastTarget = false;
+
+            _difficultyModalRoot.SetActive(false);
         }
 
         private void CreateLobbyAmbientParticles()
@@ -134,6 +369,7 @@ namespace ProjectRimba.UI
 
                 var img = pGo.AddComponent<Image>();
                 img.raycastTarget = false;
+                if (kind == 2) img.sprite = GetOrCreateSmokeSprite();
                 Color col = kind switch
                 {
                     1 => i % 2 == 0 ? new Color(1f, 0.62f, 0.20f, 0.85f) : new Color(1f, 0.34f, 0.14f, 0.80f),
@@ -281,7 +517,8 @@ namespace ProjectRimba.UI
             {
                 if ((stageSelectPanel != null && stageSelectPanel.activeSelf) ||
                     (settingsPanel != null && settingsPanel.activeSelf) ||
-                    (controlsPanel != null && controlsPanel.activeSelf))
+                    (controlsPanel != null && controlsPanel.activeSelf) ||
+                    (_difficultyModalRoot != null && _difficultyModalRoot.activeSelf))
                 {
                     ShowMainButtons();
                 }
@@ -291,6 +528,28 @@ namespace ProjectRimba.UI
         public void StartAdventure()
         {
             if (_isLoading || CutscenePlayer.IsPlaying) return;
+            GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
+            if (_difficultyModalRoot != null)
+            {
+                if (mainButtonsRoot != null) mainButtonsRoot.SetActive(false);
+                if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
+                if (settingsPanel != null) settingsPanel.SetActive(false);
+                if (controlsPanel != null) controlsPanel.SetActive(false);
+                _difficultyModalRoot.transform.SetAsLastSibling();
+                _difficultyModalRoot.SetActive(true);
+                int curIdx = Mathf.Clamp((int)GameDifficulty.Current, 0, 2);
+                FocusButton(_difficultyButtons[curIdx]);
+                return;
+            }
+            CutscenePlayer.PlayOpeningCutscene(() => LoadStage("Stage_0_Tutorial"));
+        }
+
+        public void SelectDifficultyAndStart(DifficultyLevel level)
+        {
+            if (_isLoading || CutscenePlayer.IsPlaying) return;
+            GameDifficulty.Set(level);
+            RefreshSettingsLabels();
+            if (_difficultyModalRoot != null) _difficultyModalRoot.SetActive(false);
             GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
             CutscenePlayer.PlayOpeningCutscene(() => LoadStage("Stage_0_Tutorial"));
         }
@@ -347,8 +606,16 @@ namespace ProjectRimba.UI
             if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(false);
             if (controlsPanel != null) controlsPanel.SetActive(false);
+            if (_difficultyModalRoot != null) _difficultyModalRoot.SetActive(false);
             if (mainButtonsRoot != null) mainButtonsRoot.SetActive(true);
             FocusButton(startButton);
+        }
+
+        public void CycleDifficultySetting()
+        {
+            GameDifficulty.CycleNext();
+            RefreshSettingsLabels();
+            GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
         }
 
         public void ToggleMusicSetting()
@@ -378,6 +645,7 @@ namespace ProjectRimba.UI
             bool controlsOn = PlayerPrefs.GetInt(StageFlowManager.ShowControlsPrefKey, 1) == 1;
             if (_settingsMusicText != null) _settingsMusicText.text = musicOn ? "MUSIK: ON" : "MUSIK: OFF";
             if (_settingsControlsHudText != null) _settingsControlsHudText.text = controlsOn ? "INFO KONTROL: ON" : "INFO KONTROL: OFF";
+            if (_settingsDifficultyText != null) _settingsDifficultyText.text = $"KESULITAN: {GameDifficulty.DisplayName}";
         }
 
         public void QuitGame()

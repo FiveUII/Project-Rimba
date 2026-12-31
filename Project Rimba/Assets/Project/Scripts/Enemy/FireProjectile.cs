@@ -88,7 +88,7 @@ namespace ProjectRimba.Enemy
             }
             GameJuice.Play(SfxId.EnParryFire, 0.88f, 0.02f);
             GameJuice.Burst(transform.position, ParryColor, 12, 6.2f, 0.16f);
-            StyleTracker.RecordStyle("FIRE PARRY!", 150, "parry");
+            StyleTracker.RecordStyle("FIRE PARRY!", 150, "parry", transform.position + Vector3.up * 0.8f);
         }
 
         private Vector2 FindParryDirection()

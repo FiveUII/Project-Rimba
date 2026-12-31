@@ -105,7 +105,7 @@ namespace ProjectRimba.Enemy
             }
             GameJuice.Play(SfxId.EnParryMetal, 0.88f, 0.02f);
             GameJuice.Burst(transform.position, new Color(1f, 0.9f, 0.35f, 1f), 14, 6.5f, 0.16f);
-            StyleTracker.RecordStyle("AXE PARRY!", 250, "parry");
+            StyleTracker.RecordStyle("AXE PARRY!", 250, "parry", transform.position + Vector3.up * 0.8f);
         }
 
         private void OnTriggerEnter2D(Collider2D other)

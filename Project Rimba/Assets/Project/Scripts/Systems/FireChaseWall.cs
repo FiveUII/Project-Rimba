@@ -80,6 +80,9 @@ namespace ProjectRimba.Systems
         private void Awake()
         {
             _activeInstance = this;
+            baseSpeed *= GameDifficulty.FireWallSpeedMultiplier;
+            minSpeed *= GameDifficulty.FireWallSpeedMultiplier;
+            catchUpSpeed *= GameDifficulty.FireWallSpeedMultiplier;
             _currentSpeed = baseSpeed;
             _mainCam = Camera.main;
             if (_mainCam != null) _mainCam.TryGetComponent(out _camFollow);

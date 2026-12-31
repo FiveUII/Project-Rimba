@@ -122,6 +122,10 @@ namespace ProjectRimba.Enemy
 
         private void Awake()
         {
+            maxHp = Mathf.Round(maxHp * GameDifficulty.EnemyHpMultiplier);
+            moveSpeed *= GameDifficulty.EnemySpeedMultiplier;
+            chaseSpeed *= GameDifficulty.EnemySpeedMultiplier;
+            attackCooldown *= GameDifficulty.EnemyCooldownMultiplier;
             _currentHp = maxHp;
             _startPos = transform.position;
             _sprite = GetComponentInChildren<SpriteRenderer>();
@@ -384,7 +388,7 @@ namespace ProjectRimba.Enemy
             float dx = playerTorso.position.x - transform.position.x;
             float dy = Mathf.Abs(playerTorso.position.y - transform.position.y);
             float dist = Vector2.Distance(transform.position, playerTorso.position);
-            float effChaseSpeed = Mathf.Max(chaseSpeed, 5.2f);
+            float effChaseSpeed = Mathf.Max(chaseSpeed, 5.2f * GameDifficulty.EnemySpeedMultiplier);
             float effChaseRange = Mathf.Max(chaseRange, 14.5f);
             float effMaxChaseDist = Mathf.Max(maxChaseDistanceFromSpawn, 24.0f);
             bool alerted = Time.time < _groupAlertUntil;
@@ -758,7 +762,7 @@ namespace ProjectRimba.Enemy
                     slideVelX = 0f;
                     GameJuice.Play(SfxId.EnKo, 0.85f, 0.02f);
                     GameJuice.Burst(chest, new Color(1f, 0.42f, 0.17f, 1f), 14, 6.5f, 0.18f);
-                    StyleTracker.RecordStyle("BAKAR BALIK!", 250, "hazard_kill");
+                    StyleTracker.RecordStyle("BAKAR BALIK!", 250, "hazard_kill", (Vector3)chest + Vector3.up * 0.9f);
                     applyDamageToSelf?.Invoke(hazardKillDmg, new Vector2(-moveSign, 0.4f));
                     return false;
                 }
@@ -783,7 +787,7 @@ namespace ProjectRimba.Enemy
                 }
                 GameJuice.Play(SfxId.EnKo, 0.85f, 0.02f);
                 GameJuice.Burst(col.transform.position + Vector3.up * 1.1f, new Color(1f, 0.85f, 0.35f, 1f), 12, 6f, 0.16f);
-                StyleTracker.RecordStyle("DOMINO!", 200, "domino");
+                StyleTracker.RecordStyle("DOMINO!", 200, "domino", col.transform.position + Vector3.up * 1.8f);
             }
 
             return false;
@@ -854,7 +858,7 @@ namespace ProjectRimba.Enemy
                     {
                         GameJuice.Play(SfxId.EnKo, 0.85f, 0.02f);
                         GameJuice.Burst(chest, new Color(1f, 0.42f, 0.17f, 1f), 14, 6.5f, 0.18f);
-                        StyleTracker.RecordStyle("BAKAR BALIK!", 250, "hazard_kill");
+                        StyleTracker.RecordStyle("BAKAR BALIK!", 250, "hazard_kill", (Vector3)chest + Vector3.up * 0.9f);
                         killSelf?.Invoke(999f, Vector2.down);
                         return true;
                     }
@@ -863,7 +867,7 @@ namespace ProjectRimba.Enemy
                 if (pos.y < fallKillY)
                 {
                     GameJuice.Play(SfxId.EnKo, 0.85f, 0.02f);
-                    StyleTracker.RecordStyle("JATUH JURANG!", 250, "ring_out");
+                    StyleTracker.RecordStyle("JATUH JURANG!", 250, "ring_out", pos + Vector3.up * 1.6f);
                     killSelf?.Invoke(999f, Vector2.down);
                 }
             }

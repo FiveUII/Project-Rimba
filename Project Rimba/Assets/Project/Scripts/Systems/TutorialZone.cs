@@ -160,6 +160,18 @@ namespace ProjectRimba.Systems
             if (_fadeDriver == null) _fadeDriver = this;
             if (Camera.main != null) Camera.main.TryGetComponent(out _camFollow);
             if (modalRoot != null && !_modalOpen) modalRoot.SetActive(false);
+            EnsureBannerTextFits(badgeText, 10);
+            EnsureBannerTextFits(bodyText, 9);
+        }
+
+        private static void EnsureBannerTextFits(Text t, int minSize)
+        {
+            if (t == null) return;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMinSize = minSize;
+            if (t.resizeTextMaxSize < t.fontSize) t.resizeTextMaxSize = Mathf.Max(minSize, t.fontSize);
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
         }
 
         private void OnDestroy()
@@ -202,6 +214,8 @@ namespace ProjectRimba.Systems
             {
                 if (badgeText != null) badgeText.text = _overrideBadge;
                 if (bodyText != null) bodyText.text = _overrideBody;
+                EnsureBannerTextFits(badgeText, 10);
+                EnsureBannerTextFits(bodyText, 9);
             }
             else if (_activeZone != null)
             {

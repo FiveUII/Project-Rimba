@@ -148,6 +148,8 @@ namespace ProjectRimba.Enemy
         {
             ActiveInstance = this;
             _spawnPos = transform.position;
+            maxHp = Mathf.Round(maxHp * GameDifficulty.EnemyHpMultiplier);
+            moveSpeed *= GameDifficulty.EnemySpeedMultiplier;
             _currentHp = maxHp;
             _animator = GetComponentInChildren<Animator>();
             _sprite = GetComponentInChildren<SpriteRenderer>();
@@ -1269,7 +1271,7 @@ namespace ProjectRimba.Enemy
             {
                 cam.Shake(0.28f, 0.16f);
             }
-            StyleTracker.RecordStyle("BOSS STAGGER!", 200, "stagger");
+            StyleTracker.RecordStyle("BOSS STAGGER!", 200, "stagger", transform.position + Vector3.up * 3.0f);
         }
 
         private void UpdatePunishWindow()
@@ -1409,7 +1411,7 @@ namespace ProjectRimba.Enemy
             {
                 cam.Shake(0.38f, 0.28f);
             }
-            StyleTracker.RecordStyle(newPhase >= 3 ? "FASE OVERHEAT!" : "FASE II!", 150, "phase");
+            StyleTracker.RecordStyle(newPhase >= 3 ? "FASE OVERHEAT!" : "FASE II!", 150, "phase", transform.position + Vector3.up * 3.0f);
         }
 
         private void UpdatePhaseRoar()
@@ -1493,6 +1495,11 @@ namespace ProjectRimba.Enemy
         {
             _state = State.Defeated;
             _moveSpeedAbs = 0f;
+            if (playerTransform != null && playerTransform.TryGetComponent(out PlayerHealth ph))
+            {
+                ph.ExtinguishBurn();
+                ph.GrantBriefInvincibility(10f);
+            }
             if (_jetRig != null) _jetRig.SetActive(false);
             HideTelegraphLine();
             SetBossRainActive(false);
@@ -1528,7 +1535,7 @@ namespace ProjectRimba.Enemy
                 cam.Shake(0.42f, 0.28f);
             }
             StyleTracker.RecordEnemyDefeated();
-            StyleTracker.RecordStyle("BOSS KALAH!", 1000, "boss");
+            StyleTracker.RecordStyle("BOSS KALAH!", 1000, "boss", transform.position + Vector3.up * 3.0f);
             OnDefeated?.Invoke();
             BgmManager.FadeOutForVictory();
             _victoryRoutine = StartCoroutine(BossVictoryDelayRoutine());

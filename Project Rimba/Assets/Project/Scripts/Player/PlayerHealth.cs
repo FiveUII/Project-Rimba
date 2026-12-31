@@ -22,6 +22,7 @@ namespace ProjectRimba.Player
         public bool IsBurning { get; private set; }
 
         private float _invincibleUntil;
+        private float _lastDamageTime = -10f;
         private float _burnTickTimer;
         private float _burnVfxTimer;
         private SpriteRenderer _sprite;
@@ -33,6 +34,9 @@ namespace ProjectRimba.Player
 
         private void Awake()
         {
+            maxSegments = GameDifficulty.PlayerMaxHp;
+            invincibilityDuration = GameDifficulty.PlayerInvincibilityDuration;
+            burnTickInterval = GameDifficulty.BurnTickInterval;
             CurrentSegments = maxSegments;
             _sprite = GetComponentInChildren<SpriteRenderer>();
         }
@@ -57,13 +61,14 @@ namespace ProjectRimba.Player
             if (_burnTickTimer <= 0f)
             {
                 _burnTickTimer = burnTickInterval;
-                TakeDamage(1f, Vector2.zero);
+                TakeDamageInternal(1f, Vector2.zero, true);
             }
         }
 
         public void ApplyBurn()
         {
             if (CurrentSegments <= 0) return;
+            if (Time.time < _invincibleUntil && Time.time - _lastDamageTime > 0.05f) return;
             GameJuice.Burst(transform.position + Vector3.up * 0.55f, BurnEmberColor, 10, 4.5f, 0.16f);
             if (IsBurning) return;
 
@@ -88,7 +93,7 @@ namespace ProjectRimba.Player
         {
             ExtinguishBurn();
             CurrentSegments = maxSegments;
-            _invincibleUntil = Time.time + 1.0f;
+            _invincibleUntil = Time.time + 2.2f;
             if (_blinkRoutine != null)
             {
                 StopCoroutine(_blinkRoutine);
@@ -100,8 +105,14 @@ namespace ProjectRimba.Player
 
         public void TakeDamage(float amount, Vector2 hitNormal)
         {
+            TakeDamageInternal(amount, hitNormal, false);
+        }
+
+        private void TakeDamageInternal(float amount, Vector2 hitNormal, bool isBurnTick)
+        {
             if (CurrentSegments <= 0 || Time.time < _invincibleUntil) return;
 
+            _lastDamageTime = Time.time;
             int damageSegments = Mathf.Max(1, Mathf.RoundToInt(amount));
             CurrentSegments = Mathf.Max(0, CurrentSegments - damageSegments);
             _invincibleUntil = Time.time + invincibilityDuration;
@@ -125,12 +136,15 @@ namespace ProjectRimba.Player
                 return;
             }
 
-            if (TryGetComponent(out OrangutanController ctrl)) ctrl.TriggerExternalHitStop(0.06f);
-
-            if (TryGetComponent(out Rigidbody2D rb))
+            if (!isBurnTick)
             {
-                float kbX = Mathf.Abs(hitNormal.x) > 0.05f ? Mathf.Sign(hitNormal.x) * 6.5f : 0f;
-                rb.linearVelocity = new Vector2(kbX, Mathf.Max(rb.linearVelocity.y, 7.5f));
+                if (TryGetComponent(out OrangutanController ctrl)) ctrl.TriggerExternalHitStop(0.06f);
+
+                if (TryGetComponent(out Rigidbody2D rb))
+                {
+                    float kbX = Mathf.Abs(hitNormal.x) > 0.05f ? Mathf.Sign(hitNormal.x) * 6.5f : rb.linearVelocity.x;
+                    rb.linearVelocity = new Vector2(kbX, Mathf.Max(rb.linearVelocity.y, 7.5f));
+                }
             }
             if (_sprite != null)
             {

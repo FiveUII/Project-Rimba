@@ -159,6 +159,9 @@ namespace ProjectRimba.Player
             TriggerFeedback(0f, 0f, freezeDuration);
         }
 
+        private const float HealWalkSpeedMultiplier = 0.38f;
+        private bool IsHealingActive => _adrenaline != null && _adrenaline.IsHealing;
+
         private Rigidbody2D _rb;
         private DistanceJoint2D _grappleJoint;
         private PlayerAdrenaline _adrenaline;
@@ -506,29 +509,29 @@ namespace ProjectRimba.Player
 
             bool canGroundDash = IsGrounded;
             bool canAirDash = !IsGrounded && HasHornbillSkill && _airDashAvailable;
-            if (Keyboard.current.leftShiftKey.wasPressedThisFrame && (canGroundDash || canAirDash) && !IsClimbing && !IsGrappling && Time.time >= _nextDashTime && _dashTimer <= 0f)
+            if (!IsHealingActive && Keyboard.current.leftShiftKey.wasPressedThisFrame && (canGroundDash || canAirDash) && !IsClimbing && !IsGrappling && Time.time >= _nextDashTime && _dashTimer <= 0f)
             {
                 StartDash(!canGroundDash);
             }
 
             bool pointerOverUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
-            if (!pointerOverUi && Mouse.current.leftButton.wasPressedThisFrame)
+            if (!IsHealingActive && !pointerOverUi && Mouse.current.leftButton.wasPressedThisFrame)
             {
                 _attackBufferUntil = Time.unscaledTime + AttackBufferTime;
             }
-            if (Time.unscaledTime <= _attackBufferUntil && Time.time >= _nextAttackTime)
+            if (!IsHealingActive && Time.unscaledTime <= _attackBufferUntil && Time.time >= _nextAttackTime)
             {
                 _attackBufferUntil = 0f;
                 PerformAttack();
             }
 
-            if (Keyboard.current.qKey.wasPressedThisFrame && Time.time >= _nextRoarTime)
+            if (!IsHealingActive && Keyboard.current.qKey.wasPressedThisFrame && Time.time >= _nextRoarTime)
             {
                 TryPerformAumanRimba();
             }
 
-            if (!pointerOverUi && Mouse.current.rightButton.wasPressedThisFrame)
+            if (!IsHealingActive && !pointerOverUi && Mouse.current.rightButton.wasPressedThisFrame)
             {
                 TryStartGrapple();
             }
@@ -796,12 +799,13 @@ namespace ProjectRimba.Player
             }
 
             Vector2 vel = _rb.linearVelocity;
+            float effWalkSpeed = IsHealingActive ? walkSpeed * HealWalkSpeedMultiplier : walkSpeed;
             float accel = IsGrounded ? groundAccel : airAccel;
 
             if (bufferTicksThisStep > 0 && _coyoteTicks > 0)
             {
                 _rb.gravityScale = _defaultGravity;
-                vel.x = Mathf.MoveTowards(vel.x, _moveInput * walkSpeed, accel * Time.fixedDeltaTime);
+                vel.x = Mathf.MoveTowards(vel.x, _moveInput * effWalkSpeed, accel * Time.fixedDeltaTime);
                 vel.y = jumpVelocity;
                 _jumpBufferTicks = 0;
                 _coyoteTicks = 0;
@@ -817,7 +821,7 @@ namespace ProjectRimba.Player
                 _airJumpAvailable = false;
                 _jumpBufferTicks = 0;
                 _rb.gravityScale = _defaultGravity;
-                vel.x = Mathf.MoveTowards(vel.x, _moveInput * walkSpeed, airAccel * Time.fixedDeltaTime);
+                vel.x = Mathf.MoveTowards(vel.x, _moveInput * effWalkSpeed, airAccel * Time.fixedDeltaTime);
                 vel.y = doubleJumpVelocity;
                 _rb.linearVelocity = vel;
                 _visualSquash = new Vector3(0.80f, 1.24f, 1f);
@@ -837,13 +841,13 @@ namespace ProjectRimba.Player
             if (onWalkableSlope)
             {
                 Vector2 tangent = new Vector2(slopeHit.normal.y, -slopeHit.normal.x).normalized;
-                float targetSpeed = Mathf.MoveTowards(vel.magnitude * Mathf.Sign(vel.x == 0f ? _moveInput : vel.x), _moveInput * walkSpeed, accel * Time.fixedDeltaTime);
+                float targetSpeed = Mathf.MoveTowards(vel.magnitude * Mathf.Sign(vel.x == 0f ? _moveInput : vel.x), _moveInput * effWalkSpeed, accel * Time.fixedDeltaTime);
                 Vector2 projected = tangent * targetSpeed;
                 _rb.linearVelocity = new Vector2(projected.x, Mathf.Min(projected.y, jumpVelocity * 0.6f));
             }
             else
             {
-                vel.x = Mathf.MoveTowards(vel.x, _moveInput * walkSpeed, accel * Time.fixedDeltaTime);
+                vel.x = Mathf.MoveTowards(vel.x, _moveInput * effWalkSpeed, accel * Time.fixedDeltaTime);
                 if (!IsGrounded && vel.y < -maxFallSpeed) vel.y = -maxFallSpeed;
                 _rb.linearVelocity = vel;
             }
@@ -1380,13 +1384,13 @@ namespace ProjectRimba.Player
                 {
                     TriggerFeedback(0.24f, 0.14f, 0.06f);
                     GameJuice.Burst(hitOrigin, isPythonSlam ? new Color(0.42f, 1f, 0.72f, 1f) : new Color(1f, 0.847f, 0.459f, 1f), 14, 7.2f, 0.18f);
-                    if (isPythonSlam && hitLivingActor) StyleTracker.RecordStyle("BANTING PITON!", 200, "python_slam");
+                    if (isPythonSlam && hitLivingActor) StyleTracker.RecordStyle("BANTING PITON!", 200, "python_slam", (Vector3)hitOrigin + Vector3.up * 1.1f);
                 }
                 else if (isDashStrike && hitLivingActor)
                 {
                     if (_adrenaline != null) _adrenaline.AddAdrenaline(25f);
                     TriggerFeedback(0.22f, 0.12f, 0.05f);
-                    StyleTracker.RecordStyle("DASH STRIKE!", 150, "dash_strike");
+                    StyleTracker.RecordStyle("DASH STRIKE!", 150, "dash_strike", (Vector3)hitOrigin + Vector3.up * 1.1f);
                 }
             }
             if (pogoTriggered) TriggerPogoBounce(hitOrigin, !hitEnemy);
@@ -1441,11 +1445,11 @@ namespace ProjectRimba.Player
 
             if (reflectedCount > 0)
             {
-                StyleTracker.RecordStyle("AUMAN PANTUL!", 300, "roar");
+                StyleTracker.RecordStyle("AUMAN PANTUL!", 300, "roar", (Vector3)center + Vector3.up * 1.3f);
             }
             else if (hitCount > 0)
             {
-                StyleTracker.RecordStyle("AUMAN RIMBA!", 250, "roar");
+                StyleTracker.RecordStyle("AUMAN RIMBA!", 250, "roar", (Vector3)center + Vector3.up * 1.3f);
             }
         }
 
@@ -1468,7 +1472,7 @@ namespace ProjectRimba.Player
                 _grappleMomentumUntil = 0f;
                 TriggerFeedback(0.28f, 0.16f, 0.075f);
                 GameJuice.Burst(hitOrigin, new Color(1f, 0.65f, 0.2f, 1f), 16, 7f, 0.18f);
-                StyleTracker.RecordStyle("MOMENTUM STRIKE!", 200, "momentum");
+                StyleTracker.RecordStyle("MOMENTUM STRIKE!", 200, "momentum", (Vector3)hitOrigin + Vector3.up * 1.1f);
             }
             else
             {
@@ -1633,7 +1637,7 @@ namespace ProjectRimba.Player
                 GameJuice.Play(SfxId.OuGrapple, 0.90f, 0.02f);
                 GameJuice.Burst(anchor, new Color(0.35f, 1f, 0.70f, 1f), 10, 5.5f, 0.16f);
                 TriggerFeedback(0.14f, 0.09f, 0.035f);
-                StyleTracker.RecordStyle("TARIK PITON!", 120, "python_pull");
+                StyleTracker.RecordStyle("TARIK PITON!", 120, "python_pull", (Vector3)anchor + Vector3.up * 0.9f);
             }
             else
             {
@@ -1651,7 +1655,7 @@ namespace ProjectRimba.Player
                 _visualSquash = new Vector3(1.26f, 0.78f, 1f);
                 GameJuice.Play(SfxId.OuGrapple, 0.92f, 0.02f);
                 GameJuice.Burst(anchor, new Color(1f, 0.68f, 0.25f, 1f), 10, 5.5f, 0.16f);
-                StyleTracker.RecordStyle("TERJANG PITON!", 120, "python_zip");
+                StyleTracker.RecordStyle("TERJANG PITON!", 120, "python_zip", (Vector3)anchor + Vector3.up * 0.9f);
             }
         }
 

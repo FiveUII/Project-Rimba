@@ -30,6 +30,7 @@ namespace ProjectRimba.Systems
         [SerializeField] private string meleeSlowMoBody = "Penebang mengayun kapak! Pukul untuk interupsi atau Charge [Shift] menjauh.";
 
         public static bool IsSlowMoActive { get; private set; }
+        public static float ActiveSlowMoScale { get; private set; } = 1f;
 
         private static readonly HashSet<string> _seenIntros = new HashSet<string>();
         private static readonly HashSet<string> _seenCombatSlowMo = new HashSet<string>();
@@ -46,6 +47,7 @@ namespace ProjectRimba.Systems
             _seenIntros.Clear();
             _seenCombatSlowMo.Clear();
             IsSlowMoActive = false;
+            ActiveSlowMoScale = 1f;
             Time.timeScale = 1f;
             Time.fixedDeltaTime = 0.02f;
         }
@@ -104,8 +106,11 @@ namespace ProjectRimba.Systems
 
         private IEnumerator RunDiscoveryIntroRoutine()
         {
+            while (StageFlowManager.IsPaused) yield return null;
+
             EnsureCameraFollow();
             IsSlowMoActive = true;
+            ActiveSlowMoScale = introSlowMoScale;
             Time.timeScale = introSlowMoScale;
             Time.fixedDeltaTime = 0.02f * introSlowMoScale;
 
@@ -114,6 +119,11 @@ namespace ProjectRimba.Systems
             float elapsed = 0f;
             while (elapsed < introDuration)
             {
+                if (StageFlowManager.IsPaused)
+                {
+                    yield return null;
+                    continue;
+                }
                 elapsed += Time.unscaledDeltaTime;
                 if (elapsed >= 0.55f && WasDismissInputPressed()) break;
                 yield return null;
@@ -125,10 +135,17 @@ namespace ProjectRimba.Systems
 
         private IEnumerator RunCombatSlowMoRoutine(bool isThrow)
         {
-            yield return new WaitForSecondsRealtime(0.15f);
+            float preDelay = 0f;
+            while (preDelay < 0.15f)
+            {
+                if (!StageFlowManager.IsPaused) preDelay += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            while (StageFlowManager.IsPaused) yield return null;
 
             EnsureCameraFollow();
             IsSlowMoActive = true;
+            ActiveSlowMoScale = combatSlowMoScale;
             Time.timeScale = combatSlowMoScale;
             Time.fixedDeltaTime = 0.02f * combatSlowMoScale;
 
@@ -139,6 +156,11 @@ namespace ProjectRimba.Systems
             float elapsed = 0f;
             while (elapsed < combatSlowMoDuration)
             {
+                if (StageFlowManager.IsPaused)
+                {
+                    yield return null;
+                    continue;
+                }
                 elapsed += Time.unscaledDeltaTime;
                 if (elapsed >= 0.25f && WasActionInputPressed()) break;
                 yield return null;
@@ -198,8 +220,12 @@ namespace ProjectRimba.Systems
             if (IsSlowMoActive)
             {
                 IsSlowMoActive = false;
-                Time.timeScale = 1f;
-                Time.fixedDeltaTime = 0.02f;
+                ActiveSlowMoScale = 1f;
+                if (!StageFlowManager.IsPaused)
+                {
+                    Time.timeScale = 1f;
+                    Time.fixedDeltaTime = 0.02f;
+                }
                 if (_camFollow != null) _camFollow.ClearSpotlightFocus();
                 TutorialZone.ClearOverrideBanner();
             }
