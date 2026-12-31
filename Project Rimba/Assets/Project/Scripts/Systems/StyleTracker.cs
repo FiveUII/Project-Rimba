@@ -1,9 +1,18 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace ProjectRimba.Systems
 {
+    public struct RankHistoryEntry
+    {
+        public string Rank;
+        public int Score;
+        public float ElapsedSeconds;
+        public string Difficulty;
+    }
+
     public struct StageRankResult
     {
         public string Rank;
@@ -195,6 +204,96 @@ namespace ProjectRimba.Systems
 
             string noDeathTag = res.Deaths == 0 ? "  ★ NO DEATH!" : string.Empty;
             return $"STAGE CLEAR!\nWaktu {mins:00}:{secs:00}  |  KO {res.EnemiesDefeated}  |  Style {res.StyleScore}\nHP {res.Hp}/{res.MaxHp}  |  Mati {res.Deaths}x{noDeathTag}";
+        }
+
+        private const string HistoryPrefPrefix = "ProjectRimba_RankHist_";
+        private const int MaxHistoryEntries = 5;
+
+        public static List<RankHistoryEntry> LoadRankHistory(string sceneName)
+        {
+            var list = new List<RankHistoryEntry>(MaxHistoryEntries);
+            if (string.IsNullOrEmpty(sceneName)) return list;
+            string raw = PlayerPrefs.GetString(HistoryPrefPrefix + sceneName, string.Empty);
+            if (string.IsNullOrEmpty(raw)) return list;
+
+            string[] items = raw.Split(';');
+            for (int i = 0; i < items.Length; i++)
+            {
+                if (string.IsNullOrEmpty(items[i])) continue;
+                string[] parts = items[i].Split('|');
+                if (parts.Length < 4) continue;
+                if (!int.TryParse(parts[1], out int score)) continue;
+                if (!float.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float secs)) continue;
+                list.Add(new RankHistoryEntry
+                {
+                    Rank = parts[0],
+                    Score = score,
+                    ElapsedSeconds = secs,
+                    Difficulty = parts[3]
+                });
+            }
+            return list;
+        }
+
+        public static int RecordStageClearHistory(string sceneName, StageRankResult res)
+        {
+            if (res.SkipRank || string.IsNullOrEmpty(sceneName)) return 0;
+
+            var list = LoadRankHistory(sceneName);
+            var entry = new RankHistoryEntry
+            {
+                Rank = res.Rank,
+                Score = res.StyleScore,
+                ElapsedSeconds = res.ElapsedSeconds,
+                Difficulty = GameDifficulty.DisplayName
+            };
+            list.Add(entry);
+            list.Sort((a, b) =>
+            {
+                int tierCmp = RankToTier(b.Rank).CompareTo(RankToTier(a.Rank));
+                if (tierCmp != 0) return tierCmp;
+                int scoreCmp = b.Score.CompareTo(a.Score);
+                if (scoreCmp != 0) return scoreCmp;
+                return a.ElapsedSeconds.CompareTo(b.ElapsedSeconds);
+            });
+            if (list.Count > MaxHistoryEntries) list.RemoveRange(MaxHistoryEntries, list.Count - MaxHistoryEntries);
+
+            var sb = new System.Text.StringBuilder();
+            int insertedRank = 0;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var e = list[i];
+                if (insertedRank == 0 && e.Rank == entry.Rank && e.Score == entry.Score && Mathf.Approximately(e.ElapsedSeconds, entry.ElapsedSeconds) && e.Difficulty == entry.Difficulty)
+                {
+                    insertedRank = i + 1;
+                }
+                if (i > 0) sb.Append(';');
+                sb.Append(e.Rank).Append('|')
+                  .Append(e.Score).Append('|')
+                  .Append(e.ElapsedSeconds.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)).Append('|')
+                  .Append(e.Difficulty);
+            }
+            PlayerPrefs.SetString(HistoryPrefPrefix + sceneName, sb.ToString());
+            PlayerPrefs.Save();
+            return insertedRank;
+        }
+
+        public static string FormatRankHistory(string sceneName, int highlightRank1Based = 0, int maxRows = 5)
+        {
+            var list = LoadRankHistory(sceneName);
+            if (list.Count == 0) return "BELUM ADA REKOR";
+            var sb = new System.Text.StringBuilder();
+            int count = Mathf.Min(list.Count, maxRows);
+            for (int i = 0; i < count; i++)
+            {
+                var e = list[i];
+                int mins = (int)(e.ElapsedSeconds / 60f);
+                int secs = (int)(e.ElapsedSeconds % 60f);
+                if (i > 0) sb.Append('\n');
+                sb.Append($"#{i + 1}  [{e.Rank}]  {mins:00}:{secs:00}  •  {e.Score}  •  {e.Difficulty}");
+                if (i + 1 == highlightRank1Based) sb.Append("  ◄ BARU");
+            }
+            return sb.ToString();
         }
     }
 }

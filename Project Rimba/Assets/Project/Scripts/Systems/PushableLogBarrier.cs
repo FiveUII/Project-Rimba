@@ -18,6 +18,7 @@ namespace ProjectRimba.Systems
         [SerializeField] private float maxRollDistance = 14f;
         [SerializeField] private bool dropOnEdge = false;
         [SerializeField] private float hitRadius = 1.25f;
+        [SerializeField] private float enemyDamage = 35f;
         [SerializeField] private LayerMask enemyLayerMask;
         [SerializeField] private LayerMask groundLayerMask;
 
@@ -149,7 +150,11 @@ namespace ProjectRimba.Systems
                     {
                         StyleTracker.RecordStyle("LOG BOWLING!", 200, "env", col.transform.position + Vector3.up * 1.8f);
                     }
-                    dmg.TakeDamage(100f, new Vector2(_activeDir, 0f));
+                    dmg.TakeDamage(enemyDamage, new Vector2(_activeDir, 0f));
+                    if (col.TryGetComponent(out IKnockbackable kb))
+                    {
+                        kb.ApplyHeavyKnockback(new Vector2(_activeDir * 11f, 0f), 0.35f, interruptHeavy: false);
+                    }
                 }
             }
         }

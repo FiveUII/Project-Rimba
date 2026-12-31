@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using ProjectRimba.Enemy;
 using ProjectRimba.Player;
@@ -6,18 +7,23 @@ using ProjectRimba.Player;
 namespace ProjectRimba.Systems
 {
     /// <summary>
-    /// Final cliff ambush lock-in encounter guarding Goal_Zone until all ambush loggers are defeated.
+    /// Lock-in ambush encounter guarding an area until all assigned enemies (and optional wave 2) are defeated.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class SummitAmbushArena : MonoBehaviour
     {
         [SerializeField] private AxeLumberjack[] ambushEnemies;
         [SerializeField] private AxeLumberjack[] wave2Enemies;
+        [SerializeField] private MonoBehaviour[] extraEnemies;
         [SerializeField] private GameObject entryBarricade;
         [SerializeField] private GameObject exitGate;
         [SerializeField] private float triggerX = 246.5f;
+        [SerializeField] private string ambushTitle = "SERGAPAN PUNCAK!";
+        [SerializeField] private string ambushBody = "Kalahkan penebang! Pakai Gelondongan [Shift] atau Katrol di atas!";
+        [SerializeField] private string clearTitle = "PUNCAK AMAN!";
+        [SerializeField] private string clearBody = "Lanjut ke kanan menuju Garis Finis!";
 
-        private static SummitAmbushArena _activeInstance;
+        private static readonly List<SummitAmbushArena> _activeInstances = new List<SummitAmbushArena>();
         private bool _locked;
         private bool _wave2Spawned;
         private bool _cleared;
@@ -26,31 +32,37 @@ namespace ProjectRimba.Systems
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-            _activeInstance = null;
+            _activeInstances.Clear();
         }
 
         private void Awake()
         {
-            _activeInstance = this;
+            if (!_activeInstances.Contains(this)) _activeInstances.Add(this);
             if (entryBarricade != null) entryBarricade.SetActive(false);
             if (exitGate != null) exitGate.SetActive(true);
 
             SubscribeEnemies(ambushEnemies, activeOnStart: true);
             SubscribeEnemies(wave2Enemies, activeOnStart: false);
+            SubscribeExtraEnemies(extraEnemies);
         }
 
         private void OnDestroy()
         {
-            if (_activeInstance == this) _activeInstance = null;
+            _activeInstances.Remove(this);
             UnsubscribeEnemies(ambushEnemies);
             UnsubscribeEnemies(wave2Enemies);
+            UnsubscribeExtraEnemies(extraEnemies);
         }
 
         public static void ResetEntryBarricadeIfNotCleared()
         {
-            if (_activeInstance == null || _activeInstance._cleared) return;
-            _activeInstance._locked = false;
-            if (_activeInstance.entryBarricade != null) _activeInstance.entryBarricade.SetActive(false);
+            for (int i = 0; i < _activeInstances.Count; i++)
+            {
+                var arena = _activeInstances[i];
+                if (arena == null || arena._cleared) continue;
+                arena._locked = false;
+                if (arena.entryBarricade != null) arena.entryBarricade.SetActive(false);
+            }
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -69,12 +81,12 @@ namespace ProjectRimba.Systems
                 camFollow.Shake(0.22f, 0.14f);
             }
             GameJuice.Play(SfxId.EnvGateSlam, 0.85f, 0.02f);
-            ShowBanner("SERGAPAN PUNCAK!", "Kalahkan penebang! Pakai Gelondongan [Shift] atau Katrol di atas!", 2.6f);
+            ShowBanner(ambushTitle, ambushBody, 2.6f);
         }
 
         private void HandleEnemyDefeated()
         {
-            if (_cleared || !AreAllDefeated(ambushEnemies)) return;
+            if (_cleared || !AreAllDefeated(ambushEnemies) || !AreAllExtraDefeated(extraEnemies)) return;
 
             if (!_wave2Spawned && wave2Enemies != null && wave2Enemies.Length > 0)
             {
@@ -101,7 +113,7 @@ namespace ProjectRimba.Systems
                 camFollow.Shake(0.25f, 0.16f);
             }
             GameJuice.Play(SfxId.UiStageClear, 0.85f, 0.0f);
-            ShowBanner("PUNCAK AMAN!", "Lanjut ke kanan menuju Garis Finis!", 2.6f);
+            ShowBanner(clearTitle, clearBody, 2.6f);
         }
 
         private void SpawnWave2()
@@ -147,6 +159,43 @@ namespace ProjectRimba.Systems
             foreach (var enemy in group)
             {
                 if (enemy != null && !enemy.IsDefeated) return false;
+            }
+            return true;
+        }
+
+        private void SubscribeExtraEnemies(MonoBehaviour[] group)
+        {
+            if (group == null) return;
+            foreach (var m in group)
+            {
+                if (m == null) continue;
+                if (m is AxeLumberjack a) a.OnDefeated += HandleEnemyDefeated;
+                else if (m is TorchLogger t) t.OnDefeated += HandleEnemyDefeated;
+                else if (m is ChainsawLogger c) c.OnDefeated += HandleEnemyDefeated;
+            }
+        }
+
+        private void UnsubscribeExtraEnemies(MonoBehaviour[] group)
+        {
+            if (group == null) return;
+            foreach (var m in group)
+            {
+                if (m == null) continue;
+                if (m is AxeLumberjack a) a.OnDefeated -= HandleEnemyDefeated;
+                else if (m is TorchLogger t) t.OnDefeated -= HandleEnemyDefeated;
+                else if (m is ChainsawLogger c) c.OnDefeated -= HandleEnemyDefeated;
+            }
+        }
+
+        private static bool AreAllExtraDefeated(MonoBehaviour[] group)
+        {
+            if (group == null || group.Length == 0) return true;
+            foreach (var m in group)
+            {
+                if (m == null) continue;
+                if (m is AxeLumberjack a && !a.IsDefeated) return false;
+                if (m is TorchLogger t && !t.IsDefeated) return false;
+                if (m is ChainsawLogger c && !c.IsDefeated) return false;
             }
             return true;
         }

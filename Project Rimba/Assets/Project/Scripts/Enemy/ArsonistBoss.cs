@@ -105,6 +105,7 @@ namespace ProjectRimba.Enemy
         private Coroutine _hitFlashRoutine;
         private Coroutine _victoryRoutine;
         private bool _hasPlayedIntroDialogue;
+        private bool _phaseNotchesBuilt;
         private Sprite _runtimeBossPortrait;
         private GameObject _jetRig;
         private Transform _jetMainTransform;
@@ -605,6 +606,7 @@ namespace ProjectRimba.Enemy
             BgmManager.StopBossThemeToChase();
             if (entryGate != null) entryGate.SetActive(true);
             if (bossHudRoot != null) bossHudRoot.SetActive(true);
+            EnsureBossPhaseNotches();
             SyncBossHpBar();
             OnEncounterStarted?.Invoke();
             SetBossRainActive(true);
@@ -731,7 +733,7 @@ namespace ProjectRimba.Enemy
             if (_attacksSinceReload >= 3)
             {
                 _attacksSinceReload = 0;
-                float reloadDur = _phase >= 3 ? 2.2f : (_phase == 2 ? 1.7f : 1.8f);
+                float reloadDur = _phase >= 3 ? 1.85f : (_phase == 2 ? 1.65f : 1.80f);
                 EnterReloadCan(reloadDur);
                 return;
             }
@@ -740,15 +742,49 @@ namespace ProjectRimba.Enemy
             _attacksSinceReload++;
             int pat = _attackPatternIndex++;
 
+            float distX = playerTransform != null ? Mathf.Abs(playerTransform.position.x - transform.position.x) : 0f;
+            float dy = playerTransform != null ? (playerTransform.position.y - transform.position.y) : 0f;
+
+            if (dy > 2.2f && distX < 9.5f)
+            {
+                if (_phase >= 2)
+                {
+                    StartUpwardJetAttack(durationTelegraph: _phase >= 3 ? 0.42f : 0.48f, spawnFallingEmbers: true);
+                }
+                else
+                {
+                    StartBombAttack(isTripleVolley: false, durationTelegraph: 0.56f);
+                }
+                return;
+            }
+
+            if (distX > 10.5f)
+            {
+                if (pat % 2 == 0)
+                {
+                    StartBombAttack(
+                        isTripleVolley: _phase >= 3,
+                        durationTelegraph: _phase >= 3 ? 0.45f : (_phase == 2 ? 0.50f : 0.56f));
+                }
+                else
+                {
+                    _chainUpwardAfterJet = _phase >= 3;
+                    StartJetAttack(
+                        isWalkSweep: true,
+                        durationTelegraph: _phase >= 3 ? 0.46f : 0.54f);
+                }
+                return;
+            }
+
             if (_phase == 1)
             {
                 if (pat % 2 == 0)
                 {
-                    StartJetAttack(isWalkSweep: false, durationTelegraph: 0.65f);
+                    StartJetAttack(isWalkSweep: false, durationTelegraph: 0.62f);
                 }
                 else
                 {
-                    StartBombAttack(isTripleVolley: false, durationTelegraph: 0.58f);
+                    StartBombAttack(isTripleVolley: false, durationTelegraph: 0.56f);
                 }
                 return;
             }
@@ -758,15 +794,15 @@ namespace ProjectRimba.Enemy
                 int slot = pat % 3;
                 if (slot == 0)
                 {
-                    StartJetAttack(isWalkSweep: true, durationTelegraph: 0.55f);
+                    StartJetAttack(isWalkSweep: true, durationTelegraph: 0.50f);
                 }
                 else if (slot == 1)
                 {
-                    StartBombAttack(isTripleVolley: false, durationTelegraph: 0.52f);
+                    StartBombAttack(isTripleVolley: false, durationTelegraph: 0.48f);
                 }
                 else
                 {
-                    StartUpwardJetAttack(durationTelegraph: 0.50f, spawnFallingEmbers: true);
+                    StartUpwardJetAttack(durationTelegraph: 0.46f, spawnFallingEmbers: true);
                 }
                 return;
             }
@@ -776,15 +812,15 @@ namespace ProjectRimba.Enemy
             if (p3Slot == 0)
             {
                 _chainUpwardAfterJet = true;
-                StartJetAttack(isWalkSweep: true, durationTelegraph: 0.48f);
+                StartJetAttack(isWalkSweep: true, durationTelegraph: 0.44f);
             }
             else if (p3Slot == 1)
             {
-                StartBombAttack(isTripleVolley: true, durationTelegraph: 0.48f);
+                StartBombAttack(isTripleVolley: true, durationTelegraph: 0.44f);
             }
             else
             {
-                StartJetAttack(isWalkSweep: false, durationTelegraph: 0.46f);
+                StartJetAttack(isWalkSweep: false, durationTelegraph: 0.42f);
             }
         }
 
@@ -1555,11 +1591,43 @@ namespace ProjectRimba.Enemy
             _hitFlashRoutine = null;
         }
 
+        private void EnsureBossPhaseNotches()
+        {
+            if (_phaseNotchesBuilt || bossHpFillImage == null || bossHpFillImage.transform.parent == null) return;
+            _phaseNotchesBuilt = true;
+            Transform barParent = bossHpFillImage.transform.parent;
+            float[] thresholds = { 0.35f, 0.70f };
+            for (int i = 0; i < thresholds.Length; i++)
+            {
+                var nGo = new GameObject($"PhaseNotch_{Mathf.RoundToInt(thresholds[i] * 100f)}");
+                nGo.transform.SetParent(barParent, false);
+                var rt = nGo.AddComponent<RectTransform>();
+                rt.anchorMin = new Vector2(thresholds[i], 0f);
+                rt.anchorMax = new Vector2(thresholds[i], 1f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = new Vector2(4f, 6f);
+                rt.anchoredPosition = Vector2.zero;
+                var img = nGo.AddComponent<Image>();
+                img.color = new Color(1f, 0.90f, 0.62f, 0.92f);
+                img.raycastTarget = false;
+                nGo.transform.SetAsLastSibling();
+            }
+        }
+
         private void SyncBossHpBar()
         {
             if (bossHpFillImage != null)
             {
                 bossHpFillImage.fillAmount = Mathf.Clamp01(_currentHp / Mathf.Max(1f, maxHp));
+                bossHpFillImage.color = _phase >= 3
+                    ? new Color(1.00f, 0.22f, 0.12f, 1f)
+                    : (_phase == 2 ? new Color(1.00f, 0.50f, 0.12f, 1f) : new Color(0.92f, 0.32f, 0.16f, 1f));
+            }
+            if (bossNameText != null)
+            {
+                bossNameText.text = _phase >= 3
+                    ? "MANDOR KALENG API  •  FASE III: OVERHEAT"
+                    : (_phase == 2 ? "MANDOR KALENG API  •  FASE II" : "MANDOR KALENG API  •  FASE I");
             }
             OnHealthChanged?.Invoke(_currentHp, maxHp);
         }

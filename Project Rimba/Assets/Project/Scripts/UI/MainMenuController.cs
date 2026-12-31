@@ -44,8 +44,10 @@ namespace ProjectRimba.UI
         private float _parallaxOffset;
         private bool _isLoading;
         private Text _settingsMusicText;
+        private Text _settingsSfxText;
         private Text _settingsControlsHudText;
         private Text _settingsDifficultyText;
+        private Text _stageHistoryText;
         private GameObject _difficultyModalRoot;
         private readonly Button[] _difficultyButtons = new Button[3];
 
@@ -99,7 +101,9 @@ namespace ProjectRimba.UI
 
             _settingsMusicText = settingsMusicButton != null ? settingsMusicButton.GetComponentInChildren<Text>(true) : null;
             _settingsControlsHudText = settingsControlsHudButton != null ? settingsControlsHudButton.GetComponentInChildren<Text>(true) : null;
+            CreateSettingsSfxButton();
             CreateSettingsDifficultyButton();
+            CreateStageSelectHistoryBoard();
             CreateDifficultyModal();
             RefreshSettingsLabels();
 
@@ -109,6 +113,85 @@ namespace ProjectRimba.UI
             if (controlsPanel != null) controlsPanel.SetActive(false);
             if (_difficultyModalRoot != null) _difficultyModalRoot.SetActive(false);
             CreateLobbyAmbientParticles();
+        }
+
+        private void CreateSettingsSfxButton()
+        {
+            if (settingsPanel == null || settingsMusicButton == null) return;
+            var cloneGo = Instantiate(settingsMusicButton.gameObject, settingsMusicButton.transform.parent);
+            cloneGo.name = "Settings_SfxVolumeButton";
+            var btn = cloneGo.GetComponent<Button>();
+            if (btn != null)
+            {
+                btn.onClick.RemoveAllListeners();
+                btn.onClick.AddListener(CycleSfxSetting);
+            }
+            _settingsSfxText = cloneGo.GetComponentInChildren<Text>(true);
+            var layout = settingsMusicButton.transform.parent.GetComponent<LayoutGroup>();
+            if (layout != null)
+            {
+                cloneGo.transform.SetSiblingIndex(settingsMusicButton.transform.GetSiblingIndex() + 1);
+            }
+        }
+
+        private void CreateStageSelectHistoryBoard()
+        {
+            if (stageSelectPanel == null) return;
+            Font fontReg = Resources.Load<Font>("UI/Silkscreen-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Sprite plaqueSprite = Resources.Load<Sprite>("UI/ui_panel_plaque");
+
+            var boardGo = new GameObject("StageSelect_RankHistory");
+            boardGo.transform.SetParent(stageSelectPanel.transform, false);
+            var rt = boardGo.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0f);
+            rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = new Vector2(0f, 18f);
+            rt.sizeDelta = new Vector2(680f, 118f);
+
+            var bg = boardGo.AddComponent<Image>();
+            if (plaqueSprite != null)
+            {
+                bg.sprite = plaqueSprite;
+                bg.type = Image.Type.Sliced;
+            }
+            bg.color = new Color(0.18f, 0.14f, 0.10f, 0.90f);
+            bg.raycastTarget = false;
+
+            var txtGo = new GameObject("BoardText");
+            txtGo.transform.SetParent(boardGo.transform, false);
+            var trt = txtGo.AddComponent<RectTransform>();
+            trt.anchorMin = Vector2.zero;
+            trt.anchorMax = Vector2.one;
+            trt.offsetMin = new Vector2(16f, 8f);
+            trt.offsetMax = new Vector2(-16f, -8f);
+            _stageHistoryText = txtGo.AddComponent<Text>();
+            _stageHistoryText.font = fontReg;
+            _stageHistoryText.fontSize = 13;
+            _stageHistoryText.lineSpacing = 1.25f;
+            _stageHistoryText.alignment = TextAnchor.MiddleCenter;
+            _stageHistoryText.color = new Color(1f, 0.92f, 0.74f, 1f);
+            _stageHistoryText.raycastTarget = false;
+            RefreshStageSelectHistoryBoard();
+        }
+
+        private void RefreshStageSelectHistoryBoard()
+        {
+            if (_stageHistoryText == null) return;
+            string s1 = FormatBestLine("1-1", "Stage_1_1");
+            string s2 = FormatBestLine("1-2", "Stage_1_2");
+            string s3 = FormatBestLine("1-3", "Stage_1_3_Boss");
+            _stageHistoryText.text = $"REKOR EXPO TERBAIK\n{s1}\n{s2}\n{s3}";
+        }
+
+        private static string FormatBestLine(string label, string sceneName)
+        {
+            var list = StyleTracker.LoadRankHistory(sceneName);
+            if (list.Count == 0) return $"{label}: BELUM ADA REKOR";
+            var e = list[0];
+            int mins = (int)(e.ElapsedSeconds / 60f);
+            int secs = (int)(e.ElapsedSeconds % 60f);
+            return $"{label}: [{e.Rank}]  {mins:00}:{secs:00}  •  {e.Score}  •  {e.Difficulty}";
         }
 
         private void CreateSettingsDifficultyButton()
@@ -572,6 +655,7 @@ namespace ProjectRimba.UI
         public void OpenStageSelect()
         {
             GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
+            RefreshStageSelectHistoryBoard();
             if (mainButtonsRoot != null) mainButtonsRoot.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(false);
             if (controlsPanel != null) controlsPanel.SetActive(false);
@@ -620,7 +704,14 @@ namespace ProjectRimba.UI
 
         public void ToggleMusicSetting()
         {
-            BgmManager.ToggleMusic();
+            BgmManager.CycleMusicVolume();
+            RefreshSettingsLabels();
+            GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
+        }
+
+        public void CycleSfxSetting()
+        {
+            GameJuice.CycleSfxVolume();
             RefreshSettingsLabels();
             GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
         }
@@ -641,9 +732,9 @@ namespace ProjectRimba.UI
 
         private void RefreshSettingsLabels()
         {
-            bool musicOn = BgmManager.IsMusicEnabled;
             bool controlsOn = PlayerPrefs.GetInt(StageFlowManager.ShowControlsPrefKey, 1) == 1;
-            if (_settingsMusicText != null) _settingsMusicText.text = musicOn ? "MUSIK: ON" : "MUSIK: OFF";
+            if (_settingsMusicText != null) _settingsMusicText.text = $"MUSIK: {Mathf.RoundToInt(BgmManager.MusicVolume * 100f)}%";
+            if (_settingsSfxText != null) _settingsSfxText.text = $"SFX: {Mathf.RoundToInt(GameJuice.SfxVolume * 100f)}%";
             if (_settingsControlsHudText != null) _settingsControlsHudText.text = controlsOn ? "INFO KONTROL: ON" : "INFO KONTROL: OFF";
             if (_settingsDifficultyText != null) _settingsDifficultyText.text = $"KESULITAN: {GameDifficulty.DisplayName}";
         }

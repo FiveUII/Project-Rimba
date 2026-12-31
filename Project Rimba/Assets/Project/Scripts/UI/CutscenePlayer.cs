@@ -162,7 +162,7 @@ namespace ProjectRimba.UI
                 new CutsceneSlide(
                     "Cutscenes/cutscene_open_04_vow",
                     "BALAS DENDAM RIMBA",
-                    "AMARA MEMBARA DI MATANYA. SAATNYA MEMBEBASKAN MEREKA DAN MENGHENTIKAN PEMBALAK ITU!",
+                    "API AMARAH MEMBARA DI MATANYA.",
                     6.0f,
                     fxMood: CutsceneFxMood.FieryVow),
             };
@@ -177,7 +177,7 @@ namespace ProjectRimba.UI
                 new CutsceneSlide(
                     "Cutscenes/cutscene_mid_1to2_arson",
                     "PEMBALAKAN MENJADI PEMBAKARAN",
-                    "PARA PEMBALAK MULAI MENYULUT API KE BEKAS TEBANGAN — RIMBA TEKKA BERUBAH MENJADI LAUTAN BARA!",
+                    "PARA PEMBALAK MULAI MEMBAKAR HUTAN!",
                     6.5f,
                     fxMood: CutsceneFxMood.ArsonFire),
             };
@@ -192,7 +192,7 @@ namespace ProjectRimba.UI
                 new CutsceneSlide(
                     "Cutscenes/cutscene_mid_2to3_wildfire",
                     "KEBAKARAN HUTAN MELUAS!",
-                    "DINDING API RAKSASA MENGEJAR DARI BELAKANG! HANYA ADA SATU JALAN: LARI DAN HADAPI DALANGNYA!",
+                    "KEBAKARAN MELUAS DAN MULAI MENGEJAR! LARI DAN HADAPI DALANGNYA!",
                     6.5f,
                     fxMood: CutsceneFxMood.WildfireChase),
             };
@@ -207,19 +207,13 @@ namespace ProjectRimba.UI
                 new CutsceneSlide(
                     "Cutscenes/cutscene_end_01_rain",
                     "API TELAH PADAM",
-                    "HUJAN MONSUN AKHIRNYA TURUN, MEMADAMKAN SISA BARA DI KAMP PEMBALAKAN.",
-                    6.0f,
-                    fxMood: CutsceneFxMood.MonsoonRain),
-                new CutsceneSlide(
-                    "Cutscenes/cutscene_end_02_reunion",
-                    "RIMBA TEKKA BERTUNAS",
-                    "BERSAMA ULAR PITON DAN BURUNG ENGGANG, HUTAN TEKKA KEMBALI BERNAPAS.",
+                    "HUJAN AKHIRNYA TURUN, MEMADAMKAN API DI SEKITAR.",
                     6.0f,
                     fxMood: CutsceneFxMood.MonsoonRain),
                 new CutsceneSlide(
                     "Cutscenes/cutscene_end_03_mine_teaser",
                     "BERSAMBUNG — LATAR 2: TAMBANG",
-                    "NAMUN DI BALIK PEGUNUNGAN TEKKA, DERU MESIN TAMBANG BARU MULAI MENGERUK TANAH...",
+                    "NAMUN DI BALIK PEGUNUNGAN TEKKA, SUARA MESIN TAMBANG MEMECAH KEHENINGAN...",
                     6.5f,
                     dropMusicPitch: true,
                     fxMood: CutsceneFxMood.MineTeaser),

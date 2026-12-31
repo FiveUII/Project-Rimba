@@ -54,11 +54,14 @@ namespace ProjectRimba.Systems
         private bool _transitionSequenceRunning;
         private Text _pauseToggleControlsText;
         private Text _pauseToggleMusicText;
+        private Text _pauseSfxText;
         private Text _pauseDifficultyText;
         private GameObject _rankStampRoot;
         private Image _rankStampBg;
         private Text _rankStampLetter;
         private Coroutine _rankStampRoutine;
+        private GameObject _resultHistoryRoot;
+        private Text _resultHistoryText;
 
         private void Awake()
         {
@@ -93,6 +96,157 @@ namespace ProjectRimba.Systems
                 PendingStageWalkIn = false;
                 StartCoroutine(WalkInEntranceRoutine());
             }
+            StartCoroutine(ShowStageIntroBannerRoutine());
+        }
+
+        private IEnumerator ShowStageIntroBannerRoutine()
+        {
+            string sceneName = SceneManager.GetActiveScene().name;
+            string tag, place, goal;
+            switch (sceneName)
+            {
+                case "Stage_0_Tutorial":
+                    tag = "TUTORIAL";
+                    place = "TEPI RIMBA TEKKA";
+                    goal = "TUJUAN: KUASAI GERAKAN, TARIK PITON & JATUH-SERANG";
+                    break;
+                case "Stage_1_1":
+                    tag = "STAGE 1-1";
+                    place = "KAMP PEMBALAKAN TEKKA";
+                    goal = "TUJUAN: SELAMATKAN PITON & TEMBUS SERGAPAN PUNCAK";
+                    break;
+                case "Stage_1_2":
+                    tag = "STAGE 1-2";
+                    place = "HUTAN TERBAKAR & MENARA";
+                    goal = "TUJUAN: NAIK KE MENARA & BEBASKAN BURUNG ENGGANG";
+                    break;
+                case "Stage_1_3_Boss":
+                    tag = "STAGE 1-3  •  FINAL";
+                    place = "KARHUTLA — GUDANG MANDOR";
+                    goal = "TUJUAN: LARI DARI API & KALAHKAN MANDOR KALENG API";
+                    break;
+                default:
+                    yield break;
+            }
+
+            Canvas canvas = resultPanel != null ? resultPanel.GetComponentInParent<Canvas>() : Object.FindAnyObjectByType<Canvas>();
+            if (canvas == null) yield break;
+
+            Font fontBold = Resources.Load<Font>("UI/Silkscreen-Bold") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font fontReg = Resources.Load<Font>("UI/Silkscreen-Regular") ?? fontBold;
+            Sprite plaqueSprite = Resources.Load<Sprite>("UI/ui_panel_plaque");
+
+            var rootGo = new GameObject("StageIntro_Banner");
+            rootGo.transform.SetParent(canvas.transform, false);
+            var rt = rootGo.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 1f);
+            rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -26f);
+            rt.sizeDelta = new Vector2(680f, 108f);
+
+            var cg = rootGo.AddComponent<CanvasGroup>();
+            cg.alpha = 0f;
+            cg.blocksRaycasts = false;
+            cg.interactable = false;
+
+            var bg = rootGo.AddComponent<Image>();
+            if (plaqueSprite != null)
+            {
+                bg.sprite = plaqueSprite;
+                bg.type = Image.Type.Sliced;
+            }
+            bg.color = new Color(0.20f, 0.14f, 0.10f, 0.88f);
+            bg.raycastTarget = false;
+
+            var tagGo = new GameObject("StageTag");
+            tagGo.transform.SetParent(rootGo.transform, false);
+            var tagRt = tagGo.AddComponent<RectTransform>();
+            tagRt.anchorMin = new Vector2(0.5f, 1f);
+            tagRt.anchorMax = new Vector2(0.5f, 1f);
+            tagRt.pivot = new Vector2(0.5f, 1f);
+            tagRt.anchoredPosition = new Vector2(0f, -10f);
+            tagRt.sizeDelta = new Vector2(640f, 20f);
+            var tagTxt = tagGo.AddComponent<Text>();
+            tagTxt.font = fontBold;
+            tagTxt.fontSize = 14;
+            tagTxt.alignment = TextAnchor.MiddleCenter;
+            tagTxt.color = new Color(1f, 0.72f, 0.28f, 1f);
+            tagTxt.text = tag;
+            tagTxt.raycastTarget = false;
+
+            var placeGo = new GameObject("StagePlace");
+            placeGo.transform.SetParent(rootGo.transform, false);
+            var placeRt = placeGo.AddComponent<RectTransform>();
+            placeRt.anchorMin = new Vector2(0.5f, 0.5f);
+            placeRt.anchorMax = new Vector2(0.5f, 0.5f);
+            placeRt.pivot = new Vector2(0.5f, 0.5f);
+            placeRt.anchoredPosition = new Vector2(0f, 4f);
+            placeRt.sizeDelta = new Vector2(640f, 34f);
+            var placeTxt = placeGo.AddComponent<Text>();
+            placeTxt.font = fontBold;
+            placeTxt.fontSize = 24;
+            placeTxt.alignment = TextAnchor.MiddleCenter;
+            placeTxt.color = new Color(1f, 0.93f, 0.76f, 1f);
+            placeTxt.text = place;
+            placeTxt.raycastTarget = false;
+            var sh = placeGo.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            sh.effectDistance = new Vector2(2f, -2f);
+
+            var lineGo = new GameObject("AccentLine");
+            lineGo.transform.SetParent(rootGo.transform, false);
+            var lineRt = lineGo.AddComponent<RectTransform>();
+            lineRt.anchorMin = new Vector2(0.5f, 0.5f);
+            lineRt.anchorMax = new Vector2(0.5f, 0.5f);
+            lineRt.pivot = new Vector2(0.5f, 0.5f);
+            lineRt.anchoredPosition = new Vector2(0f, -18f);
+            lineRt.sizeDelta = new Vector2(420f, 2f);
+            var lineImg = lineGo.AddComponent<Image>();
+            lineImg.color = new Color(1f, 0.78f, 0.36f, 0.65f);
+            lineImg.raycastTarget = false;
+
+            var goalGo = new GameObject("StageGoal");
+            goalGo.transform.SetParent(rootGo.transform, false);
+            var goalRt = goalGo.AddComponent<RectTransform>();
+            goalRt.anchorMin = new Vector2(0.5f, 0f);
+            goalRt.anchorMax = new Vector2(0.5f, 0f);
+            goalRt.pivot = new Vector2(0.5f, 0f);
+            goalRt.anchoredPosition = new Vector2(0f, 12f);
+            goalRt.sizeDelta = new Vector2(640f, 22f);
+            var goalTxt = goalGo.AddComponent<Text>();
+            goalTxt.font = fontReg;
+            goalTxt.fontSize = 13;
+            goalTxt.alignment = TextAnchor.MiddleCenter;
+            goalTxt.color = new Color(0.88f, 0.86f, 0.76f, 0.96f);
+            goalTxt.text = goal;
+            goalTxt.raycastTarget = false;
+
+            yield return new WaitForSecondsRealtime(0.25f);
+            float t = 0f;
+            while (t < 0.35f)
+            {
+                if (!IsPaused && !ProjectRimba.UI.CutscenePlayer.IsPlaying) t += Time.unscaledDeltaTime;
+                cg.alpha = Mathf.Clamp01(t / 0.35f);
+                yield return null;
+            }
+            cg.alpha = 1f;
+
+            float hold = 0f;
+            while (hold < 2.5f)
+            {
+                if (!IsPaused && !ProjectRimba.UI.CutscenePlayer.IsPlaying) hold += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            float fadeOut = 0f;
+            while (fadeOut < 0.55f)
+            {
+                if (!IsPaused) fadeOut += Time.unscaledDeltaTime;
+                cg.alpha = 1f - Mathf.Clamp01(fadeOut / 0.55f);
+                yield return null;
+            }
+            Destroy(rootGo);
         }
 
         private void OnEnable()
@@ -179,11 +333,13 @@ namespace ProjectRimba.Systems
             if (pausePanel != null)
             {
                 EnsurePauseDifficultyLabel();
+                EnsurePauseSfxButton();
                 if (_pauseDifficultyText != null)
                 {
                     _pauseDifficultyText.text = $"KESULITAN: {GameDifficulty.DisplayName}";
                     _pauseDifficultyText.color = GameDifficulty.BadgeColor;
                 }
+                UpdateSfxButtonLabel();
                 pausePanel.transform.SetAsLastSibling();
                 pausePanel.SetActive(true);
             }
@@ -267,16 +423,51 @@ namespace ProjectRimba.Systems
 
         public void ToggleMusic()
         {
-            bool enabled = BgmManager.ToggleMusic();
-            UpdateMusicButtonLabel(enabled);
+            BgmManager.CycleMusicVolume();
+            UpdateMusicButtonLabel(BgmManager.IsMusicEnabled);
             GameJuice.Play(SfxId.UiClick, 0.65f, 0.02f);
         }
 
-        private void UpdateMusicButtonLabel(bool enabled)
+        private void UpdateMusicButtonLabel(bool _)
         {
             if (_pauseToggleMusicText != null)
             {
-                _pauseToggleMusicText.text = enabled ? "MUSIK: ON" : "MUSIK: OFF";
+                _pauseToggleMusicText.text = $"MUSIK: {Mathf.RoundToInt(BgmManager.MusicVolume * 100f)}%";
+            }
+        }
+
+        private void EnsurePauseSfxButton()
+        {
+            if (_pauseSfxText != null || pauseToggleMusicButton == null) return;
+            var cloneGo = Instantiate(pauseToggleMusicButton.gameObject, pauseToggleMusicButton.transform.parent);
+            cloneGo.name = "Pause_SfxVolumeButton";
+            var btn = cloneGo.GetComponent<Button>();
+            if (btn != null)
+            {
+                btn.onClick.RemoveAllListeners();
+                btn.onClick.AddListener(CycleSfxVolume);
+            }
+            _pauseSfxText = cloneGo.GetComponentInChildren<Text>(true);
+            var layout = pauseToggleMusicButton.transform.parent.GetComponent<LayoutGroup>();
+            if (layout != null)
+            {
+                cloneGo.transform.SetSiblingIndex(pauseToggleMusicButton.transform.GetSiblingIndex() + 1);
+            }
+            UpdateSfxButtonLabel();
+        }
+
+        public void CycleSfxVolume()
+        {
+            GameJuice.CycleSfxVolume();
+            UpdateSfxButtonLabel();
+            GameJuice.Play(SfxId.UiClick, 0.65f, 0.02f);
+        }
+
+        private void UpdateSfxButtonLabel()
+        {
+            if (_pauseSfxText != null)
+            {
+                _pauseSfxText.text = $"SFX: {Mathf.RoundToInt(GameJuice.SfxVolume * 100f)}%";
             }
         }
 
@@ -463,6 +654,7 @@ namespace ProjectRimba.Systems
             if (resultPanel != null)
             {
                 EnsureRankStampUi();
+                EnsureResultHistoryUi();
                 resultPanel.transform.SetAsLastSibling();
                 resultPanel.SetActive(true);
             }
@@ -470,9 +662,11 @@ namespace ProjectRimba.Systems
             {
                 int curHp = playerHealth != null ? playerHealth.CurrentSegments : 5;
                 int maxHp = playerHealth != null ? playerHealth.MaxSegments : 5;
-                StageRankResult res = StyleTracker.EvaluateStageResult(SceneManager.GetActiveScene().name, curHp, maxHp);
+                string sceneName = SceneManager.GetActiveScene().name;
+                StageRankResult res = StyleTracker.EvaluateStageResult(sceneName, curHp, maxHp);
                 if (_stageCleared && !res.SkipRank)
                 {
+                    int newIdx = StyleTracker.RecordStageClearHistory(sceneName, res);
                     _rankStampRoot.SetActive(true);
                     Color tierCol = StyleTracker.GetRankColor(res.Rank);
                     if (_rankStampLetter != null)
@@ -486,10 +680,17 @@ namespace ProjectRimba.Systems
                     }
                     if (_rankStampRoutine != null) StopCoroutine(_rankStampRoutine);
                     _rankStampRoutine = StartCoroutine(AnimateRankStampRoutine(res.Rank));
+
+                    if (_resultHistoryRoot != null && _resultHistoryText != null)
+                    {
+                        _resultHistoryRoot.SetActive(true);
+                        _resultHistoryText.text = "RIWAYAT RANK STAGE\n" + StyleTracker.FormatRankHistory(sceneName, newIdx, 5);
+                    }
                 }
                 else
                 {
                     _rankStampRoot.SetActive(false);
+                    if (_resultHistoryRoot != null) _resultHistoryRoot.SetActive(false);
                 }
             }
             if (retryButton != null && EventSystem.current != null)
@@ -547,6 +748,47 @@ namespace ProjectRimba.Systems
             }
 
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        private void EnsureResultHistoryUi()
+        {
+            if (_resultHistoryRoot != null || resultPanel == null) return;
+            Font fontReg = Resources.Load<Font>("UI/Silkscreen-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Sprite plaqueSprite = Resources.Load<Sprite>("UI/ui_panel_plaque");
+
+            _resultHistoryRoot = new GameObject("Result_RankHistory");
+            _resultHistoryRoot.transform.SetParent(resultPanel.transform, false);
+            var rt = _resultHistoryRoot.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0f);
+            rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = new Vector2(0f, 18f);
+            rt.sizeDelta = new Vector2(560f, 128f);
+
+            var bg = _resultHistoryRoot.AddComponent<Image>();
+            if (plaqueSprite != null)
+            {
+                bg.sprite = plaqueSprite;
+                bg.type = Image.Type.Sliced;
+            }
+            bg.color = new Color(0.18f, 0.14f, 0.10f, 0.92f);
+            bg.raycastTarget = false;
+
+            var txtGo = new GameObject("HistoryText");
+            txtGo.transform.SetParent(_resultHistoryRoot.transform, false);
+            var trt = txtGo.AddComponent<RectTransform>();
+            trt.anchorMin = Vector2.zero;
+            trt.anchorMax = Vector2.one;
+            trt.offsetMin = new Vector2(16f, 8f);
+            trt.offsetMax = new Vector2(-16f, -8f);
+            _resultHistoryText = txtGo.AddComponent<Text>();
+            _resultHistoryText.font = fontReg;
+            _resultHistoryText.fontSize = 14;
+            _resultHistoryText.lineSpacing = 1.25f;
+            _resultHistoryText.alignment = TextAnchor.MiddleCenter;
+            _resultHistoryText.color = new Color(1f, 0.92f, 0.74f, 1f);
+            _resultHistoryText.raycastTarget = false;
+            _resultHistoryRoot.SetActive(false);
         }
 
         private void EnsureRankStampUi()

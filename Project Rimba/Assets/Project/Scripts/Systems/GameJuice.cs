@@ -179,8 +179,43 @@ namespace ProjectRimba.Systems
             BuildAllClips();
         }
 
+        public const string SfxVolumePrefKey = "ProjectRimba_SfxVolume";
+        private static float _sfxVolume = -1f;
+
+        public static float SfxVolume
+        {
+            get
+            {
+                if (_sfxVolume < 0f)
+                {
+                    _sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxVolumePrefKey, 1f));
+                }
+                return _sfxVolume;
+            }
+        }
+
+        public static void SetSfxVolume(float volume)
+        {
+            _sfxVolume = Mathf.Clamp01(volume);
+            PlayerPrefs.SetFloat(SfxVolumePrefKey, _sfxVolume);
+            PlayerPrefs.Save();
+        }
+
+        public static float CycleSfxVolume()
+        {
+            float cur = SfxVolume;
+            float next = cur > 0.85f ? 0.75f
+                       : (cur > 0.60f ? 0.50f
+                       : (cur > 0.35f ? 0.25f
+                       : (cur > 0.10f ? 0.0f : 1.0f)));
+            SetSfxVolume(next);
+            return next;
+        }
+
         public static void Play(SfxId id, float volume = 0.65f, float pitchJitter = 0.08f)
         {
+            float master = SfxVolume;
+            if (master <= 0.001f) return;
             var inst = EnsureInstance();
             if (inst == null || inst._audioPool == null || inst._audioPool.Length == 0) return;
             if (!inst._clips.TryGetValue(id, out var variants) || variants == null || variants.Length == 0) return;
@@ -203,7 +238,7 @@ namespace ProjectRimba.Systems
             AudioSource src = inst._audioPool[inst._audioPoolIndex];
             inst._audioPoolIndex = (inst._audioPoolIndex + 1) % inst._audioPool.Length;
             src.pitch = pitchJitter > 0f ? 1f + UnityEngine.Random.Range(-pitchJitter, pitchJitter) : 1f;
-            src.PlayOneShot(clip, Mathf.Clamp01(volume));
+            src.PlayOneShot(clip, Mathf.Clamp01(volume * master));
         }
 
         public static int GetLoadedVariantCount(SfxId id)

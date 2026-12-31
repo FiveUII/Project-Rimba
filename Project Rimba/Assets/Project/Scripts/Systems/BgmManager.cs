@@ -12,9 +12,42 @@ namespace ProjectRimba.Systems
     public class BgmManager : MonoBehaviour
     {
         public const string MusicPrefKey = "ProjectRimba_MusicEnabled";
+        public const string MusicVolumePrefKey = "ProjectRimba_MusicVolume";
         private const string BgmResourcePrefix = "Audio/BGM/";
 
         public static event Action<bool> OnMusicEnabledChanged;
+        private static float _musicVolume = -1f;
+
+        public static float MusicVolume
+        {
+            get
+            {
+                if (_musicVolume < 0f)
+                {
+                    float fallback = PlayerPrefs.GetInt(MusicPrefKey, 1) == 1 ? 1f : 0f;
+                    _musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumePrefKey, fallback));
+                }
+                return _musicVolume;
+            }
+        }
+
+        public static void SetMusicVolume(float volume)
+        {
+            _musicVolume = Mathf.Clamp01(volume);
+            PlayerPrefs.SetFloat(MusicVolumePrefKey, _musicVolume);
+            SetMusicEnabled(_musicVolume > 0.01f);
+        }
+
+        public static float CycleMusicVolume()
+        {
+            float cur = MusicVolume;
+            float next = cur > 0.85f ? 0.75f
+                       : (cur > 0.60f ? 0.50f
+                       : (cur > 0.35f ? 0.25f
+                       : (cur > 0.10f ? 0.0f : 1.0f)));
+            SetMusicVolume(next);
+            return next;
+        }
 
         public static bool IsMusicEnabled
         {
@@ -50,6 +83,7 @@ namespace ProjectRimba.Systems
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void BootstrapOnLoad()
         {
+            _musicVolume = -1f;
             var inst = EnsureInstance();
             if (inst != null && string.IsNullOrEmpty(inst._currentClipKey))
             {
@@ -324,7 +358,7 @@ namespace ProjectRimba.Systems
             bool shouldDuck = TutorialZone.IsModalBlockingInput || ProjectRimba.UI.HudController.IsDialogueActive;
             _duckMultiplier = Mathf.MoveTowards(_duckMultiplier, shouldDuck ? 0.38f : 1.0f, dt * 4.5f);
 
-            float goalVol = (_musicEnabled && !_fadedOutForVictory) ? _targetVolume : 0f;
+            float goalVol = (_musicEnabled && !_fadedOutForVictory) ? _targetVolume * MusicVolume : 0f;
             _smoothedVolume = Mathf.MoveTowards(_smoothedVolume, goalVol, dt * (_fadedOutForVictory ? 0.45f : 1.2f));
             _currentPitch = Mathf.MoveTowards(_currentPitch, _targetPitch, dt * 0.45f);
 
