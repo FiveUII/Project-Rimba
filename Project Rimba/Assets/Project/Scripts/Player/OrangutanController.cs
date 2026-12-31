@@ -161,6 +161,55 @@ namespace ProjectRimba.Player
 
         private const float HealWalkSpeedMultiplier = 0.38f;
         private bool IsHealingActive => _adrenaline != null && _adrenaline.IsHealing;
+        public bool IsNetSnared => _netSnareTimer > 0f;
+        private float _netSnareTimer;
+        private SpriteRenderer _netOverlaySr;
+        private float _netOverlayShakePhase;
+
+        public void ApplyNetSnare(float duration)
+        {
+            if (_isDead || IsDashing || duration <= 0f) return;
+            if (IsGrappling) StopGrapple(false);
+            if (IsClimbing) StopClimbing();
+            _dashTimer = 0f;
+            _isAirDashing = false;
+            _attackBufferUntil = 0f;
+            _netSnareTimer = Mathf.Max(_netSnareTimer, duration);
+            EnsureNetOverlay();
+            if (_netOverlaySr != null)
+            {
+                _netOverlaySr.enabled = true;
+                _netOverlaySr.transform.localScale = new Vector3(1.25f, 1.25f, 1f);
+            }
+            if (_rb != null) _rb.linearVelocity = new Vector2(_rb.linearVelocity.x * 0.25f, _rb.linearVelocity.y);
+            GameJuice.Play(SfxId.OuGrapple, 0.80f, 0.05f);
+            GameJuice.Burst(transform.position + Vector3.up * 0.35f, new Color(0.85f, 0.72f, 0.48f, 1f), 10, 4.8f, 0.16f);
+        }
+
+        private void EnsureNetOverlay()
+        {
+            if (_netOverlaySr != null) return;
+            Sprite sp = Resources.Load<Sprite>("Sprites/orangutan_net_overlay");
+            var go = new GameObject("NetSnareOverlay");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3(0f, 0.15f, 0f);
+            _netOverlaySr = go.AddComponent<SpriteRenderer>();
+            _netOverlaySr.sprite = sp;
+            _netOverlaySr.sortingOrder = 16;
+            _netOverlaySr.enabled = false;
+        }
+
+        private void ClearNetSnare(bool rippedEarly)
+        {
+            _netSnareTimer = 0f;
+            if (_netOverlaySr != null) _netOverlaySr.enabled = false;
+            if (rippedEarly)
+            {
+                GameJuice.Play(SfxId.EnvWoodBreak, 0.55f, 0.04f);
+                GameJuice.Burst(transform.position + Vector3.up * 0.4f, new Color(0.85f, 0.72f, 0.48f, 1f), 12, 5.8f, 0.16f);
+                StyleTracker.RecordStyle("ROBEK JARING!", 100, "escape", transform.position + Vector3.up * 1.4f);
+            }
+        }
 
         private Rigidbody2D _rb;
         private DistanceJoint2D _grappleJoint;
@@ -251,6 +300,7 @@ namespace ProjectRimba.Player
         public void SetDeadState()
         {
             _isDead = true;
+            ClearNetSnare(false);
             if (IsGrappling) StopGrapple(false);
             if (IsClimbing) StopClimbing();
             _dashTimer = 0f;
@@ -274,6 +324,7 @@ namespace ProjectRimba.Player
         public void ReviveAt(Vector2 pos)
         {
             _isDead = false;
+            ClearNetSnare(false);
             ResetMovementState();
             _coyoteTicks = 0;
             _jumpBufferTicks = 0;
@@ -469,6 +520,33 @@ namespace ProjectRimba.Player
             {
                 _moveInput = 0f;
                 _verticalInput = 0f;
+                return;
+            }
+
+            if (_netSnareTimer > 0f)
+            {
+                _moveInput = 0f;
+                _verticalInput = 0f;
+                _netSnareTimer -= Time.deltaTime;
+                _netOverlayShakePhase += Time.deltaTime * 36f;
+                bool mashed = Keyboard.current.spaceKey.wasPressedThisFrame || Mouse.current.leftButton.wasPressedThisFrame;
+                if (mashed)
+                {
+                    _netSnareTimer -= 0.38f;
+                    if (_netOverlaySr != null) _netOverlaySr.transform.localScale = new Vector3(1.18f, 0.88f, 1f);
+                    GameJuice.Burst(transform.position + Vector3.up * 0.35f, new Color(0.85f, 0.72f, 0.48f, 1f), 5, 3.6f, 0.12f);
+                    if (_netSnareTimer <= 0f)
+                    {
+                        ClearNetSnare(true);
+                        return;
+                    }
+                }
+                if (_netOverlaySr != null)
+                {
+                    _netOverlaySr.transform.localPosition = new Vector3(Mathf.Sin(_netOverlayShakePhase) * 0.05f, 0.15f, 0f);
+                    _netOverlaySr.transform.localScale = Vector3.Lerp(_netOverlaySr.transform.localScale, Vector3.one, Time.deltaTime * 14f);
+                }
+                if (_netSnareTimer <= 0f) ClearNetSnare(false);
                 return;
             }
 
@@ -1136,6 +1214,7 @@ namespace ProjectRimba.Player
             if (col.TryGetComponent(out AxeLumberjack logger) && logger.IsDefeated) return false;
             if (col.TryGetComponent(out TorchLogger torch) && torch.IsDefeated) return false;
             if (col.TryGetComponent(out ChainsawLogger chain) && chain.IsDefeated) return false;
+            if (col.TryGetComponent(out NetTrapper trapper) && trapper.IsDefeated) return false;
             if (col.TryGetComponent(out ArsonistBoss boss) && boss.IsDefeated) return false;
             return col.TryGetComponent(out IDamageable _);
         }

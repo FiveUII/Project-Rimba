@@ -1,0 +1,44 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "command": "prompt",
+  "created": "2026-12-31T18:33:23.084Z",
+  "name": "net_trapper",
+  "class": "mob",
+  "finish": "hibit",
+  "facing": "left",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "0c4c37f457e7a6ff45d8e7c596b933507c6dac97f265cca7d29ee10e852dd65b",
+    "bytes": 2468
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "618a9b31b0b7584443d582c28f8e63513e6e7f90e07e543afa9e930a46212d50",
+    "bytes": 1307
+  },
+  "references": [
+    {
+      "role": "identity",
+      "ordinal": "FIRST",
+      "path": "../../Project Rimba/Assets/Project/Resources/Cutscenes/cutscene_open_03_invasion.png",
+      "sha256": "388c1c33318c2e5ad9e486a663c9954b1d6e4152e662fc035ee460368ba87bdd",
+      "bytes": 180046
+    },
+    {
+      "role": "style",
+      "ordinal": "SECOND",
+      "path": "../torch_logger-master/master_rgba.png",
+      "sha256": "bdfe5fc09ae9352c3153b1c6d60e467daf2762e006ba4bf30b03210c4a5eb261",
+      "bytes": 136284
+    }
+  ],
+  "media": null,
+  "takes": [],
+  "status": "ok",
+  "warnings": []
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "net_trapper",
+  "subject": "an Indonesian wildlife poacher net trapper mob holding a capture net, full body",
+  "identity": "wiry Indonesian jungle poacher with warm tan sawo-matang skin (#A86B4A), wide-brimmed dark olive canvas boonie/safari hat (#3E4B3A), faded olive-khaki utility vest (#6B724E) over dark slate long-sleeve shirt (#2E3538), rope coil and pouch on belt, dark maroon-brown cargo pants (#4E2A2A), tall black rubber jungle boots, holding a coarse woven tan-hemp wildlife capture net (#C4A46B, #8E6E3E) ready to throw forward in both hands with weighted wooden rim, no bright orange clothes",
+  "pose": null,
+  "recap": "Indonesian wildlife poacher net trapper mob holding a capture net, full body (wiry Indonesian jungle poacher with warm tan sawo-matang skin (#A86B4A), wide-brimmed dark olive canvas boonie/safari hat (#3E4B3A), faded olive-khaki utility vest (#6B724E) over dark slate long-sleeve shirt (#2E3538), rope coil and pouch on belt, dark maroon-brown cargo pants (#4E2A2A), tall black rubber jungle boots, holding a coarse woven tan-hemp wildlife capture net (#C4A46B, #8E6E3E) ready to throw forward in both hands with weighted wooden rim, no bright orange clothes)",
+  "facing": "left",
+  "facing_parts": null,
+  "view": null,
+  "class": "mob",
+  "finish": "hibit",
+  "key": "#FF00FF",
+  "genre": null,
+  "pronoun": "they",
+  "identity_ref": {
+    "path": "../../Project Rimba/Assets/Project/Resources/Cutscenes/cutscene_open_03_invasion.png",
+    "sha256": "388c1c33318c2e5ad9e486a663c9954b1d6e4152e662fc035ee460368ba87bdd"
+  },
+  "style_ref": {
+    "path": "../torch_logger-master/master_rgba.png",
+    "sha256": "bdfe5fc09ae9352c3153b1c6d60e467daf2762e006ba4bf30b03210c4a5eb261"
+  },
+  "allowed_text": null,
+  "extra_bans": [],
+  "opaque_parts": null,
+  "extra": null
+}

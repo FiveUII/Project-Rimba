@@ -95,6 +95,7 @@ namespace ProjectRimba.Enemy
         private Color _baseColor;
         private State _state = State.Patrol;
         private Vector2 _startPos;
+        private Vector2 _initialSpawnPos;
         private float _currentHp;
         private float _stateTimer;
         private int _patrolDir = 1;
@@ -128,6 +129,7 @@ namespace ProjectRimba.Enemy
             attackCooldown *= GameDifficulty.EnemyCooldownMultiplier;
             _currentHp = maxHp;
             _startPos = transform.position;
+            _initialSpawnPos = transform.position;
             _sprite = GetComponentInChildren<SpriteRenderer>();
             var anim = GetComponentInChildren<Animator>();
             _hasAnimator = anim != null && anim.runtimeAnimatorController != null;
@@ -157,6 +159,43 @@ namespace ProjectRimba.Enemy
             _trajectoryLine.startColor = trajectoryColor;
             _trajectoryLine.endColor = new Color(trajectoryColor.r, trajectoryColor.g, trajectoryColor.b, trajectoryColor.a * 0.25f);
             _trajectoryLine.enabled = false;
+        }
+
+        public void ResetToSpawnIfAheadOf(float minX)
+        {
+            if (_initialSpawnPos.x < minX) return;
+            gameObject.SetActive(true);
+            if (_hitFlashRoutine != null) { StopCoroutine(_hitFlashRoutine); _hitFlashRoutine = null; }
+            EnemyCombatHelper.ReleaseAttackSlot(this);
+            transform.position = new Vector3(_initialSpawnPos.x, _initialSpawnPos.y, transform.position.z);
+            _startPos = _initialSpawnPos;
+            _currentHp = maxHp;
+            _state = State.Patrol;
+            _stateTimer = 0f;
+            _isThrowWindup = false;
+            _koSlideVelX = 0f;
+            _fallVelY = 0f;
+            _dominoTimer = 0f;
+            _dominoHitIdCount = 0;
+            _pullTimer = 0f;
+            _dropThroughUntil = 0f;
+            _flinchTimer = 0f;
+            _groupAlertUntil = 0f;
+            _patrolPauseTimer = 0f;
+            if (_trajectoryLine != null) _trajectoryLine.enabled = false;
+            var col = GetComponent<Collider2D>();
+            if (col != null) col.enabled = true;
+            if (_sprite != null)
+            {
+                _sprite.color = _baseColor;
+                _sprite.sortingOrder = 5;
+            }
+            var anim = GetComponentInChildren<Animator>();
+            if (anim != null && anim.runtimeAnimatorController != null)
+            {
+                anim.Rebind();
+                anim.Update(0f);
+            }
         }
 
         private void OnDisable()
@@ -884,6 +923,7 @@ namespace ProjectRimba.Enemy
             if (col.TryGetComponent(out AxeLumberjack a)) return !a.IsDefeated;
             if (col.TryGetComponent(out TorchLogger t)) return !t.IsDefeated;
             if (col.TryGetComponent(out ChainsawLogger c)) return !c.IsDefeated;
+            if (col.TryGetComponent(out NetTrapper n)) return !n.IsDefeated;
             if (col.TryGetComponent(out ArsonistBoss b)) return !b.IsDefeated;
             return false;
         }
@@ -958,6 +998,27 @@ namespace ProjectRimba.Enemy
             self.transform.position = new Vector3(pos.x + moveX, nextY, self.transform.position.z);
         }
 
+        public static void RespawnEnemiesAheadOf(float checkpointX)
+        {
+            float minX = checkpointX - 1.0f;
+            foreach (var a in Object.FindObjectsByType<AxeLumberjack>(FindObjectsInactive.Include))
+            {
+                if (a != null) a.ResetToSpawnIfAheadOf(minX);
+            }
+            foreach (var t in Object.FindObjectsByType<TorchLogger>(FindObjectsInactive.Include))
+            {
+                if (t != null) t.ResetToSpawnIfAheadOf(minX);
+            }
+            foreach (var c in Object.FindObjectsByType<ChainsawLogger>(FindObjectsInactive.Include))
+            {
+                if (c != null) c.ResetToSpawnIfAheadOf(minX);
+            }
+            foreach (var n in Object.FindObjectsByType<NetTrapper>(FindObjectsInactive.Include))
+            {
+                if (n != null) n.ResetToSpawnIfAheadOf(minX);
+            }
+        }
+
         public static void BroadcastAlert(Vector2 origin, float radius, int enemyLayer, Collider2D[] buffer, GameObject source)
         {
             int count = Physics2D.OverlapCircle(origin, radius, AllOverlapFilter, buffer);
@@ -969,6 +1030,7 @@ namespace ProjectRimba.Enemy
                 if (col.TryGetComponent(out AxeLumberjack a)) a.ReceiveGroupAlert();
                 else if (col.TryGetComponent(out TorchLogger t)) t.ReceiveGroupAlert();
                 else if (col.TryGetComponent(out ChainsawLogger c)) c.ReceiveGroupAlert();
+                else if (col.TryGetComponent(out NetTrapper n)) n.ReceiveGroupAlert();
             }
         }
 

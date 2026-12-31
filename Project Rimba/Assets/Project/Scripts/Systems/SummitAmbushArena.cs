@@ -61,7 +61,15 @@ namespace ProjectRimba.Systems
                 var arena = _activeInstances[i];
                 if (arena == null || arena._cleared) continue;
                 arena._locked = false;
+                arena._wave2Spawned = false;
                 if (arena.entryBarricade != null) arena.entryBarricade.SetActive(false);
+                if (arena.wave2Enemies != null)
+                {
+                    foreach (var w2 in arena.wave2Enemies)
+                    {
+                        if (w2 != null) w2.gameObject.SetActive(false);
+                    }
+                }
             }
         }
 
@@ -172,6 +180,7 @@ namespace ProjectRimba.Systems
                 if (m is AxeLumberjack a) a.OnDefeated += HandleEnemyDefeated;
                 else if (m is TorchLogger t) t.OnDefeated += HandleEnemyDefeated;
                 else if (m is ChainsawLogger c) c.OnDefeated += HandleEnemyDefeated;
+                else if (m is NetTrapper n) n.OnDefeated += HandleEnemyDefeated;
             }
         }
 
@@ -184,6 +193,7 @@ namespace ProjectRimba.Systems
                 if (m is AxeLumberjack a) a.OnDefeated -= HandleEnemyDefeated;
                 else if (m is TorchLogger t) t.OnDefeated -= HandleEnemyDefeated;
                 else if (m is ChainsawLogger c) c.OnDefeated -= HandleEnemyDefeated;
+                else if (m is NetTrapper n) n.OnDefeated -= HandleEnemyDefeated;
             }
         }
 
@@ -196,6 +206,7 @@ namespace ProjectRimba.Systems
                 if (m is AxeLumberjack a && !a.IsDefeated) return false;
                 if (m is TorchLogger t && !t.IsDefeated) return false;
                 if (m is ChainsawLogger c && !c.IsDefeated) return false;
+                if (m is NetTrapper n && !n.IsDefeated) return false;
             }
             return true;
         }

@@ -721,6 +721,7 @@ namespace ProjectRimba.Systems
                 {
                     ctrl.ReviveAt(CheckpointTotem.ActiveCheckpointPos);
                 }
+                EnemyCombatHelper.RespawnEnemiesAheadOf(CheckpointTotem.ActiveCheckpointPos.x);
                 SummitAmbushArena.ResetEntryBarricadeIfNotCleared();
                 ArsonistBoss.ResetActiveEncounterIfNotDefeated();
                 BgmManager.RestoreCurrentSceneTheme();

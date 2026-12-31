@@ -64,7 +64,11 @@ namespace ProjectRimba.Systems
             _hp -= amount;
             if (_hp <= 0f)
             {
-                Launch(rollDir != 0 ? rollDir : (hitNormal.x < 0f ? -1 : 1));
+                OrangutanController player = Object.FindAnyObjectByType<OrangutanController>();
+                int dir = player != null
+                    ? (player.transform.position.x <= transform.position.x ? 1 : -1)
+                    : (hitNormal.x < 0f ? -1 : 1);
+                Launch(dir);
             }
         }
 
@@ -77,7 +81,9 @@ namespace ProjectRimba.Systems
             if (_rolling) return;
             if (other.TryGetComponent(out OrangutanController player) && player.IsDashing)
             {
-                int dir = rollDir != 0 ? rollDir : (other.transform.position.x <= transform.position.x ? 1 : -1);
+                int dir = other.TryGetComponent(out Rigidbody2D prb) && Mathf.Abs(prb.linearVelocity.x) > 0.5f
+                    ? (prb.linearVelocity.x >= 0f ? 1 : -1)
+                    : (other.transform.position.x <= transform.position.x ? 1 : -1);
                 Launch(dir);
             }
         }
@@ -150,7 +156,8 @@ namespace ProjectRimba.Systems
                     {
                         StyleTracker.RecordStyle("LOG BOWLING!", 200, "env", col.transform.position + Vector3.up * 1.8f);
                     }
-                    dmg.TakeDamage(enemyDamage, new Vector2(_activeDir, 0f));
+                    float dmgAmount = col.GetComponent<BreakableBarrier>() != null ? 100f : enemyDamage;
+                    dmg.TakeDamage(dmgAmount, new Vector2(_activeDir, 0f));
                     if (col.TryGetComponent(out IKnockbackable kb))
                     {
                         kb.ApplyHeavyKnockback(new Vector2(_activeDir * 11f, 0f), 0.35f, interruptHeavy: false);

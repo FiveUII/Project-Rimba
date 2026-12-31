@@ -79,6 +79,7 @@ namespace ProjectRimba.Enemy
 
         private State _state = State.Patrol;
         private Vector2 _startPos;
+        private Vector2 _initialSpawnPos;
         private float _currentHp;
         private float _stateTimer;
         private float _patrolPauseTimer;
@@ -114,6 +115,7 @@ namespace ProjectRimba.Enemy
             attackCooldown *= GameDifficulty.EnemyCooldownMultiplier;
             _currentHp = maxHp;
             _startPos = transform.position;
+            _initialSpawnPos = transform.position;
             _sprite = GetComponentInChildren<SpriteRenderer>();
             _animator = GetComponentInChildren<Animator>();
             if (_sprite != null) _baseColor = _sprite.color;
@@ -137,6 +139,44 @@ namespace ProjectRimba.Enemy
             _arcLine.sortingOrder = 11;
             _arcLine.material = new Material(Shader.Find("Sprites/Default"));
             _arcLine.enabled = false;
+        }
+
+        public void ResetToSpawnIfAheadOf(float minX)
+        {
+            if (_initialSpawnPos.x < minX) return;
+            gameObject.SetActive(true);
+            if (_hitFlashRoutine != null) { StopCoroutine(_hitFlashRoutine); _hitFlashRoutine = null; }
+            EnemyCombatHelper.ReleaseAttackSlot(this);
+            transform.position = new Vector3(_initialSpawnPos.x, _initialSpawnPos.y, transform.position.z);
+            _startPos = _initialSpawnPos;
+            _currentHp = maxHp;
+            _state = State.Patrol;
+            _stateTimer = 0f;
+            _koSlideVelX = 0f;
+            _fallVelY = 0f;
+            _dominoTimer = 0f;
+            _dominoHitIdCount = 0;
+            _pullTimer = 0f;
+            _dropThroughUntil = 0f;
+            _flinchTimer = 0f;
+            _groupAlertUntil = 0f;
+            _patrolPauseTimer = 0f;
+            if (_arcLine != null) _arcLine.enabled = false;
+            var col = GetComponent<Collider2D>();
+            if (col != null) col.enabled = true;
+            if (_sprite != null)
+            {
+                _sprite.color = _baseColor;
+                _sprite.transform.localRotation = Quaternion.identity;
+                _sprite.transform.localPosition = Vector3.zero;
+            }
+            if (_animator != null && _animator.runtimeAnimatorController != null)
+            {
+                _animator.SetBool(AnimIsDefeated, false);
+                _animator.SetBool(AnimIsWindingUp, false);
+                _animator.Rebind();
+                _animator.Update(0f);
+            }
         }
 
         private void OnDisable()

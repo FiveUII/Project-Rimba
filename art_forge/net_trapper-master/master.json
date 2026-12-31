@@ -1,0 +1,174 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-12-31T18:35:33.957Z",
+  "name": "net_trapper",
+  "subject": "an Indonesian wildlife poacher net trapper mob holding a capture net, full body",
+  "identity_recap": "Indonesian wildlife poacher net trapper mob holding a capture net, full body (wiry Indonesian jungle poacher with warm tan sawo-matang skin (#A86B4A), wide-brimmed dark olive canvas boonie/safari hat (#3E4B3A), faded olive-khaki utility vest (#6B724E) over dark slate long-sleeve shirt (#2E3538), rope coil and pouch on belt, dark maroon-brown cargo pants (#4E2A2A), tall black rubber jungle boots, holding a coarse woven tan-hemp wildlife capture net (#C4A46B, #8E6E3E) ready to throw forward in both hands with weighted wooden rim, no bright orange clothes)",
+  "facing": "left",
+  "view": "side view (profile to three-quarter)",
+  "finish": "hibit",
+  "class": "mob",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 471,
+    "top_margin_px": 406,
+    "lead_px": 100,
+    "preset": "mob",
+    "subject_bbox": [
+      403,
+      406,
+      821,
+      877
+    ],
+    "anchor": [
+      699.5,
+      877.0
+    ],
+    "opaque_area_px": 71520,
+    "width_limited": false
+  },
+  "key": "#FF00FF",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "fe682e3afc40903c76127fd7cded01e0f7faca11e675e4fce4ae7e4c22ae3a51",
+      "bytes": 154384,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "85f5ccedba6af37300a81420ac3799d05083a57d24ca056d99579a326b2458f8",
+      "bytes": 183719,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.png",
+      "sha256": "21cf18b1ceab53fc340ab470270194a9ce3375738e7c12c606e7fa0e509deeb6",
+      "bytes": 836238,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "c951b7e67d0fece75f54b0a8a1c903ca15a4156acb69baeb68f5978ce1e7c3da",
+      "bytes": 1864
+    },
+    "prompt": {
+      "path": "prompt.txt",
+      "sha256": "0c4c37f457e7a6ff45d8e7c596b933507c6dac97f265cca7d29ee10e852dd65b",
+      "bytes": 2468
+    }
+  },
+  "references": [
+    {
+      "role": "identity",
+      "path": "../../Project Rimba/Assets/Project/Resources/Cutscenes/cutscene_open_03_invasion.png",
+      "sha256": "388c1c33318c2e5ad9e486a663c9954b1d6e4152e662fc035ee460368ba87bdd",
+      "bytes": 180046
+    },
+    {
+      "role": "style",
+      "path": "../torch_logger-master/master_rgba.png",
+      "sha256": "bdfe5fc09ae9352c3153b1c6d60e467daf2762e006ba4bf30b03210c4a5eb261",
+      "bytes": 136284
+    }
+  ],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      323,
+      311,
+      827,
+      880
+    ],
+    "crop_box": [
+      317,
+      305,
+      833,
+      886
+    ],
+    "crop_margin_px": 6,
+    "scale": 0.827768014059754,
+    "offset": [
+      136.03339191564146,
+      148.5641476274165
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 2424,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      255,
+      0,
+      255
+    ]
+  },
+  "route": "host-image_gen",
+  "provenance": {
+    "command": "prompt",
+    "run": "../net_trapper-prompt",
+    "take": null,
+    "source_name": "net_trapper_raw.png",
+    "source_sha256": "21cf18b1ceab53fc340ab470270194a9ce3375738e7c12c606e7fa0e509deeb6",
+    "media": null,
+    "media_cli_source": null,
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        255.0,
+        1.0,
+        254.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.8968143463134766,
+      "distance_from_declared": 1.41
+    },
+    "quality": "soft",
+    "interior_despill": true,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.08893221355728854,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 106688
+    },
+    "key_choice": {
+      "status": "ok",
+      "overlap_share": 0.0,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": []
+}

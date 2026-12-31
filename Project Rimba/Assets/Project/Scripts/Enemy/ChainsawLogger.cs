@@ -69,6 +69,7 @@ namespace ProjectRimba.Enemy
 
         private State _state = State.Patrol;
         private Vector2 _startPos;
+        private Vector2 _initialSpawnPos;
         private float _currentHp;
         private float _stateTimer;
         private float _patrolPauseTimer;
@@ -97,6 +98,42 @@ namespace ProjectRimba.Enemy
         private static readonly Color RevColor = new Color(1f, 0.72f, 0.40f, 1f);
         private static readonly Color StallColor = new Color(0.75f, 0.78f, 0.82f, 1f);
 
+        public void ResetToSpawnIfAheadOf(float minX)
+        {
+            if (_initialSpawnPos.x < minX) return;
+            gameObject.SetActive(true);
+            if (_hitFlashRoutine != null) { StopCoroutine(_hitFlashRoutine); _hitFlashRoutine = null; }
+            EnemyCombatHelper.ReleaseAttackSlot(this);
+            transform.position = new Vector3(_initialSpawnPos.x, _initialSpawnPos.y, transform.position.z);
+            _startPos = _initialSpawnPos;
+            _currentHp = maxHp;
+            _state = State.Patrol;
+            _stateTimer = 0f;
+            _koSlideVelX = 0f;
+            _fallVelY = 0f;
+            _dominoTimer = 0f;
+            _dominoHitIdCount = 0;
+            _groupAlertUntil = 0f;
+            _patrolPauseTimer = 0f;
+            var col = GetComponent<Collider2D>();
+            if (col != null) col.enabled = true;
+            if (_sprite != null)
+            {
+                _sprite.color = _baseColor;
+                _sprite.transform.localRotation = Quaternion.identity;
+                _sprite.transform.localPosition = _visualOrigin;
+            }
+            if (_animator != null && _animator.runtimeAnimatorController != null)
+            {
+                _animator.SetBool(AnimIsDefeated, false);
+                _animator.SetBool(AnimIsRevving, false);
+                _animator.SetBool(AnimIsRushing, false);
+                _animator.SetBool(AnimIsStalled, false);
+                _animator.Rebind();
+                _animator.Update(0f);
+            }
+        }
+
         private void OnDisable()
         {
             EnemyCombatHelper.ReleaseAttackSlot(this);
@@ -110,6 +147,7 @@ namespace ProjectRimba.Enemy
             rushDamage = GameDifficulty.ChainsawRushDamage;
             _currentHp = maxHp;
             _startPos = transform.position;
+            _initialSpawnPos = transform.position;
             _sprite = GetComponentInChildren<SpriteRenderer>();
             _animator = GetComponentInChildren<Animator>();
             if (_sprite != null)
