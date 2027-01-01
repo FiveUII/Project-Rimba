@@ -59,6 +59,9 @@ namespace ProjectRimba.UI
         private int _selectedHistoryDiffIdx = 1;
         private GameObject _difficultyModalRoot;
         private readonly Button[] _difficultyButtons = new Button[3];
+        private string _pendingDifficultyScene = "Stage_0_Tutorial";
+        private bool _pendingPlayOpeningCutscene = true;
+        private bool _difficultyOpenedFromStageSelect;
 
         private static readonly string[] HistoryStageLabels = { "1-1", "1-2", "1-3" };
         private static readonly string[] HistoryStageTitles = { "1-1  KANOPI TERKOYAK", "1-2  GAMBUT MEMBARA", "1-3  BOSS FIGHT" };
@@ -632,7 +635,7 @@ namespace ProjectRimba.UI
             cImg.color = new Color(0.85f, 0.75f, 0.72f, 1f);
             var cBtn = cancelGo.AddComponent<Button>();
             cBtn.targetGraphic = cImg;
-            cBtn.onClick.AddListener(ShowMainButtons);
+            cBtn.onClick.AddListener(CancelDifficultyModal);
 
             var cTxtGo = new GameObject("Label");
             cTxtGo.transform.SetParent(cancelGo.transform, false);
@@ -852,11 +855,14 @@ namespace ProjectRimba.UI
 
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if ((stageSelectPanel != null && stageSelectPanel.activeSelf) ||
+                if (_difficultyModalRoot != null && _difficultyModalRoot.activeSelf)
+                {
+                    CancelDifficultyModal();
+                }
+                else if ((stageSelectPanel != null && stageSelectPanel.activeSelf) ||
                     (settingsPanel != null && settingsPanel.activeSelf) ||
                     (controlsPanel != null && controlsPanel.activeSelf) ||
-                    (_scoreHistoryModalRoot != null && _scoreHistoryModalRoot.activeSelf) ||
-                    (_difficultyModalRoot != null && _difficultyModalRoot.activeSelf))
+                    (_scoreHistoryModalRoot != null && _scoreHistoryModalRoot.activeSelf))
                 {
                     ShowMainButtons();
                 }
@@ -867,6 +873,9 @@ namespace ProjectRimba.UI
         {
             if (_isLoading || CutscenePlayer.IsPlaying) return;
             GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
+            _pendingDifficultyScene = "Stage_0_Tutorial";
+            _pendingPlayOpeningCutscene = true;
+            _difficultyOpenedFromStageSelect = false;
             if (_difficultyModalRoot != null)
             {
                 if (mainButtonsRoot != null) mainButtonsRoot.SetActive(false);
@@ -883,20 +892,64 @@ namespace ProjectRimba.UI
             CutscenePlayer.PlayOpeningCutscene(() => LoadStage("Stage_0_Tutorial"));
         }
 
+        private void OpenDifficultyForStage(string sceneName)
+        {
+            if (_isLoading || CutscenePlayer.IsPlaying) return;
+            _pendingDifficultyScene = sceneName;
+            _pendingPlayOpeningCutscene = false;
+            _difficultyOpenedFromStageSelect = true;
+            if (_difficultyModalRoot != null)
+            {
+                GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
+                if (mainButtonsRoot != null) mainButtonsRoot.SetActive(false);
+                if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
+                if (settingsPanel != null) settingsPanel.SetActive(false);
+                if (controlsPanel != null) controlsPanel.SetActive(false);
+                if (_scoreHistoryModalRoot != null) _scoreHistoryModalRoot.SetActive(false);
+                _difficultyModalRoot.transform.SetAsLastSibling();
+                _difficultyModalRoot.SetActive(true);
+                int curIdx = Mathf.Clamp((int)GameDifficulty.Current, 0, 2);
+                FocusButton(_difficultyButtons[curIdx]);
+                return;
+            }
+            LoadStage(sceneName);
+        }
+
+        private void CancelDifficultyModal()
+        {
+            if (_difficultyOpenedFromStageSelect)
+            {
+                if (_difficultyModalRoot != null) _difficultyModalRoot.SetActive(false);
+                _difficultyOpenedFromStageSelect = false;
+                OpenStageSelect();
+                return;
+            }
+            ShowMainButtons();
+        }
+
         public void SelectDifficultyAndStart(DifficultyLevel level)
         {
             if (_isLoading || CutscenePlayer.IsPlaying) return;
             GameDifficulty.Set(level);
             RefreshSettingsLabels();
             if (_difficultyModalRoot != null) _difficultyModalRoot.SetActive(false);
+            _difficultyOpenedFromStageSelect = false;
             GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
-            CutscenePlayer.PlayOpeningCutscene(() => LoadStage("Stage_0_Tutorial"));
+            string targetScene = string.IsNullOrEmpty(_pendingDifficultyScene) ? "Stage_0_Tutorial" : _pendingDifficultyScene;
+            if (_pendingPlayOpeningCutscene)
+            {
+                CutscenePlayer.PlayOpeningCutscene(() => LoadStage(targetScene));
+            }
+            else
+            {
+                LoadStage(targetScene);
+            }
         }
 
         private void LoadStageTutorial() => LoadStage("Stage_0_Tutorial");
-        private void LoadStage1() => LoadStage("Stage_1_1");
-        private void LoadStage2() => LoadStage("Stage_1_2");
-        private void LoadStage3() => LoadStage("Stage_1_3_Boss");
+        private void LoadStage1() => OpenDifficultyForStage("Stage_1_1");
+        private void LoadStage2() => OpenDifficultyForStage("Stage_1_2");
+        private void LoadStage3() => OpenDifficultyForStage("Stage_1_3_Boss");
 
         public void LoadStage(string sceneName)
         {

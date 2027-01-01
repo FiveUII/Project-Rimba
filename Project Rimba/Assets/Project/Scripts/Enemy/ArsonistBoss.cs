@@ -105,6 +105,7 @@ namespace ProjectRimba.Enemy
         private Coroutine _hitFlashRoutine;
         private Coroutine _victoryRoutine;
         private bool _hasPlayedIntroDialogue;
+        private bool _introCameraFocused;
         private bool _phaseNotchesBuilt;
         private Sprite _runtimeBossPortrait;
         private GameObject _jetRig;
@@ -173,8 +174,25 @@ namespace ProjectRimba.Enemy
 
         private void OnDisable()
         {
+            ReleaseIntroCameraFocus();
             HideTelegraphLine();
             SetBossRainActive(false);
+        }
+
+        private void ReleaseIntroCameraFocus()
+        {
+            ProjectRimba.UI.HudController.OnDialogueClosed -= HandleIntroDialogueClosed;
+            if (!_introCameraFocused) return;
+            _introCameraFocused = false;
+            if (Camera.main != null && Camera.main.TryGetComponent(out CameraFollow2D cam))
+            {
+                cam.ClearSpotlightFocus();
+            }
+        }
+
+        private void HandleIntroDialogueClosed()
+        {
+            ReleaseIntroCameraFocus();
         }
 
         private void OnDestroy()
@@ -627,6 +645,13 @@ namespace ProjectRimba.Enemy
                             tex.filterMode = FilterMode.Point;
                             _runtimeBossPortrait = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0f), 16f);
                         }
+                    }
+                    if (Camera.main != null && Camera.main.TryGetComponent(out CameraFollow2D cam))
+                    {
+                        cam.SetSpotlightFocus((Vector2)transform.position + Vector2.up * 2.3f, 7.2f, 0.94f);
+                        _introCameraFocused = true;
+                        ProjectRimba.UI.HudController.OnDialogueClosed -= HandleIntroDialogueClosed;
+                        ProjectRimba.UI.HudController.OnDialogueClosed += HandleIntroDialogueClosed;
                     }
                     hud.StartAnimalDialogue(
                         _runtimeBossPortrait,
