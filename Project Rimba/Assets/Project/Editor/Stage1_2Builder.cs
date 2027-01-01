@@ -412,7 +412,7 @@ namespace ProjectRimba.Editor
                 new Vector2(354.5f, 35.1f + HighYf), new Vector2(4.2f, 4.0f),
                 "KLIK KIRI", "Hancurkan sangkar di puncak menara dengan [KLIK KIRI] untuk membebaskan Burung Enggang dan membuka skill Double Jump!",
                 tutUi, useFocus: true, focusPoint: new Vector2(351.5f, 34.5f + HighYf), focusOrtho: 7.4f,
-                useHighlight: true, highlightPos: new Vector2(351.5f, 34.4f + HighYf), highlightSize: new Vector2(3.8f, 3.2f), highlightColor: goldHl);
+                useHighlight: true, highlightPos: new Vector2(351.5f, 35.6f + HighYf), highlightSize: new Vector2(2.95f, 3.55f), highlightColor: goldHl);
 
             Stage1_1Builder.PlaceTutorialZone("Tut_S2_05_DoubleJump", "SKILL BARU - DOUBLE JUMP", true,
                 new Vector2(366.5f, 15.8f + HighYf), new Vector2(5.4f, 3.6f),

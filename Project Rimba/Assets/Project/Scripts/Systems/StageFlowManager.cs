@@ -684,7 +684,7 @@ namespace ProjectRimba.Systems
                     if (_resultHistoryRoot != null && _resultHistoryText != null)
                     {
                         _resultHistoryRoot.SetActive(true);
-                        _resultHistoryText.text = "RIWAYAT RANK STAGE\n" + StyleTracker.FormatRankHistory(sceneName, newIdx, 5);
+                        _resultHistoryText.text = $"RIWAYAT SKOR ({GameDifficulty.DisplayName})\n" + StyleTracker.FormatRankHistory(sceneName, GameDifficulty.DisplayName, newIdx, 5);
                     }
                 }
                 else
@@ -801,11 +801,11 @@ namespace ProjectRimba.Systems
             _rankStampRoot = new GameObject("ResultRank_Stamp");
             _rankStampRoot.transform.SetParent(resultPanel.transform, false);
             var rt = _rankStampRoot.AddComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.5f, 1f);
-            rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(0f, -20f);
-            rt.sizeDelta = new Vector2(112f, 112f);
+            rt.anchoredPosition = new Vector2(0f, 262f);
+            rt.sizeDelta = new Vector2(120f, 120f);
 
             _rankStampBg = _rankStampRoot.AddComponent<Image>();
             if (frameSprite != null)
@@ -822,12 +822,14 @@ namespace ProjectRimba.Systems
             subRt.anchorMin = new Vector2(0.5f, 1f);
             subRt.anchorMax = new Vector2(0.5f, 1f);
             subRt.pivot = new Vector2(0.5f, 1f);
-            subRt.anchoredPosition = new Vector2(0f, -10f);
+            subRt.anchoredPosition = new Vector2(0f, -12f);
             subRt.sizeDelta = new Vector2(96f, 20f);
             var subTxt = subGo.AddComponent<Text>();
             subTxt.font = fontBold;
             subTxt.fontSize = 14;
             subTxt.alignment = TextAnchor.MiddleCenter;
+            subTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            subTxt.verticalOverflow = VerticalWrapMode.Overflow;
             subTxt.color = new Color(0.88f, 0.82f, 0.68f, 0.95f);
             subTxt.text = "RANK";
             subTxt.raycastTarget = false;
@@ -838,12 +840,14 @@ namespace ProjectRimba.Systems
             lRt.anchorMin = new Vector2(0.5f, 0.5f);
             lRt.anchorMax = new Vector2(0.5f, 0.5f);
             lRt.pivot = new Vector2(0.5f, 0.5f);
-            lRt.anchoredPosition = new Vector2(0f, -10f);
+            lRt.anchoredPosition = new Vector2(0f, -12f);
             lRt.sizeDelta = new Vector2(96f, 76f);
             _rankStampLetter = letterGo.AddComponent<Text>();
             _rankStampLetter.font = fontBold;
-            _rankStampLetter.fontSize = 62;
+            _rankStampLetter.fontSize = 44;
             _rankStampLetter.alignment = TextAnchor.MiddleCenter;
+            _rankStampLetter.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _rankStampLetter.verticalOverflow = VerticalWrapMode.Overflow;
             _rankStampLetter.color = Color.white;
             _rankStampLetter.raycastTarget = false;
             var sh = letterGo.AddComponent<Shadow>();

@@ -17,7 +17,11 @@ namespace ProjectRimba.Systems
     {
         public string Rank;
         public int CompositeScore;
+        public int TotalScore;
         public int StyleScore;
+        public int TimeBonus;
+        public int HpBonus;
+        public int NoDeathBonus;
         public int EnemiesDefeated;
         public int Deaths;
         public int Hp;
@@ -117,7 +121,7 @@ namespace ProjectRimba.Systems
                     parSeconds = 160f;
                     break;
                 case "Stage_1_3_Boss":
-                    targetStyle = 1500f;
+                    targetStyle = 1800f;
                     parSeconds = 180f;
                     break;
                 default:
@@ -176,18 +180,25 @@ namespace ProjectRimba.Systems
             }
 
             GetStageTargets(sceneName, out float targetStyle, out float parSeconds);
-            float stylePts = Mathf.Clamp01(StyleScore / Mathf.Max(1f, targetStyle)) * 35f;
-            float deathPts = Mathf.Max(0f, 30f - DeathCount * 15f);
-            float hpPts = Mathf.Clamp01((float)hp / Mathf.Max(1, maxHp)) * 20f;
-            float timePts = elapsed <= parSeconds
-                ? 15f
-                : Mathf.Clamp01(1f - (elapsed - parSeconds) / (parSeconds * 1.2f)) * 15f;
+            int timeBonus = elapsed <= parSeconds
+                ? 1000
+                : Mathf.RoundToInt(Mathf.Clamp01(1f - (elapsed - parSeconds) / (parSeconds * 1.2f)) * 1000f);
+            int hpBonus = Mathf.RoundToInt(Mathf.Clamp01((float)hp / Mathf.Max(1, maxHp)) * 600f);
+            int noDeathBonus = DeathCount == 0 ? 1000 : (DeathCount == 1 ? 400 : 0);
+            int totalScore = StyleScore + timeBonus + hpBonus + noDeathBonus;
 
-            int total = Mathf.RoundToInt(stylePts + deathPts + hpPts + timePts);
-            res.CompositeScore = total;
-            res.Rank = (total >= 85 && DeathCount < 2) ? "S"
-                     : (total >= 68 ? "A"
-                     : (total >= 48 ? "B" : "C"));
+            int sReq = Mathf.RoundToInt(targetStyle) + 2100;
+            int aReq = Mathf.RoundToInt(targetStyle) + 1100;
+            int bReq = Mathf.RoundToInt(targetStyle) + 100;
+
+            res.TotalScore = totalScore;
+            res.CompositeScore = totalScore;
+            res.TimeBonus = timeBonus;
+            res.HpBonus = hpBonus;
+            res.NoDeathBonus = noDeathBonus;
+            res.Rank = (totalScore >= sReq && DeathCount < 2) ? "S"
+                     : (totalScore >= aReq ? "A"
+                     : (totalScore >= bReq ? "B" : "C"));
             return res;
         }
 
@@ -202,18 +213,35 @@ namespace ProjectRimba.Systems
                 return $"TUTORIAL SELESAI!\nWaktu {mins:00}:{secs:00}";
             }
 
-            string noDeathTag = res.Deaths == 0 ? "  ★ NO DEATH!" : string.Empty;
-            return $"STAGE CLEAR!\nWaktu {mins:00}:{secs:00}  |  KO {res.EnemiesDefeated}  |  Style {res.StyleScore}\nHP {res.Hp}/{res.MaxHp}  |  Mati {res.Deaths}x{noDeathTag}";
+            return $"STAGE CLEAR!  |  SKOR TOTAL: {res.TotalScore}\nStyle {res.StyleScore}  +  Waktu {res.TimeBonus}  +  HP {res.HpBonus}  +  Mati {res.NoDeathBonus}\nWaktu {mins:00}:{secs:00}  |  KO {res.EnemiesDefeated}  |  HP {res.Hp}/{res.MaxHp}  |  Mati {res.Deaths}x";
         }
 
         private const string HistoryPrefPrefix = "ProjectRimba_RankHist_";
         private const int MaxHistoryEntries = 5;
 
+        public static string NormalizeDifficultyKey(string difficultyName)
+        {
+            if (string.IsNullOrEmpty(difficultyName)) return "NORMAL";
+            string upper = difficultyName.Trim().ToUpperInvariant();
+            if (upper == "SANTAI" || upper == "NORMAL" || upper == "GANAS") return upper;
+            return "NORMAL";
+        }
+
+        private static string GetHistoryKey(string sceneName, string difficultyName)
+        {
+            return HistoryPrefPrefix + sceneName + "_" + NormalizeDifficultyKey(difficultyName);
+        }
+
         public static List<RankHistoryEntry> LoadRankHistory(string sceneName)
+        {
+            return LoadRankHistory(sceneName, GameDifficulty.DisplayName);
+        }
+
+        public static List<RankHistoryEntry> LoadRankHistory(string sceneName, string difficultyName)
         {
             var list = new List<RankHistoryEntry>(MaxHistoryEntries);
             if (string.IsNullOrEmpty(sceneName)) return list;
-            string raw = PlayerPrefs.GetString(HistoryPrefPrefix + sceneName, string.Empty);
+            string raw = PlayerPrefs.GetString(GetHistoryKey(sceneName, difficultyName), string.Empty);
             if (string.IsNullOrEmpty(raw)) return list;
 
             string[] items = raw.Split(';');
@@ -239,13 +267,14 @@ namespace ProjectRimba.Systems
         {
             if (res.SkipRank || string.IsNullOrEmpty(sceneName)) return 0;
 
-            var list = LoadRankHistory(sceneName);
+            string diffKey = NormalizeDifficultyKey(GameDifficulty.DisplayName);
+            var list = LoadRankHistory(sceneName, diffKey);
             var entry = new RankHistoryEntry
             {
                 Rank = res.Rank,
-                Score = res.StyleScore,
+                Score = res.TotalScore,
                 ElapsedSeconds = res.ElapsedSeconds,
-                Difficulty = GameDifficulty.DisplayName
+                Difficulty = diffKey
             };
             list.Add(entry);
             list.Sort((a, b) =>
@@ -273,14 +302,19 @@ namespace ProjectRimba.Systems
                   .Append(e.ElapsedSeconds.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)).Append('|')
                   .Append(e.Difficulty);
             }
-            PlayerPrefs.SetString(HistoryPrefPrefix + sceneName, sb.ToString());
+            PlayerPrefs.SetString(GetHistoryKey(sceneName, diffKey), sb.ToString());
             PlayerPrefs.Save();
             return insertedRank;
         }
 
         public static string FormatRankHistory(string sceneName, int highlightRank1Based = 0, int maxRows = 5)
         {
-            var list = LoadRankHistory(sceneName);
+            return FormatRankHistory(sceneName, GameDifficulty.DisplayName, highlightRank1Based, maxRows);
+        }
+
+        public static string FormatRankHistory(string sceneName, string difficultyName, int highlightRank1Based = 0, int maxRows = 5)
+        {
+            var list = LoadRankHistory(sceneName, difficultyName);
             if (list.Count == 0) return "BELUM ADA REKOR";
             var sb = new System.Text.StringBuilder();
             int count = Mathf.Min(list.Count, maxRows);
@@ -290,8 +324,8 @@ namespace ProjectRimba.Systems
                 int mins = (int)(e.ElapsedSeconds / 60f);
                 int secs = (int)(e.ElapsedSeconds % 60f);
                 if (i > 0) sb.Append('\n');
-                sb.Append($"#{i + 1}  [{e.Rank}]  {mins:00}:{secs:00}  •  {e.Score}  •  {e.Difficulty}");
-                if (i + 1 == highlightRank1Based) sb.Append("  ◄ BARU");
+                sb.Append($"#{i + 1}   [{e.Rank}]   {mins:00}:{secs:00}   |   {e.Score} PTS");
+                if (i + 1 == highlightRank1Based) sb.Append("  < BARU");
             }
             return sb.ToString();
         }

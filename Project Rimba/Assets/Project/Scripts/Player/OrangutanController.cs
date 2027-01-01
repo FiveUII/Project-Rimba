@@ -594,14 +594,21 @@ namespace ProjectRimba.Player
 
             bool pointerOverUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
-            if (!IsHealingActive && !pointerOverUi && Mouse.current.leftButton.wasPressedThisFrame)
-            {
-                _attackBufferUntil = Time.unscaledTime + AttackBufferTime;
-            }
-            if (!IsHealingActive && Time.unscaledTime <= _attackBufferUntil && Time.time >= _nextAttackTime)
+            if (IsClimbing || IsGrappling)
             {
                 _attackBufferUntil = 0f;
-                PerformAttack();
+            }
+            else
+            {
+                if (!IsHealingActive && !pointerOverUi && Mouse.current.leftButton.wasPressedThisFrame)
+                {
+                    _attackBufferUntil = Time.unscaledTime + AttackBufferTime;
+                }
+                if (!IsHealingActive && Time.unscaledTime <= _attackBufferUntil && Time.time >= _nextAttackTime)
+                {
+                    _attackBufferUntil = 0f;
+                    PerformAttack();
+                }
             }
 
             if (!IsHealingActive && Keyboard.current.qKey.wasPressedThisFrame && Time.time >= _nextRoarTime)
@@ -1286,15 +1293,12 @@ namespace ProjectRimba.Player
 
         private void PerformAttack()
         {
-            Vector2 toMouse = _mouseWorldPos - _rb.position;
+            Vector2 aimOrigin = _rb.position + Vector2.up * 1.15f;
+            Vector2 toMouse = _mouseWorldPos - aimOrigin;
             Vector2 attackDir;
             if (_verticalInput < -0.5f && !IsGrounded)
             {
                 attackDir = Vector2.down;
-            }
-            else if (_verticalInput > 0.5f)
-            {
-                attackDir = Vector2.up;
             }
             else if (!IsGrounded && toMouse.y < -0.35f && toMouse.y < -Mathf.Abs(toMouse.x) * 0.45f)
             {
@@ -1305,9 +1309,9 @@ namespace ProjectRimba.Player
             {
                 attackDir = Vector2.down;
             }
-            else if (Mathf.Abs(toMouse.y) > Mathf.Abs(toMouse.x))
+            else if (toMouse.y > 0.8f && toMouse.y > Mathf.Abs(toMouse.x) * 1.15f)
             {
-                attackDir = toMouse.y >= 0f ? Vector2.up : Vector2.down;
+                attackDir = Vector2.up;
             }
             else
             {

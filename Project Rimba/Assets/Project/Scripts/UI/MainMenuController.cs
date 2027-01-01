@@ -47,9 +47,23 @@ namespace ProjectRimba.UI
         private Text _settingsSfxText;
         private Text _settingsControlsHudText;
         private Text _settingsDifficultyText;
-        private Text _stageHistoryText;
+        private Button _scoreHistoryButton;
+        private GameObject _scoreHistoryModalRoot;
+        private readonly Button[] _historyStageButtons = new Button[3];
+        private readonly Button[] _historyDiffButtons = new Button[3];
+        private readonly Image[] _historyStageImages = new Image[3];
+        private readonly Image[] _historyDiffImages = new Image[3];
+        private Text _historySubtitleText;
+        private Text _historyBodyText;
+        private int _selectedHistoryStageIdx;
+        private int _selectedHistoryDiffIdx = 1;
         private GameObject _difficultyModalRoot;
         private readonly Button[] _difficultyButtons = new Button[3];
+
+        private static readonly string[] HistoryStageLabels = { "1-1", "1-2", "1-3" };
+        private static readonly string[] HistoryStageTitles = { "1-1  KANOPI TERKOYAK", "1-2  GAMBUT MEMBARA", "1-3  BOSS FIGHT" };
+        private static readonly string[] HistoryStageScenes = { "Stage_1_1", "Stage_1_2", "Stage_1_3_Boss" };
+        private static readonly string[] HistoryDiffKeys = { "SANTAI", "NORMAL", "GANAS" };
 
         private struct AmbientParticle
         {
@@ -101,9 +115,16 @@ namespace ProjectRimba.UI
 
             _settingsMusicText = settingsMusicButton != null ? settingsMusicButton.GetComponentInChildren<Text>(true) : null;
             _settingsControlsHudText = settingsControlsHudButton != null ? settingsControlsHudButton.GetComponentInChildren<Text>(true) : null;
+            if (stage3Button != null)
+            {
+                var s3Txt = stage3Button.GetComponentInChildren<Text>(true);
+                if (s3Txt != null) s3Txt.text = "1-3  BOSS FIGHT";
+            }
+
             CreateSettingsSfxButton();
             CreateSettingsDifficultyButton();
-            CreateStageSelectHistoryBoard();
+            CreateLobbyScoreHistoryButton();
+            CreateScoreHistoryModal();
             CreateDifficultyModal();
             RefreshSettingsLabels();
 
@@ -111,6 +132,7 @@ namespace ProjectRimba.UI
             if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(false);
             if (controlsPanel != null) controlsPanel.SetActive(false);
+            if (_scoreHistoryModalRoot != null) _scoreHistoryModalRoot.SetActive(false);
             if (_difficultyModalRoot != null) _difficultyModalRoot.SetActive(false);
             CreateLobbyAmbientParticles();
         }
@@ -134,64 +156,296 @@ namespace ProjectRimba.UI
             }
         }
 
-        private void CreateStageSelectHistoryBoard()
+        private void CreateLobbyScoreHistoryButton()
         {
-            if (stageSelectPanel == null) return;
-            Font fontReg = Resources.Load<Font>("UI/Silkscreen-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (mainButtonsRoot == null || stageSelectButton == null) return;
+            var cloneGo = Instantiate(stageSelectButton.gameObject, mainButtonsRoot.transform);
+            cloneGo.name = "Btn_ScoreHistory";
+            _scoreHistoryButton = cloneGo.GetComponent<Button>();
+            if (_scoreHistoryButton != null)
+            {
+                _scoreHistoryButton.onClick.RemoveAllListeners();
+                _scoreHistoryButton.onClick.AddListener(OpenScoreHistory);
+            }
+            var lbl = cloneGo.GetComponentInChildren<Text>(true);
+            if (lbl != null) lbl.text = "RIWAYAT SKOR";
+
+            Button[] ordered =
+            {
+                startButton,
+                stageSelectButton,
+                _scoreHistoryButton,
+                settingsButton,
+                controlsButton,
+                quitButton
+            };
+            RectTransform startRt = startButton != null ? startButton.GetComponent<RectTransform>() : null;
+            float xPos = startRt != null ? startRt.anchoredPosition.x : 340f;
+            for (int i = 0; i < ordered.Length; i++)
+            {
+                if (ordered[i] == null) continue;
+                var rt = ordered[i].GetComponent<RectTransform>();
+                if (rt == null) continue;
+                rt.sizeDelta = new Vector2(430f, 54f);
+                rt.anchoredPosition = new Vector2(xPos, 66f - i * 64f);
+            }
+        }
+
+        private void CreateScoreHistoryModal()
+        {
+            var canvas = Object.FindAnyObjectByType<Canvas>();
+            if (canvas == null) return;
+
+            Font fontBold = Resources.Load<Font>("UI/Silkscreen-Bold") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font fontReg = Resources.Load<Font>("UI/Silkscreen-Regular") ?? fontBold;
+            Sprite modalSprite = Resources.Load<Sprite>("UI/ui_panel_modal");
+            Sprite woodBtnSprite = Resources.Load<Sprite>("UI/ui_button_wood");
             Sprite plaqueSprite = Resources.Load<Sprite>("UI/ui_panel_plaque");
 
-            var boardGo = new GameObject("StageSelect_RankHistory");
-            boardGo.transform.SetParent(stageSelectPanel.transform, false);
-            var rt = boardGo.AddComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.5f, 0f);
-            rt.anchorMax = new Vector2(0.5f, 0f);
-            rt.pivot = new Vector2(0.5f, 0f);
-            rt.anchoredPosition = new Vector2(0f, 18f);
-            rt.sizeDelta = new Vector2(680f, 118f);
+            _scoreHistoryModalRoot = new GameObject("ScoreHistory_Modal");
+            _scoreHistoryModalRoot.transform.SetParent(canvas.transform, false);
+            var rootRt = _scoreHistoryModalRoot.AddComponent<RectTransform>();
+            rootRt.anchorMin = Vector2.zero;
+            rootRt.anchorMax = Vector2.one;
+            rootRt.offsetMin = Vector2.zero;
+            rootRt.offsetMax = Vector2.zero;
+            var scrim = _scoreHistoryModalRoot.AddComponent<Image>();
+            scrim.color = new Color(0.05f, 0.04f, 0.03f, 0.72f);
 
-            var bg = boardGo.AddComponent<Image>();
+            var panelGo = new GameObject("Modal_Panel");
+            panelGo.transform.SetParent(_scoreHistoryModalRoot.transform, false);
+            var pRt = panelGo.AddComponent<RectTransform>();
+            pRt.anchorMin = new Vector2(0.5f, 0.5f);
+            pRt.anchorMax = new Vector2(0.5f, 0.5f);
+            pRt.pivot = new Vector2(0.5f, 0.5f);
+            pRt.sizeDelta = new Vector2(720f, 520f);
+            var pImg = panelGo.AddComponent<Image>();
+            if (modalSprite != null)
+            {
+                pImg.sprite = modalSprite;
+                pImg.type = Image.Type.Sliced;
+            }
+            pImg.color = new Color(0.95f, 0.90f, 0.80f, 1f);
+
+            var titleGo = new GameObject("Title");
+            titleGo.transform.SetParent(panelGo.transform, false);
+            var tRt = titleGo.AddComponent<RectTransform>();
+            tRt.anchorMin = new Vector2(0.5f, 1f);
+            tRt.anchorMax = new Vector2(0.5f, 1f);
+            tRt.pivot = new Vector2(0.5f, 1f);
+            tRt.anchoredPosition = new Vector2(0f, -24f);
+            tRt.sizeDelta = new Vector2(620f, 44f);
+            var titleTxt = titleGo.AddComponent<Text>();
+            titleTxt.font = fontBold;
+            titleTxt.fontSize = 28;
+            titleTxt.alignment = TextAnchor.MiddleCenter;
+            titleTxt.color = new Color(1f, 0.89f, 0.59f, 1f);
+            titleTxt.text = "RIWAYAT SKOR";
+            titleTxt.raycastTarget = false;
+            var tSh = titleGo.AddComponent<Shadow>();
+            tSh.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            tSh.effectDistance = new Vector2(2f, -2f);
+
+            for (int i = 0; i < 3; i++)
+            {
+                int idx = i;
+                var btnGo = new GameObject($"Tab_Stage_{HistoryStageLabels[i]}");
+                btnGo.transform.SetParent(panelGo.transform, false);
+                var bRt = btnGo.AddComponent<RectTransform>();
+                bRt.anchorMin = new Vector2(0.5f, 1f);
+                bRt.anchorMax = new Vector2(0.5f, 1f);
+                bRt.pivot = new Vector2(0.5f, 1f);
+                bRt.anchoredPosition = new Vector2((i - 1) * 206f, -84f);
+                bRt.sizeDelta = new Vector2(190f, 46f);
+                var bImg = btnGo.AddComponent<Image>();
+                if (woodBtnSprite != null)
+                {
+                    bImg.sprite = woodBtnSprite;
+                    bImg.type = Image.Type.Sliced;
+                }
+                var btn = btnGo.AddComponent<Button>();
+                btn.targetGraphic = bImg;
+                btn.onClick.AddListener(() =>
+                {
+                    _selectedHistoryStageIdx = idx;
+                    GameJuice.Play(SfxId.UiClick, 0.70f, 0.02f);
+                    RefreshScoreHistoryModal();
+                });
+                _historyStageButtons[i] = btn;
+                _historyStageImages[i] = bImg;
+
+                var lGo = new GameObject("Label");
+                lGo.transform.SetParent(btnGo.transform, false);
+                var lRt = lGo.AddComponent<RectTransform>();
+                lRt.anchorMin = Vector2.zero;
+                lRt.anchorMax = Vector2.one;
+                lRt.offsetMin = Vector2.zero;
+                lRt.offsetMax = Vector2.zero;
+                var lTxt = lGo.AddComponent<Text>();
+                lTxt.font = fontBold;
+                lTxt.fontSize = 18;
+                lTxt.alignment = TextAnchor.MiddleCenter;
+                lTxt.color = new Color(1f, 0.94f, 0.80f, 1f);
+                lTxt.text = HistoryStageLabels[i];
+                lTxt.raycastTarget = false;
+            }
+
+            for (int i = 0; i < 3; i++)
+            {
+                int idx = i;
+                var btnGo = new GameObject($"Tab_Diff_{HistoryDiffKeys[i]}");
+                btnGo.transform.SetParent(panelGo.transform, false);
+                var bRt = btnGo.AddComponent<RectTransform>();
+                bRt.anchorMin = new Vector2(0.5f, 1f);
+                bRt.anchorMax = new Vector2(0.5f, 1f);
+                bRt.pivot = new Vector2(0.5f, 1f);
+                bRt.anchoredPosition = new Vector2((i - 1) * 206f, -142f);
+                bRt.sizeDelta = new Vector2(190f, 42f);
+                var bImg = btnGo.AddComponent<Image>();
+                if (woodBtnSprite != null)
+                {
+                    bImg.sprite = woodBtnSprite;
+                    bImg.type = Image.Type.Sliced;
+                }
+                var btn = btnGo.AddComponent<Button>();
+                btn.targetGraphic = bImg;
+                btn.onClick.AddListener(() =>
+                {
+                    _selectedHistoryDiffIdx = idx;
+                    GameJuice.Play(SfxId.UiClick, 0.70f, 0.02f);
+                    RefreshScoreHistoryModal();
+                });
+                _historyDiffButtons[i] = btn;
+                _historyDiffImages[i] = bImg;
+
+                var lGo = new GameObject("Label");
+                lGo.transform.SetParent(btnGo.transform, false);
+                var lRt = lGo.AddComponent<RectTransform>();
+                lRt.anchorMin = Vector2.zero;
+                lRt.anchorMax = Vector2.one;
+                lRt.offsetMin = Vector2.zero;
+                lRt.offsetMax = Vector2.zero;
+                var lTxt = lGo.AddComponent<Text>();
+                lTxt.font = fontBold;
+                lTxt.fontSize = 15;
+                lTxt.alignment = TextAnchor.MiddleCenter;
+                lTxt.color = new Color(1f, 0.94f, 0.80f, 1f);
+                lTxt.text = HistoryDiffKeys[i];
+                lTxt.raycastTarget = false;
+            }
+
+            var plaqueGo = new GameObject("History_Plaque");
+            plaqueGo.transform.SetParent(panelGo.transform, false);
+            var plRt = plaqueGo.AddComponent<RectTransform>();
+            plRt.anchorMin = new Vector2(0.5f, 1f);
+            plRt.anchorMax = new Vector2(0.5f, 1f);
+            plRt.pivot = new Vector2(0.5f, 1f);
+            plRt.anchoredPosition = new Vector2(0f, -200f);
+            plRt.sizeDelta = new Vector2(620f, 236f);
+            var plImg = plaqueGo.AddComponent<Image>();
             if (plaqueSprite != null)
             {
-                bg.sprite = plaqueSprite;
-                bg.type = Image.Type.Sliced;
+                plImg.sprite = plaqueSprite;
+                plImg.type = Image.Type.Sliced;
             }
-            bg.color = new Color(0.18f, 0.14f, 0.10f, 0.90f);
-            bg.raycastTarget = false;
+            plImg.color = new Color(0.18f, 0.14f, 0.10f, 0.92f);
+            plImg.raycastTarget = false;
 
-            var txtGo = new GameObject("BoardText");
-            txtGo.transform.SetParent(boardGo.transform, false);
-            var trt = txtGo.AddComponent<RectTransform>();
-            trt.anchorMin = Vector2.zero;
-            trt.anchorMax = Vector2.one;
-            trt.offsetMin = new Vector2(16f, 8f);
-            trt.offsetMax = new Vector2(-16f, -8f);
-            _stageHistoryText = txtGo.AddComponent<Text>();
-            _stageHistoryText.font = fontReg;
-            _stageHistoryText.fontSize = 13;
-            _stageHistoryText.lineSpacing = 1.25f;
-            _stageHistoryText.alignment = TextAnchor.MiddleCenter;
-            _stageHistoryText.color = new Color(1f, 0.92f, 0.74f, 1f);
-            _stageHistoryText.raycastTarget = false;
-            RefreshStageSelectHistoryBoard();
+            var subGo = new GameObject("Subtitle");
+            subGo.transform.SetParent(plaqueGo.transform, false);
+            var subRt = subGo.AddComponent<RectTransform>();
+            subRt.anchorMin = new Vector2(0f, 1f);
+            subRt.anchorMax = new Vector2(1f, 1f);
+            subRt.pivot = new Vector2(0.5f, 1f);
+            subRt.anchoredPosition = new Vector2(0f, -14f);
+            subRt.sizeDelta = new Vector2(-32f, 28f);
+            _historySubtitleText = subGo.AddComponent<Text>();
+            _historySubtitleText.font = fontBold;
+            _historySubtitleText.fontSize = 15;
+            _historySubtitleText.alignment = TextAnchor.MiddleCenter;
+            _historySubtitleText.color = new Color(1f, 0.85f, 0.45f, 1f);
+            _historySubtitleText.raycastTarget = false;
+
+            var bodyGo = new GameObject("Body");
+            bodyGo.transform.SetParent(plaqueGo.transform, false);
+            var bodyRt = bodyGo.AddComponent<RectTransform>();
+            bodyRt.anchorMin = Vector2.zero;
+            bodyRt.anchorMax = Vector2.one;
+            bodyRt.offsetMin = new Vector2(20f, 16f);
+            bodyRt.offsetMax = new Vector2(-20f, -48f);
+            _historyBodyText = bodyGo.AddComponent<Text>();
+            _historyBodyText.font = fontReg;
+            _historyBodyText.fontSize = 17;
+            _historyBodyText.lineSpacing = 1.45f;
+            _historyBodyText.alignment = TextAnchor.MiddleCenter;
+            _historyBodyText.color = new Color(1f, 0.94f, 0.82f, 1f);
+            _historyBodyText.raycastTarget = false;
+
+            var backGo = new GameObject("Back_Button");
+            backGo.transform.SetParent(panelGo.transform, false);
+            var bkRt = backGo.AddComponent<RectTransform>();
+            bkRt.anchorMin = new Vector2(0.5f, 0f);
+            bkRt.anchorMax = new Vector2(0.5f, 0f);
+            bkRt.pivot = new Vector2(0.5f, 0f);
+            bkRt.anchoredPosition = new Vector2(0f, 22f);
+            bkRt.sizeDelta = new Vector2(220f, 50f);
+            var bkImg = backGo.AddComponent<Image>();
+            if (woodBtnSprite != null)
+            {
+                bkImg.sprite = woodBtnSprite;
+                bkImg.type = Image.Type.Sliced;
+            }
+            bkImg.color = new Color(0.88f, 0.80f, 0.72f, 1f);
+            var bkBtn = backGo.AddComponent<Button>();
+            bkBtn.targetGraphic = bkImg;
+            bkBtn.onClick.AddListener(ShowMainButtons);
+
+            var bkTxtGo = new GameObject("Label");
+            bkTxtGo.transform.SetParent(backGo.transform, false);
+            var bkTxtRt = bkTxtGo.AddComponent<RectTransform>();
+            bkTxtRt.anchorMin = Vector2.zero;
+            bkTxtRt.anchorMax = Vector2.one;
+            bkTxtRt.offsetMin = Vector2.zero;
+            bkTxtRt.offsetMax = Vector2.zero;
+            var bkTxt = bkTxtGo.AddComponent<Text>();
+            bkTxt.font = fontBold;
+            bkTxt.fontSize = 18;
+            bkTxt.alignment = TextAnchor.MiddleCenter;
+            bkTxt.color = new Color(1f, 0.94f, 0.80f, 1f);
+            bkTxt.text = "KEMBALI";
+            bkTxt.raycastTarget = false;
+
+            RefreshScoreHistoryModal();
+            _scoreHistoryModalRoot.SetActive(false);
         }
 
-        private void RefreshStageSelectHistoryBoard()
+        private void RefreshScoreHistoryModal()
         {
-            if (_stageHistoryText == null) return;
-            string s1 = FormatBestLine("1-1", "Stage_1_1");
-            string s2 = FormatBestLine("1-2", "Stage_1_2");
-            string s3 = FormatBestLine("1-3", "Stage_1_3_Boss");
-            _stageHistoryText.text = $"REKOR EXPO TERBAIK\n{s1}\n{s2}\n{s3}";
-        }
+            Color activeCol = new Color(1.00f, 0.84f, 0.42f, 1f);
+            Color idleCol = new Color(0.72f, 0.66f, 0.58f, 1f);
+            for (int i = 0; i < 3; i++)
+            {
+                if (_historyStageImages[i] != null)
+                {
+                    _historyStageImages[i].color = i == _selectedHistoryStageIdx ? activeCol : idleCol;
+                }
+                if (_historyDiffImages[i] != null)
+                {
+                    _historyDiffImages[i].color = i == _selectedHistoryDiffIdx ? activeCol : idleCol;
+                }
+            }
 
-        private static string FormatBestLine(string label, string sceneName)
-        {
-            var list = StyleTracker.LoadRankHistory(sceneName);
-            if (list.Count == 0) return $"{label}: BELUM ADA REKOR";
-            var e = list[0];
-            int mins = (int)(e.ElapsedSeconds / 60f);
-            int secs = (int)(e.ElapsedSeconds % 60f);
-            return $"{label}: [{e.Rank}]  {mins:00}:{secs:00}  •  {e.Score}  •  {e.Difficulty}";
+            int sIdx = Mathf.Clamp(_selectedHistoryStageIdx, 0, 2);
+            int dIdx = Mathf.Clamp(_selectedHistoryDiffIdx, 0, 2);
+            string diffKey = HistoryDiffKeys[dIdx];
+            if (_historySubtitleText != null)
+            {
+                _historySubtitleText.text = $"{HistoryStageTitles[sIdx]}  |  {diffKey}";
+            }
+            if (_historyBodyText != null)
+            {
+                _historyBodyText.text = StyleTracker.FormatRankHistory(HistoryStageScenes[sIdx], diffKey, 0, 5);
+            }
         }
 
         private void CreateSettingsDifficultyButton()
@@ -601,6 +855,7 @@ namespace ProjectRimba.UI
                 if ((stageSelectPanel != null && stageSelectPanel.activeSelf) ||
                     (settingsPanel != null && settingsPanel.activeSelf) ||
                     (controlsPanel != null && controlsPanel.activeSelf) ||
+                    (_scoreHistoryModalRoot != null && _scoreHistoryModalRoot.activeSelf) ||
                     (_difficultyModalRoot != null && _difficultyModalRoot.activeSelf))
                 {
                     ShowMainButtons();
@@ -618,6 +873,7 @@ namespace ProjectRimba.UI
                 if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
                 if (settingsPanel != null) settingsPanel.SetActive(false);
                 if (controlsPanel != null) controlsPanel.SetActive(false);
+                if (_scoreHistoryModalRoot != null) _scoreHistoryModalRoot.SetActive(false);
                 _difficultyModalRoot.transform.SetAsLastSibling();
                 _difficultyModalRoot.SetActive(true);
                 int curIdx = Mathf.Clamp((int)GameDifficulty.Current, 0, 2);
@@ -655,12 +911,31 @@ namespace ProjectRimba.UI
         public void OpenStageSelect()
         {
             GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
-            RefreshStageSelectHistoryBoard();
             if (mainButtonsRoot != null) mainButtonsRoot.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(false);
             if (controlsPanel != null) controlsPanel.SetActive(false);
+            if (_scoreHistoryModalRoot != null) _scoreHistoryModalRoot.SetActive(false);
             if (stageSelectPanel != null) stageSelectPanel.SetActive(true);
             FocusButton(stageTutorialButton != null ? stageTutorialButton : stage1Button);
+        }
+
+        public void OpenScoreHistory()
+        {
+            GameJuice.Play(SfxId.UiClick, 0.72f, 0.02f);
+            _selectedHistoryStageIdx = 0;
+            _selectedHistoryDiffIdx = 1;
+            RefreshScoreHistoryModal();
+            if (mainButtonsRoot != null) mainButtonsRoot.SetActive(false);
+            if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
+            if (settingsPanel != null) settingsPanel.SetActive(false);
+            if (controlsPanel != null) controlsPanel.SetActive(false);
+            if (_difficultyModalRoot != null) _difficultyModalRoot.SetActive(false);
+            if (_scoreHistoryModalRoot != null)
+            {
+                _scoreHistoryModalRoot.transform.SetAsLastSibling();
+                _scoreHistoryModalRoot.SetActive(true);
+            }
+            FocusButton(_historyStageButtons[0]);
         }
 
         public void OpenSettings()
@@ -670,6 +945,7 @@ namespace ProjectRimba.UI
             if (mainButtonsRoot != null) mainButtonsRoot.SetActive(false);
             if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
             if (controlsPanel != null) controlsPanel.SetActive(false);
+            if (_scoreHistoryModalRoot != null) _scoreHistoryModalRoot.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(true);
             FocusButton(settingsMusicButton);
         }
@@ -680,6 +956,7 @@ namespace ProjectRimba.UI
             if (mainButtonsRoot != null) mainButtonsRoot.SetActive(false);
             if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(false);
+            if (_scoreHistoryModalRoot != null) _scoreHistoryModalRoot.SetActive(false);
             if (controlsPanel != null) controlsPanel.SetActive(true);
             FocusButton(controlsBackButton);
         }
@@ -690,6 +967,7 @@ namespace ProjectRimba.UI
             if (stageSelectPanel != null) stageSelectPanel.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(false);
             if (controlsPanel != null) controlsPanel.SetActive(false);
+            if (_scoreHistoryModalRoot != null) _scoreHistoryModalRoot.SetActive(false);
             if (_difficultyModalRoot != null) _difficultyModalRoot.SetActive(false);
             if (mainButtonsRoot != null) mainButtonsRoot.SetActive(true);
             FocusButton(startButton);

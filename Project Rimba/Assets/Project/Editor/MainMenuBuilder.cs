@@ -187,7 +187,7 @@ namespace ProjectRimba.Editor
             var s0Btn = AddWoodButton("Btn_Stage_0_Tutorial", stagePanelImg.transform, new Vector2(0f, 148f), new Vector2(620f, 68f), "0-0  HUTAN LATIHAN", 20);
             var s1Btn = AddWoodButton("Btn_Stage_1_1", stagePanelImg.transform, new Vector2(0f, 64f), new Vector2(620f, 68f), "1-1  KANOPI TERKOYAK", 20);
             var s2Btn = AddWoodButton("Btn_Stage_1_2", stagePanelImg.transform, new Vector2(0f, -20f), new Vector2(620f, 68f), "1-2  GAMBUT MEMBARA", 20);
-            var s3Btn = AddWoodButton("Btn_Stage_1_3", stagePanelImg.transform, new Vector2(0f, -104f), new Vector2(620f, 68f), "1-3  KEJARAN API & BOSS", 20);
+            var s3Btn = AddWoodButton("Btn_Stage_1_3", stagePanelImg.transform, new Vector2(0f, -104f), new Vector2(620f, 68f), "1-3  BOSS FIGHT", 20);
             var stageBackBtn = AddWoodButton("Btn_StageBack", stagePanelImg.transform, new Vector2(0f, -220f), new Vector2(280f, 64f), "KEMBALI", 20);
             stagePanelImg.gameObject.SetActive(false);
 

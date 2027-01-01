@@ -194,13 +194,15 @@ namespace ProjectRimba.Enemy
             Sprite baseSp = hasFrames ? _firePoolFrames[0] : _firePoolSprite;
             if (baseSp == null) return;
 
-            var poolGo = new GameObject("Aerosol_FirePool");
             float floorY = centerPos.y;
             if (_groundLayer >= 0)
             {
-                RaycastHit2D hit = Physics2D.Raycast((Vector2)centerPos + Vector2.up * 0.8f, Vector2.down, 4.0f, 1 << _groundLayer);
-                if (hit.collider != null) floorY = hit.point.y;
+                RaycastHit2D hit = Physics2D.Raycast((Vector2)centerPos + Vector2.up * 0.4f, Vector2.down, 24.0f, 1 << _groundLayer);
+                if (hit.collider == null) return;
+                floorY = hit.point.y;
             }
+
+            var poolGo = new GameObject("Aerosol_FirePool");
             poolGo.transform.position = new Vector3(centerPos.x, floorY, 0f);
 
             float yOff = hasFrames ? 0f : 0.42f;
